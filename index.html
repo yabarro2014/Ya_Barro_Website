@@ -141,33 +141,33 @@
             background: #0f172a;
             color: #e2e8f0;
             border-radius: 0.75rem;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            font-size: 0.78rem;
-            max-height: 360px;
-            overflow-y: auto;
-            padding: 1rem;
-            white-space: pre-wrap;
-        }
-        .unit-logo-preview {
-            width: 48px;
-            height: 48px;
-            object-fit: cover;
-            border-radius: 0.75rem;
-        }
-        .gallery-thumb {
-            width: 100%;
-            height: 180px;
-            object-fit: cover;
-            border-radius: 0.75rem 0.75rem 0 0;
-        }
-        /* Ukuran Foto Pengurus Yayasan (Proporsional & Profesional) */
+        /* Ukuran Foto Pengurus Yayasan (Kotak Proporsional & Kepala Tidak Terpotong) */
         .pengurus-photo {
-            width: 118px;
-            height: 118px;
+            width: 155px;
+            height: 175px;
             object-fit: cover;
-            border-radius: 50%;
-            border: 4px solid var(--yb-accent);
-            background-color: #f8fafc;
+            object-position: top center;
+            border-radius: 1rem;
+            border: 3px solid var(--yb-accent);
+            background-color: #022c22;
+        }
+        /* Tema Hijau Elegan & Kuning Emas untuk Section Beranda */
+        .yb-section-green {
+            background: linear-gradient(135deg, #064e3b 0%, #065f46 55%, #047857 100%);
+            color: #ffffff;
+        }
+        .yb-pengurus-card {
+            background: rgba(2, 44, 34, 0.72);
+            border: 2px solid rgba(251, 191, 36, 0.55);
+            border-radius: 1.15rem;
+            color: #ffffff;
+            box-shadow: 0 12px 28px rgba(2, 44, 34, 0.35);
+            max-width: 520px;
+        }
+        .yb-section-green-soft {
+            background-color: #ecfdf5;
+            border-top: 2px solid #f59e0b;
+            border-bottom: 2px solid #f59e0b;
         }
         /* Hero Banner 2 Sisi Background Melengkung (Menyesuaikan Penuh / Anti-Terpotong) */
         .yb-banner-ponpes {
@@ -791,58 +791,86 @@
                 </div>
 
                 <!-- 3. Slider Foto Pengurus Yayasan Otomatis -->
-                <section class="container py-5">
-                    <div class="text-center mb-4">
-                        <span class="text-primary fw-bold small text-uppercase">Pimpinan &amp; Pengurus</span>
-                        <h2 class="fw-extrabold mb-0">Pengurus ${state.identity.name}</h2>
-                    </div>
-                    <div id="pengurusCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="3500" data-bs-pause="hover">
-                        <div class="carousel-inner">
-                            ${state.pengurus.map((p, idx) => `
-                                <div class="carousel-item ${idx === 0 ? 'active' : ''}">
-                                    <div class="yb-card p-4 p-md-5 text-center mx-auto" style="max-width:680px;">
-                                        <img src="${p.photo}" alt="${p.name}" class="pengurus-photo mb-3 shadow-sm">
-                                        <h5 class="fw-bold mb-1">${p.name}</h5>
-                                        <div class="badge bg-primary-subtle text-primary rounded-pill px-3 py-1 mb-3">${p.role}</div>
-                                        <p class="text-muted fst-italic mb-0">"${p.quote}"</p>
-                                    </div>
-                                </div>
-                            `).join('')}
+                <section class="yb-section-green py-5">
+                    <div class="container">
+                        <div class="text-center mb-4">
+                            <span class="badge bg-warning text-dark fw-bold rounded-pill px-3 py-1 mb-2 text-uppercase">Pimpinan &amp; Pengurus</span>
+                            <h2 class="fw-extrabold text-white mb-0">Pengurus <span class="text-warning">${state.identity.name}</span></h2>
                         </div>
-                        <button class="carousel-control-prev" type="button" data-bs-target="#pengurusCarousel" data-bs-slide="prev">
-                            <span class="carousel-control-prev-icon bg-primary rounded-circle p-3" aria-hidden="true"></span>
-                        </button>
-                        <button class="carousel-control-next" type="button" data-bs-target="#pengurusCarousel" data-bs-slide="next">
-                            <span class="carousel-control-next-icon bg-primary rounded-circle p-3" aria-hidden="true"></span>
-                        </button>
+                        <div id="pengurusCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="3500" data-bs-pause="hover">
+                            <div class="carousel-inner">
+                                ${state.pengurus.map((p, idx) => `
+                                    <div class="carousel-item ${idx === 0 ? 'active' : ''}">
+                                        <div class="yb-pengurus-card p-3 p-md-4 text-center mx-auto">
+                                            <img src="${p.photo}" alt="${p.name}" class="pengurus-photo mb-3 shadow">
+                                            <h5 class="fw-bold text-white mb-1">${p.name}</h5>
+                                            <div class="badge bg-warning text-dark rounded-pill px-3 py-1 mb-2 fw-semibold">${p.role}</div>
+                                            <p class="text-light opacity-75 fst-italic small mb-0">"${p.quote}"</p>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            <button class="carousel-control-prev" type="button" data-bs-target="#pengurusCarousel" data-bs-slide="prev">
+                                <span class="carousel-control-prev-icon bg-warning rounded-circle p-3" aria-hidden="true"></span>
+                            </button>
+                            <button class="carousel-control-next" type="button" data-bs-target="#pengurusCarousel" data-bs-slide="next">
+                                <span class="carousel-control-next-icon bg-warning rounded-circle p-3" aria-hidden="true"></span>
+                            </button>
+                        </div>
                     </div>
                 </section>
 
                 <!-- 4. Berita Terbaru -->
-                <section class="bg-white border-top border-bottom py-5">
+                <section class="yb-section-green-soft py-5">
                     <div class="container">
                         <div class="d-flex justify-content-between align-items-center mb-4">
-                            <h2 class="fw-extrabold mb-0">Berita &amp; Pengumuman Terbaru</h2>
-                            <button onclick="navigatePublic('berita')" class="btn btn-primary btn-sm rounded-pill px-3">Semua Berita</button>
+                            <h2 class="fw-extrabold text-success mb-0">Berita &amp; Pengumuman Terbaru</h2>
+                            <button onclick="navigatePublic('berita')" class="btn btn-warning text-dark fw-bold btn-sm rounded-pill px-3">Semua Berita</button>
                         </div>
                         <div class="row g-4">
                             ${state.news.map(n => `
                                 <div class="col-md-4">
-                                    <div class="yb-card overflow-hidden h-100 d-flex flex-column">
-                                        <div class="bg-primary bg-opacity-10 p-4 text-center text-primary">
+                                    <div class="yb-card overflow-hidden h-100 d-flex flex-column border-success border-opacity-25">
+                                        <div class="bg-success text-warning p-4 text-center">
                                             <i class="bi bi-newspaper fs-1"></i>
                                         </div>
                                         <div class="p-3 flex-grow-1 d-flex flex-column">
                                             <div class="d-flex justify-content-between small text-muted mb-2">
-                                                <span class="badge bg-primary-subtle text-primary rounded-pill">${n.category}</span>
+                                                <span class="badge bg-warning text-dark rounded-pill">${n.category}</span>
                                                 <span><i class="bi bi-calendar3 me-1"></i>${n.date}</span>
                                             </div>
-                                            <h6 class="fw-bold mb-2">${n.title}</h6>
+                                            <h6 class="fw-bold text-success mb-2">${n.title}</h6>
                                             <p class="text-muted small flex-grow-1">${n.summary}</p>
                                             <div class="pt-2 border-top d-flex justify-content-between align-items-center small">
-                                                <span class="fw-semibold text-primary">Unit: ${n.unit}</span>
+                                                <span class="fw-semibold text-success">Unit: ${n.unit}</span>
                                                 <span class="text-muted"><i class="bi bi-eye me-1"></i>${n.views}</span>
                                             </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. Galeri Foto Kegiatan -->
+                <section class="yb-section-green py-5">
+                    <div class="container">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h2 class="fw-extrabold text-white mb-0">Galeri <span class="text-warning">Foto Kegiatan</span></h2>
+                            <button onclick="navigatePublic('galeri')" class="btn btn-warning text-dark fw-bold btn-sm rounded-pill px-3">Lihat Semua Galeri</button>
+                        </div>
+                        <div class="row g-4">
+                            ${state.galleries.map(g => `
+                                <div class="col-md-4">
+                                    <div class="yb-card overflow-hidden h-100 border-warning border-opacity-50">
+                                        <img src="${g.image}" alt="${g.title}" class="gallery-thumb">
+                                        <div class="p-3 bg-white text-dark">
+                                            <div class="d-flex justify-content-between small text-muted mb-1">
+                                                <span class="badge bg-success text-white rounded-pill">${g.unit}</span>
+                                                <span>${g.date}</span>
+                                            </div>
+                                            <h6 class="fw-bold text-success mb-0">${g.title}</h6>
                                         </div>
                                     </div>
                                 </div>
