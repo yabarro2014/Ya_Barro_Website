@@ -30,7 +30,6 @@
         .yb-nav-link { color: rgba(255, 255, 255, 0.94) !important; font-weight: 500; font-size: 0.9rem; padding: 0.65rem 0.95rem !important; white-space: nowrap; border-radius: 0.5rem; transition: background 0.2s; }
         .yb-nav-link:hover, .yb-nav-link.active { background-color: rgba(251, 191, 36, 0.22); color: #fef3c7 !important; }
         .offcanvas.yb-offcanvas { z-index: 1055; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
-        .yb-hero { background: linear-gradient(135deg, #022c22 0%, #065f46 58%, #047857 100%); color: #ffffff; position: relative; overflow: hidden; min-height: 360px; display: flex; align-items: stretch; }
         .yb-card { background: var(--yb-surface); border: 1px solid var(--yb-border); border-radius: 1rem; transition: transform 0.2s ease, box-shadow 0.2s ease; }
         .yb-card:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -10px rgba(15, 23, 42, 0.12); }
         .yb-unit-badge { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.03em; padding: 0.28rem 0.65rem; border-radius: 999px; }
@@ -285,6 +284,12 @@
                 { code: 'LKSA', name: '', accreditation: '', head: '', students: 0, teachers: 0, color: 'bg-danger text-white', desc: '', vision: '', mission: '', logo: '', banner: '', bannerRight: '', structure: [] },
                 { code: 'TPQ', name: '', accreditation: '', head: '', students: 0, teachers: 0, color: 'bg-secondary text-white', desc: '', vision: '', mission: '', logo: '', banner: '', bannerRight: '', structure: [] }
             ],
+            teachers: [
+                { name: 'Ustadzah Siti Aminah, S.Pd.', unit: 'TK', position: 'Kepala TK', subject: 'Pendidikan Anak Usia Dini' },
+                { name: 'H. Muhammad Fauzi, M.Pd.', unit: 'MTs', position: 'Kepala MTs', subject: 'Matematika & Tahfidz' },
+                { name: 'Dr. Ahmad Zainuddin, M.Ag.', unit: 'MA', position: 'Kepala MA', subject: 'Biologi Terintegrasi' },
+                { name: 'TGH. Lalu Abdul Qadir', unit: 'PONPES', position: 'Pengasuh Ponpes', subject: 'Kitab Kuning & Tafsir' }
+            ],
             galleries: [
                 { id: 1, title: 'Khotmil Qur\'an Akbar 2026', unit: 'PONPES', date: '20 Des 2026', image: 'https://placehold.co/600x400/065f46/ffffff?text=Khotmil+Quran' }
             ],
@@ -292,7 +297,8 @@
                 { id: 1, title: 'Pembukaan PPDB Terpadu Ya-Barro 2027/2028', unit: 'PONPES', date: '25 Des 2026', category: 'Pengumuman', views: 120, summary: 'Pendaftaran santri dan siswa baru resmi dibuka.' }
             ],
             documents: [
-                { id: 1, title: 'Kalender Pendidikan Yayasan', type: 'PDF', size: '1.1 MB', downloads: 45 }
+                { id: 1, title: 'Kalender Pendidikan Yayasan', type: 'PDF', size: '1.1 MB', downloads: 45 },
+                { id: 2, title: 'Formulir Surat Keterangan Sehat', type: 'DOCX', size: '450 KB', downloads: 30 }
             ],
             ppdbInfo: { bannerImage: '', brochureFile: null, manualFormFile: null },
             teacherDocs: [
@@ -361,7 +367,9 @@
         function renderNavigation() {
             const desktopMenu = document.getElementById('desktop-nav-menu');
             const mobileList = document.getElementById('mobile-nav-list');
-            desktopMenu.innerHTML = state.navItems.map(item => item.isDropdown ? `
+            const primary = state.navItems.slice(0, 8);
+            const overflow = state.navItems.slice(8);
+            let html = primary.map(item => item.isDropdown ? `
                 <li class="nav-item dropdown">
                     <a class="nav-link yb-nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">${item.label}</a>
                     <ul class="dropdown-menu shadow border-0 rounded-3">
@@ -371,6 +379,10 @@
                     </ul>
                 </li>
             ` : `<li class="nav-item"><a href="javascript:void(0)" onclick="navigatePublic('${item.route}')" class="nav-link yb-nav-link ${state.publicRoute === item.route ? 'active' : ''}">${item.label}</a></li>`).join('');
+            if (overflow.length) {
+                html += `<li class="nav-item dropdown ms-auto"><a class="nav-link yb-nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Lainnya</a><ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3">${overflow.map(i => `<li><a class="dropdown-item" href="javascript:void(0)" onclick="navigatePublic('${i.route}')">${i.label}</a></li>`).join('')}</ul></li>`;
+            }
+            desktopMenu.innerHTML = html;
             mobileList.innerHTML = state.navItems.map(item => `<a href="javascript:void(0)" onclick="navigatePublic('${item.route}'); closeMobileDrawer();" class="list-group-item list-group-item-action border-0 rounded-3 mb-1">${item.label}</a>`).join('');
         }
         function navigatePublic(route) {
@@ -383,11 +395,13 @@
             else if (route === 'profil') renderProfilYayasan(el);
             else if (route === 'lembaga') renderLembaga(el);
             else if (route === 'unit_detail') renderUnitMiniWeb(el, state.activeUnitCode);
+            else if (route === 'guru') renderGuru(el);
             else if (route === 'ppdb') renderPPDBPublic(el);
             else if (route === 'berita') renderBerita(el);
             else if (route === 'galeri') renderGaleriPublic(el);
             else if (route === 'statistik') renderStatistikPublic(el);
             else if (route === 'dokumen') renderDokumen(el);
+            else if (route === 'kontak') renderKontak(el);
             else renderGenericPublic(el, route);
         }
         function openUnitSite(code) { state.activeUnitCode = code; navigatePublic('unit_detail'); }
@@ -418,6 +432,17 @@
                             <div class="carousel-inner">
                                 ${state.pengurus.map((p, idx) => `<div class="carousel-item ${idx === 0 ? 'active' : ''}"><div class="yb-pengurus-card p-4 text-center mx-auto"><img src="${p.photo}" class="pengurus-photo mb-3"><h5 class="fw-bold mb-1">${p.name}</h5><div class="badge bg-warning text-dark rounded-pill px-3 py-1 mb-2">${p.role}</div><p class="small opacity-75 fst-italic mb-0">"${p.quote}"</p></div></div>`).join('')}
                             </div>
+                        </div>
+                    </div>
+                </section>
+                <section class="yb-section-green-soft py-5">
+                    <div class="container">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h2 class="fw-bold text-success mb-0">Berita &amp; Pengumuman Terbaru</h2>
+                            <button onclick="navigatePublic('berita')" class="btn btn-warning text-dark fw-bold btn-sm rounded-pill px-3">Semua Berita</button>
+                        </div>
+                        <div class="row g-4">
+                            ${state.news.map(n => `<div class="col-md-4"><div class="yb-card p-4 h-100"><span class="badge bg-warning text-dark rounded-pill mb-2">${n.category}</span><h6 class="fw-bold text-success">${n.title}</h6><p class="small text-muted mb-0">${n.summary}</p></div></div>`).join('')}
                         </div>
                     </div>
                 </section>
@@ -510,13 +535,32 @@
             box.innerHTML = found.map(d => `<div class="bg-success bg-opacity-10 border border-success rounded-3 p-3"><div class="small fw-bold text-success">${d.title}</div>${d.file ? `<a href="${d.file.dataUrl}" download="${d.file.name}" class="btn btn-sm btn-success rounded-pill w-100 mt-2">Download SK</a>` : `<div class="small text-muted">File contoh demo.</div>`}</div>`).join('');
         }
 
-        function renderProfilYayasan(el) { el.innerHTML = `<div class="container py-5"><h2 class="fw-bold text-success mb-4">Profil &amp; Visi Misi Yayasan</h2><div class="yb-card p-4 mb-3"><h5>Sejarah</h5><p class="text-muted mb-0">${state.identity.history}</p></div><div class="yb-card p-4 mb-3"><h5>Visi</h5><p class="text-muted mb-0">${state.identity.vision}</p></div><div class="yb-card p-4"><h5>Misi</h5><p class="text-muted mb-0" style="white-space:pre-line;">${state.identity.mission}</p></div></div>`; }
-        function renderLembaga(el) { el.innerHTML = `<div class="container py-5"><h2 class="fw-bold mb-4">Profil Lembaga Yayasan</h2><div class="row g-4">${state.units.map(u => `<div class="col-md-6"><div class="yb-card p-4 h-100" style="cursor:pointer;" onclick="openUnitSite('${u.code}')"><span class="badge ${u.color}">${u.code}</span><h5 class="fw-bold mt-2">${getUnitLabel(u)}</h5><div class="small text-muted">Akreditasi: ${u.accreditation || '-'}</div></div></div>`).join('')}</div></div>`; }
-        function renderBerita(el) { el.innerHTML = `<div class="container py-5"><h2 class="fw-bold mb-4">Berita</h2>${state.news.map(n => `<div class="yb-card p-4 mb-3"><h5>${n.title}</h5><p class="text-muted mb-0">${n.summary}</p></div>`).join('')}</div>`; }
-        function renderGaleriPublic(el) { el.innerHTML = `<div class="container py-5"><h2 class="fw-bold mb-4">Galeri</h2><div class="row g-4">${state.galleries.map(g => `<div class="col-md-4"><div class="yb-card overflow-hidden"><img src="${g.image}" class="gallery-thumb"><div class="p-3 fw-bold small">${g.title}</div></div></div>`).join('')}</div></div>`; }
-        function renderDokumen(el) { el.innerHTML = `<div class="container py-5"><h2 class="fw-bold mb-4">Dokumen</h2>${state.documents.map(d => `<div class="yb-card p-3 mb-2 d-flex justify-content-between"><span>${d.title}</span><span class="badge bg-success">${d.type}</span></div>`).join('')}</div>`; }
-        function renderStatistikPublic(el) { el.innerHTML = `<div class="container py-5"><h2 class="fw-bold mb-4">Statistik</h2><div class="yb-card p-4"><canvas id="pubChart" style="max-height:340px;"></canvas></div></div>`; setTimeout(() => { const c = document.getElementById('pubChart'); if (c) new Chart(c, { type: 'bar', data: { labels: state.units.map(u => u.code), datasets: [{ label: 'Siswa', data: state.units.map(u => u.students), backgroundColor: '#065f46' }] } }); }, 60); }
-        function renderGenericPublic(el, route) { el.innerHTML = `<div class="container py-5"><div class="yb-card p-5 text-center"><h3>${route.toUpperCase()}</h3><p class="text-muted mb-0">Halaman informasi ${state.identity.name}.</p></div></div>`; }
+        function renderProfilYayasan(el) {
+            el.innerHTML = `<div class="container py-5"><h2 class="fw-bold text-success mb-4">Profil &amp; Visi Misi Yayasan</h2><div class="yb-card p-4 mb-3"><h5>Sejarah</h5><p class="text-muted mb-0">${state.identity.history}</p></div><div class="yb-card p-4 mb-3"><h5>Visi</h5><p class="text-muted mb-0">${state.identity.vision}</p></div><div class="yb-card p-4 mb-3"><h5>Misi</h5><p class="text-muted mb-0" style="white-space:pre-line;">${state.identity.mission}</p></div><div class="yb-card p-4"><h5>Tujuan</h5><p class="text-muted mb-0">${state.identity.goals}</p></div></div>`;
+        }
+        function renderLembaga(el) {
+            el.innerHTML = `<div class="container py-5"><h2 class="fw-bold mb-4">Profil Lembaga Yayasan</h2><div class="row g-4">${state.units.map(u => `<div class="col-md-6"><div class="yb-card p-4 h-100" style="cursor:pointer;" onclick="openUnitSite('${u.code}')"><span class="badge ${u.color}">${u.code}</span><h5 class="fw-bold mt-2">${getUnitLabel(u)}</h5><div class="small text-muted">Akreditasi: ${u.accreditation || '-'}</div></div></div>`).join('')}</div></div>`;
+        }
+        function renderGuru(el) {
+            el.innerHTML = `<div class="container py-5"><h2 class="fw-bold mb-4">Guru &amp; Tenaga Kependidikan</h2><div class="yb-card p-3"><table class="table table-hover align-middle mb-0"><thead class="table-light"><tr><th>Nama</th><th>Unit</th><th>Jabatan</th><th>Bidang</th></tr></thead><tbody>${state.teachers.map(t => `<tr><td class="fw-semibold">${t.name}</td><td><span class="badge bg-success">${t.unit}</span></td><td>${t.position}</td><td>${t.subject}</td></tr>`).join('')}</tbody></table></div></div>`;
+        }
+        function renderBerita(el) {
+            el.innerHTML = `<div class="container py-5"><h2 class="fw-bold mb-4">Berita &amp; Pengumuman</h2>${state.news.map(n => `<div class="yb-card p-4 mb-3"><span class="badge bg-warning text-dark mb-2">${n.category} &bull; ${n.unit}</span><h5>${n.title}</h5><p class="text-muted mb-0">${n.summary}</p></div>`).join('')}</div>`;
+        }
+        function renderGaleriPublic(el) {
+            el.innerHTML = `<div class="container py-5"><h2 class="fw-bold mb-4">Galeri Foto Kegiatan</h2><div class="row g-4">${state.galleries.map(g => `<div class="col-md-4"><div class="yb-card overflow-hidden"><img src="${g.image}" class="gallery-thumb"><div class="p-3 fw-bold small">${g.title}</div></div></div>`).join('')}</div></div>`;
+        }
+        function renderDokumen(el) {
+            el.innerHTML = `<div class="container py-5"><h2 class="fw-bold mb-4">Download Dokumen Resmi</h2><div class="yb-card p-3"><table class="table table-hover align-middle mb-0"><thead class="table-light"><tr><th>Nama Dokumen</th><th>Format</th><th>Ukuran</th><th class="text-end">Aksi</th></tr></thead><tbody>${state.documents.map(d => `<tr><td class="fw-semibold">${d.title}</td><td><span class="badge bg-danger-subtle text-danger">${d.type}</span></td><td>${d.size}</td><td class="text-end"><button onclick="showToast('Mengunduh ${d.title}')" class="btn btn-sm btn-success rounded-pill px-3">Unduh</button></td></tr>`).join('')}</tbody></table></div></div>`;
+        }
+        function renderStatistikPublic(el) {
+            el.innerHTML = `<div class="container py-5"><h2 class="fw-bold mb-4">Statistik Santri &amp; Siswa</h2><div class="yb-card p-4"><canvas id="pubChart" style="max-height:340px;"></canvas></div></div>`;
+            setTimeout(() => { const c = document.getElementById('pubChart'); if (c) new Chart(c, { type: 'bar', data: { labels: state.units.map(u => u.code), datasets: [{ label: 'Siswa', data: state.units.map(u => u.students), backgroundColor: '#065f46' }] } }); }, 60);
+        }
+        function renderKontak(el) {
+            el.innerHTML = `<div class="container py-5"><div class="yb-card p-4"><h3 class="fw-bold text-success mb-3">Kontak Resmi Yayasan</h3><p class="mb-1"><strong>Alamat:</strong> ${state.identity.address}</p><p class="mb-1"><strong>Telepon:</strong> ${state.identity.phone}</p><p class="mb-0"><strong>Email:</strong> ${state.identity.email}</p></div></div>`;
+        }
+        function renderGenericPublic(el, route) { el.innerHTML = `<div class="container py-5"><div class="yb-card p-5 text-center"><h3>${route.toUpperCase()}</h3></div></div>`; }
         function handleGlobalSearch(e) { e.preventDefault(); navigatePublic('berita'); }
 
         function enforceNumericOnly(input, maxLen, errId) {
@@ -601,8 +645,6 @@
             const name = document.getElementById('ppdb-name').value.trim();
             const unit = document.getElementById('ppdb-unit').value;
             state.ppdbList.unshift({ regNo: gen.regNo, nim: finalNim, pin, name, unit, nik, kk, phone, status: 'Menunggu verifikasi', date: new Date().toISOString().slice(0, 10) });
-            document.getElementById('ppdb-result-box').innerHTML = `<div class="alert alert-success small mb-0">Berhasil! No. Reg: <strong>${gen.regNo}</strong> &bull; NIM: <strong>${finalNim}</strong> &bull; PIN: <strong>${pin}</strong></div>`;
-            e.target.reset();
             renderPPDBPublic(document.getElementById('public-content'));
             document.getElementById('ppdb-result-box').innerHTML = `<div class="alert alert-success small mb-0">Berhasil! No. Reg: <strong>${gen.regNo}</strong> &bull; NIM: <strong>${finalNim}</strong> &bull; PIN: <strong>${pin}</strong></div>`;
         }
@@ -642,8 +684,11 @@
                 { id: 'identity', icon: 'bi-building-gear', label: 'Identitas & Banner' },
                 { id: 'pengurus_admin', icon: 'bi-people-fill', label: 'Pengurus Yayasan' },
                 { id: 'units_admin', icon: 'bi-diagram-3', label: 'Lembaga & Visi Misi' },
+                { id: 'news_admin', icon: 'bi-newspaper', label: 'Kelola Berita' },
+                { id: 'gallery_admin', icon: 'bi-images', label: 'Kelola Galeri' },
                 { id: 'ppdb_admin', icon: 'bi-person-check', label: 'Verifikasi PPDB' },
-                { id: 'teacher_docs_admin', icon: 'bi-folder-symlink', label: 'Berkas & Link Guru' }
+                { id: 'teacher_docs_admin', icon: 'bi-folder-symlink', label: 'Berkas & Link Guru' },
+                { id: 'schema_sql', icon: 'bi-database-fill-lock', label: 'Skema Database' }
             ];
             document.getElementById('admin-sidebar-menu').innerHTML = menu.map(m => `<a href="javascript:void(0)" onclick="navigateAdmin('${m.id}')" class="nav-link ${state.adminRoute === m.id ? 'active' : ''}"><i class="bi ${m.icon}"></i><span>${m.label}</span></a>`).join('');
         }
@@ -655,7 +700,8 @@
             const el = document.getElementById('admin-content');
             if (route === 'dashboard') {
                 title.textContent = 'Dashboard KPI';
-                el.innerHTML = `<div class="row g-3"><div class="col-md-4"><div class="yb-card p-3 bg-white"><div class="small text-muted">Pendaftar PPDB</div><div class="fs-2 fw-bold text-success">${state.ppdbList.length}</div></div></div><div class="col-md-4"><div class="yb-card p-3 bg-white"><div class="small text-muted">Berkas/Link Guru</div><div class="fs-2 fw-bold text-primary">${state.teacherDocs.length}</div></div></div><div class="col-md-4"><div class="yb-card p-3 bg-white"><div class="small text-muted">Unit Lembaga</div><div class="fs-2 fw-bold text-warning">${state.units.length}</div></div></div></div>`;
+                el.innerHTML = `<div class="row g-3 mb-4"><div class="col-md-3"><div class="yb-card p-3 bg-white"><div class="small text-muted">Pendaftar PPDB</div><div class="fs-2 fw-bold text-success">${state.ppdbList.length}</div></div></div><div class="col-md-3"><div class="yb-card p-3 bg-white"><div class="small text-muted">Berkas/Link Guru</div><div class="fs-2 fw-bold text-primary">${state.teacherDocs.length}</div></div></div><div class="col-md-3"><div class="yb-card p-3 bg-white"><div class="small text-muted">Berita Aktif</div><div class="fs-2 fw-bold text-dark">${state.news.length}</div></div></div><div class="col-md-3"><div class="yb-card p-3 bg-white"><div class="small text-muted">Unit Lembaga</div><div class="fs-2 fw-bold text-warning">${state.units.length}</div></div></div></div><div class="yb-card p-4 bg-white"><canvas id="adminChart" style="max-height:300px;"></canvas></div>`;
+                setTimeout(() => { const c = document.getElementById('adminChart'); if (c) new Chart(c, { type: 'bar', data: { labels: state.units.map(u => u.code), datasets: [{ label: 'Siswa', data: state.units.map(u => u.students), backgroundColor: '#065f46' }] } }); }, 60);
             } else if (route === 'identity') {
                 title.textContent = 'Identitas & Banner Yayasan';
                 el.innerHTML = `<div class="yb-card p-4 bg-white"><form onsubmit="saveIdentity(event)" class="row g-3"><div class="col-md-6"><label class="form-label small fw-semibold">Nama Yayasan</label><input id="edit-name" class="form-control" value="${state.identity.name}"></div><div class="col-md-6"><label class="form-label small fw-semibold">Akreditasi</label><input id="edit-akreditasi" class="form-control" value="${state.identity.accreditation}"></div><div class="col-md-6"><label class="form-label small fw-semibold">Banner Kiri</label><input type="file" accept="image/*" class="form-control" onchange="uploadIdentityImg(event,'bannerLeft')"></div><div class="col-md-6"><label class="form-label small fw-semibold">Banner Kanan</label><input type="file" accept="image/*" class="form-control" onchange="uploadIdentityImg(event,'bannerRight')"></div><div class="col-12"><button class="btn btn-success rounded-pill px-4">Simpan</button></div></form></div>`;
@@ -665,6 +711,12 @@
             } else if (route === 'units_admin') {
                 title.textContent = 'Lembaga & Visi Misi';
                 el.innerHTML = `<div class="row g-3">${state.units.map((u, idx) => `<div class="col-lg-6"><div class="yb-card p-3 bg-white"><form onsubmit="saveUnit(event,${idx})" class="row g-2"><div class="col-12"><span class="badge ${u.color}">${u.code}</span></div><div class="col-md-6"><input id="u-name-${idx}" class="form-control form-control-sm" value="${u.name}" placeholder="Nama Lembaga"></div><div class="col-md-6"><input id="u-acc-${idx}" class="form-control form-control-sm" value="${u.accreditation}" placeholder="Akreditasi (cth: A)"></div><div class="col-md-6"><input type="number" id="u-stu-${idx}" class="form-control form-control-sm" value="${u.students}" placeholder="Siswa"></div><div class="col-md-6"><input type="number" id="u-tea-${idx}" class="form-control form-control-sm" value="${u.teachers}" placeholder="Guru"></div><div class="col-12"><input id="u-vis-${idx}" class="form-control form-control-sm" value="${u.vision}" placeholder="Visi"></div><div class="col-12"><textarea id="u-mis-${idx}" class="form-control form-control-sm" rows="2" placeholder="Misi">${u.mission}</textarea></div><div class="col-md-4"><label class="form-label small mb-0">Logo</label><input type="file" accept="image/*" class="form-control form-control-sm" onchange="uploadUnitImg(event,${idx},'logo')"></div><div class="col-md-4"><label class="form-label small mb-0">Banner Kiri</label><input type="file" accept="image/*" class="form-control form-control-sm" onchange="uploadUnitImg(event,${idx},'banner')"></div><div class="col-md-4"><label class="form-label small mb-0">Banner Kanan</label><input type="file" accept="image/*" class="form-control form-control-sm" onchange="uploadUnitImg(event,${idx},'bannerRight')"></div><div class="col-12"><button class="btn btn-success btn-sm rounded-pill px-3">Simpan ${u.code}</button></div></form><hr class="my-2"><form onsubmit="addUnitStructure(event,${idx})" class="row g-1"><div class="col-md-4"><input id="st-name-${idx}" class="form-control form-control-sm" placeholder="Nama Pengurus" required></div><div class="col-md-4"><input id="st-role-${idx}" class="form-control form-control-sm" placeholder="Jabatan" required></div><div class="col-md-4"><input type="file" id="st-file-${idx}" accept="image/*" class="form-control form-control-sm"></div><div class="col-9"><input id="st-quote-${idx}" class="form-control form-control-sm" placeholder="Sambutan / Motto singkat"></div><div class="col-3"><button class="btn btn-warning btn-sm w-100 rounded-pill text-dark fw-bold">+ Foto</button></div></form></div></div>`).join('')}</div>`;
+            } else if (route === 'news_admin') {
+                title.textContent = 'Kelola Berita';
+                el.innerHTML = `<div class="yb-card p-3 bg-white mb-3"><form onsubmit="saveNews(event)" class="row g-2"><div class="col-md-6"><input id="n-title" class="form-control form-control-sm" placeholder="Judul" required></div><div class="col-md-3"><select id="n-unit" class="form-select form-select-sm">${state.units.map(u => `<option value="${u.code}">${u.code}</option>`).join('')}</select></div><div class="col-md-3"><select id="n-cat" class="form-select form-select-sm"><option>Pengumuman</option><option>Prestasi</option><option>Kegiatan</option></select></div><div class="col-12"><textarea id="n-sum" class="form-control form-control-sm" rows="2" placeholder="Ringkasan" required></textarea></div><div class="col-12"><button class="btn btn-success btn-sm rounded-pill px-3">Simpan Berita</button></div></form></div><div class="yb-card p-3 bg-white"><table class="table table-sm"><thead><tr><th>Judul</th><th>Unit</th><th>Hapus</th></tr></thead><tbody>${state.news.map(n => `<tr><td>${n.title}</td><td>${n.unit}</td><td><button onclick="deleteNews(${n.id})" class="btn btn-sm btn-outline-danger rounded-pill"><i class="bi bi-trash"></i></button></td></tr>`).join('')}</tbody></table></div>`;
+            } else if (route === 'gallery_admin') {
+                title.textContent = 'Kelola Galeri';
+                el.innerHTML = `<div class="yb-card p-3 bg-white mb-3"><form onsubmit="saveGallery(event)" class="row g-2"><div class="col-md-5"><input id="g-title" class="form-control form-control-sm" placeholder="Judul foto" required></div><div class="col-md-3"><select id="g-unit" class="form-select form-select-sm">${state.units.map(u => `<option value="${u.code}">${u.code}</option>`).join('')}</select></div><div class="col-md-4"><input type="file" id="g-file" accept="image/*" class="form-control form-control-sm"></div><div class="col-12"><button class="btn btn-success btn-sm rounded-pill px-3">Simpan Foto</button></div></form></div><div class="row g-3">${state.galleries.map(g => `<div class="col-md-4"><div class="yb-card overflow-hidden bg-white"><img src="${g.image}" class="gallery-thumb"><div class="p-2 d-flex justify-content-between align-items-center"><span class="small fw-bold">${g.title}</span><button onclick="deleteGallery(${g.id})" class="btn btn-sm btn-outline-danger rounded-pill"><i class="bi bi-trash"></i></button></div></div></div>`).join('')}</div>`;
             } else if (route === 'ppdb_admin') {
                 title.textContent = 'Verifikasi PPDB';
                 el.innerHTML = `
@@ -711,57 +763,8 @@
                     </div>
                     <div class="yb-card p-3 bg-white"><table class="table table-sm"><thead><tr><th>Unit</th><th>Kategori</th><th>Judul</th><th>Akses</th><th>Hapus</th></tr></thead><tbody>${state.teacherDocs.map(d => `<tr><td>${d.unit}</td><td>${d.category}</td><td>${d.title}</td><td>${d.visibility === 'private_sk' ? `NUPTK:${d.nuptk} PIN:${d.pin}` : 'Umum'}</td><td><button onclick="deleteTeacherDoc(${d.id})" class="btn btn-sm btn-outline-danger rounded-pill"><i class="bi bi-trash"></i></button></td></tr>`).join('')}</tbody></table></div>
                 `;
+            } else if (route === 'schema_sql') {
+                title.textContent = 'Skema Database';
+                el.innerHTML = `<div class="yb-card p-4 bg-white"><div class="sql-code-box">-- Lihat file supabase/schema_postgresql.sql (31 Tabel + RLS)</div></div>`;
             }
         }
-
-        function uploadIdentityImg(e, field) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { state.identity[field] = ev.target.result; syncIdentityUI(); showToast('Gambar yayasan disimpan.'); }; r.readAsDataURL(f); }
-        function saveIdentity(e) { e.preventDefault(); state.identity.name = document.getElementById('edit-name').value.trim(); state.identity.accreditation = document.getElementById('edit-akreditasi').value.trim(); syncIdentityUI(); showToast('Identitas disimpan.'); }
-        function savePengurus(e) {
-            e.preventDefault();
-            const editId = document.getElementById('pg-edit-id').value;
-            const name = document.getElementById('pg-name').value.trim();
-            const role = document.getElementById('pg-role').value.trim();
-            const quote = document.getElementById('pg-quote').value.trim();
-            const f = document.getElementById('pg-file').files?.[0];
-            const done = photo => {
-                if (editId) { const i = state.pengurus.findIndex(x => x.id == editId); if (i !== -1) state.pengurus[i] = { ...state.pengurus[i], name, role, quote, photo: photo || state.pengurus[i].photo }; }
-                else state.pengurus.push({ id: Date.now(), name, role, quote, photo: photo || 'https://placehold.co/200x200/065f46/ffffff?text=Pengurus' });
-                navigateAdmin('pengurus_admin');
-            };
-            if (f) { const r = new FileReader(); r.onload = ev => done(ev.target.result); r.readAsDataURL(f); } else done(null);
-        }
-        function editPengurus(id) { const p = state.pengurus.find(x => x.id === id); if (!p) return; document.getElementById('pg-edit-id').value = p.id; document.getElementById('pg-name').value = p.name; document.getElementById('pg-role').value = p.role; document.getElementById('pg-quote').value = p.quote; }
-        function deletePengurus(id) { state.pengurus = state.pengurus.filter(x => x.id !== id); navigateAdmin('pengurus_admin'); }
-        function uploadUnitImg(e, idx, field) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { state.units[idx][field] = ev.target.result; showToast('Gambar unit disimpan.'); }; r.readAsDataURL(f); }
-        function saveUnit(e, idx) { e.preventDefault(); const u = state.units[idx]; u.name = document.getElementById(`u-name-${idx}`).value.trim(); u.accreditation = document.getElementById(`u-acc-${idx}`).value.trim(); u.students = Number(document.getElementById(`u-stu-${idx}`).value || 0); u.teachers = Number(document.getElementById(`u-tea-${idx}`).value || 0); u.vision = document.getElementById(`u-vis-${idx}`).value.trim(); u.mission = document.getElementById(`u-mis-${idx}`).value.trim(); showToast(`${u.code} disimpan.`); }
-        function addUnitStructure(e, idx) {
-            e.preventDefault();
-            const name = document.getElementById(`st-name-${idx}`).value.trim();
-            const role = document.getElementById(`st-role-${idx}`).value.trim();
-            const quote = document.getElementById(`st-quote-${idx}`).value.trim();
-            const f = document.getElementById(`st-file-${idx}`).files?.[0];
-            const done = photo => { state.units[idx].structure.push({ name, role, quote, photo: photo || 'https://placehold.co/200x200/065f46/ffffff?text=Pengurus' }); showToast(`Pengurus ditambahkan ke ${state.units[idx].code}.`); };
-            if (f) { const r = new FileReader(); r.onload = ev => done(ev.target.result); r.readAsDataURL(f); } else done(null);
-        }
-        function saveNimArchiveSetting(e) { e.preventDefault(); state.nimEntryYear = document.getElementById('cfg-nim-year').value.trim().slice(-2) || '27'; state.nimLastSequence = parseInt(document.getElementById('cfg-nim-last-seq').value, 10) || 0; showToast('Urutan NIM disimpan.'); navigateAdmin('ppdb_admin'); }
-        function uploadPPDBInfo(e, field) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { state.ppdbInfo[field] = field === 'bannerImage' ? ev.target.result : { name: f.name, dataUrl: ev.target.result }; showToast('File PPDB disimpan.'); }; r.readAsDataURL(f); }
-        function openPPDBDetailModal(i) { const p = state.ppdbList[i]; if (!p) return; document.getElementById('ppdb-detail-modal-body').innerHTML = `<table class="table table-bordered table-sm"><tr><th>NIM</th><td>${p.nim}</td></tr><tr><th>No. Reg</th><td>${p.regNo}</td></tr><tr><th>Nama</th><td>${p.name}</td></tr><tr><th>NIK</th><td>${p.nik}</td></tr><tr><th>KK</th><td>${p.kk}</td></tr><tr><th>HP</th><td>${p.phone}</td></tr></table>`; bootstrap.Modal.getOrCreateInstance(document.getElementById('ppdbDetailModal')).show(); }
-        function deletePPDB(i) { state.ppdbList.splice(i, 1); navigateAdmin('ppdb_admin'); }
-        function exportPPDBCSV() { const csv = '\uFEFFNo_Reg;NIM;Nama;Unit;NIK;KK;HP\n' + state.ppdbList.map(p => `${p.regNo};${p.nim};${p.name};${p.unit};${p.nik};${p.kk};${p.phone}`).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = 'rekap-ppdb.csv'; a.click(); }
-        function exportPPDBPDF() { const w = window.open('', '_blank'); w.document.write(`<h3>Rekap PPDB</h3><table border="1" cellpadding="6"><tr><th>No. Reg</th><th>NIM</th><th>Nama</th><th>Unit</th></tr>${state.ppdbList.map(p => `<tr><td>${p.regNo}</td><td>${p.nim}</td><td>${p.name}</td><td>${p.unit}</td></tr>`).join('')}</table><script>window.print();<\/script>`); w.document.close(); }
-        function toggleTeacherDocPrivateFields() { document.getElementById('td-private-fields')?.classList.toggle('d-none', document.getElementById('td-category')?.value !== 'SK Privat Guru'); }
-        async function saveTeacherDoc(e) {
-            e.preventDefault();
-            const category = document.getElementById('td-category').value;
-            const isPrivate = category === 'SK Privat Guru';
-            const pin = isPrivate ? (document.getElementById('td-pin').value.trim() || String(Math.floor(100000 + Math.random() * 900000))) : '';
-            state.teacherDocs.unshift({ id: Date.now(), unit: document.getElementById('td-unit').value, category, visibility: isPrivate ? 'private_sk' : 'public_guru', title: document.getElementById('td-title').value.trim(), url: document.getElementById('td-url').value.trim(), file: await readFileAsDataURL('td-file'), teacherName: isPrivate ? document.getElementById('td-teacher-name').value.trim() : '', nuptk: isPrivate ? document.getElementById('td-nuptk').value.trim() : '', pin, date: new Date().toISOString().slice(0, 10) });
-            showToast('Berkas/Link guru disimpan.');
-            navigateAdmin('teacher_docs_admin');
-        }
-        function deleteTeacherDoc(id) { state.teacherDocs = state.teacherDocs.filter(d => d.id !== id); navigateAdmin('teacher_docs_admin'); }
-
-        window.onload = function () { syncIdentityUI(); navigatePublic('beranda'); };
-    </script>
-</body>
-</html>
