@@ -457,7 +457,13 @@
                             <label class="form-label small fw-semibold">Password</label>
                             <input type="password" id="login-password" class="form-control rounded-3" placeholder="Masukkan password..." autocomplete="current-password" required>
                         </div>
+                        <div class="d-flex justify-content-end mb-2">
+                            <a href="javascript:void(0)" onclick="handleForgotPassword()" class="small text-primary text-decoration-none fw-semibold">
+                                Lupa Password? (Reset via Email)
+                            </a>
+                        </div>
                         <div id="login-error-box" class="text-danger small fw-semibold mt-2"></div>
+                        <div id="login-success-box" class="text-success small fw-semibold mt-2"></div>
                     </div>
                     <div class="modal-footer border-0 px-4 pb-4 pt-0">
                         <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Batal</button>
@@ -515,7 +521,7 @@
             activeUnitCode: null,
             adminRoute: 'dashboard',
             isAdminLoggedIn: false,
-            adminAuth: { email: 'admin@yabarro.sch.id', password: 'yabarro2026' },
+            adminAuth: { email: '', password: '' },
             pengurus: [
                 { id: 1, name: 'TGH. Lalu Abdul Qadir', role: 'Ketua Yayasan & Pengasuh Ponpes', quote: 'Membangun peradaban melalui ilmu, akhlak mulia, dan Al-Qur\'an.', photo: 'https://placehold.co/200x200/065f46/ffffff?text=Ketua' },
                 { id: 2, name: 'H. Muhammad Fauzi, M.Pd.', role: 'Sekretaris Yayasan & Kepala MTs', quote: 'Sinergi seluruh unit lembaga demi mutu pendidikan terbaik.', photo: 'https://placehold.co/200x200/022c22/fbbf24?text=Sekretaris' },
@@ -1819,61 +1825,61 @@
                         <i class="bi bi-layout-text-window-reverse text-primary fs-1 mb-3"></i>
                         <h3 class="fw-extrabold">${titles[route] || 'Halaman Portal'}</h3>
                         <p class="text-muted mb-0">Halaman ini siap terhubung ke database PostgreSQL Supabase Anda.</p>
-                    </div>
-                </div>
-            `;
-        }
-
-        function handleGlobalSearch(e) {
-            e.preventDefault();
-            const q = (document.getElementById('global-search-input')?.value || '').trim();
-            showToast(`Menampilkan hasil pencarian untuk: "${q || 'Semua konten'}"`, 'success');
-            navigatePublic('berita');
-        }
-
-        function openAdminPortal() {
-            if (!state.isAdminLoggedIn) {
-                try {
-                    const rawSession = localStorage.getItem(YB_ADMIN_SESSION_KEY);
-                    if (rawSession) {
-                        const sess = JSON.parse(rawSession);
-                        if (sess && sess.loggedIn) {
-                            state.isAdminLoggedIn = true;
-                            if (sess.adminRoute) state.adminRoute = sess.adminRoute;
-                        }
-                    }
-                } catch (err) {}
-            }
-            if (!state.isAdminLoggedIn) {
-                document.getElementById('login-error-box').textContent = '';
-                bootstrap.Modal.getOrCreateInstance(document.getElementById('adminLoginModal')).show();
-                return;
-            }
-            document.getElementById('public-app').classList.add('d-none');
-            document.getElementById('admin-app').classList.remove('d-none');
-            saveAdminSession(state.adminRoute);
-            syncSidebarLogoUI();
-            renderAdminMenu();
-            navigateAdmin(state.adminRoute);
-        }
-
-        function handleAdminLogin(e) {
+        async function handleAdminLogin(e) {
             e.preventDefault();
             const email = document.getElementById('login-email').value.trim();
             const pass = document.getElementById('login-password').value;
-            if (email === state.adminAuth.email && pass === state.adminAuth.password) {
+            const errBox = document.getElementById('login-error-box');
+            const okBox = document.getElementById('login-success-box');
+            errBox.textContent = '';
+            if (okBox) okBox.textContent = '';
+
+            if (!window.YB_SUPABASE_SYNC || typeof window.YB_SUPABASE_SYNC.signInWithPassword !== 'function') {
+                errBox.textContent = 'Konektor Supabase Auth belum termuat. Pastikan js/supabase-sync.js & js/config.js sudah di-upload.';
+                return;
+            }
+            try {
+                const session = await window.YB_SUPABASE_SYNC.signInWithPassword(email, pass);
                 state.isAdminLoggedIn = true;
+                state.adminAuth.email = session?.user?.email || email;
                 saveAdminSession(state.adminRoute);
                 const modal = bootstrap.Modal.getInstance(document.getElementById('adminLoginModal'));
                 if (modal) modal.hide();
-                showToast('Login berhasil! Selamat datang di Dashboard Admin.');
+                showToast('Login berhasil via Supabase Auth!');
                 openAdminPortal();
-            } else {
-                document.getElementById('login-error-box').textContent = 'Email atau password salah! Silakan periksa kembali.';
+            } catch (err) {
+                errBox.textContent = err.message || 'Email atau password salah!';
+            }
+        }
+
+        async function handleForgotPassword() {
+            const email = document.getElementById('login-email').value.trim();
+            const errBox = document.getElementById('login-error-box');
+            const okBox = document.getElementById('login-success-box');
+            errBox.textContent = '';
+            if (okBox) okBox.textContent = '';
+            if (!email) {
+                errBox.textContent = 'Masukkan email admin terlebih dahulu untuk mengirim link reset password.';
+                document.getElementById('login-email').focus();
+                return;
+            }
+            if (!window.YB_SUPABASE_SYNC || typeof window.YB_SUPABASE_SYNC.sendPasswordReset !== 'function') {
+                errBox.textContent = 'Konektor Supabase Auth belum termuat.';
+                return;
+            }
+            try {
+                await window.YB_SUPABASE_SYNC.sendPasswordReset(email);
+                if (okBox) okBox.textContent = `Link reset password telah dikirim ke ${email}. Silakan cek kotak masuk / folder Spam.`;
+                showToast('Link reset password terkirim ke email admin!');
+            } catch (err) {
+                errBox.textContent = err.message || 'Gagal mengirim link reset password.';
             }
         }
 
         function logoutAdmin() {
+            if (window.YB_SUPABASE_SYNC && typeof window.YB_SUPABASE_SYNC.signOutAuth === 'function') {
+                window.YB_SUPABASE_SYNC.signOutAuth();
+            }
             state.isAdminLoggedIn = false;
             clearAdminSession();
             document.getElementById('admin-app').classList.add('d-none');
@@ -1901,6 +1907,7 @@
                 { id: 'news_admin', icon: 'bi-newspaper', label: 'Kelola Berita' },
                 { id: 'gallery_admin', icon: 'bi-images', label: 'Kelola Galeri' },
                 { id: 'ppdb_admin', icon: 'bi-person-check', label: 'Verifikasi PPDB' },
+                { id: 'account_security', icon: 'bi-shield-lock-fill', label: 'Keamanan & Akun Admin' },
                 { id: 'schema_sql', icon: 'bi-database-fill-lock', label: 'Skema Database' }
             ];
             document.getElementById('admin-sidebar-menu').innerHTML = menu.map(m => `
@@ -2244,39 +2251,46 @@
                             </div>
                         </div>
                     </div>
-
-                    <div class="yb-card p-3 bg-white">
-                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                            <div class="d-flex align-items-center gap-2">
-                                <label class="small fw-semibold mb-0">Filter Unit:</label>
-                                <select id="admin-ppdb-filter" class="form-select form-select-sm" style="width:auto;" onchange="filterAdminPPDB(this.value)">
-                                    <option value="ALL">Semua Unit</option>
-                                    ${state.units.map(u => `<option value="${u.code}">${u.code}</option>`).join('')}
-                                </select>
+            } else if (route === 'account_security') {
+                const sess = window.YB_SUPABASE_SYNC?.getAuthSession?.();
+                const currentEmail = sess?.user?.email || state.adminAuth.email || '-';
+                title.textContent = 'Keamanan & Akun Admin (Supabase Auth)';
+                el.innerHTML = `
+                    <div class="yb-card p-4 bg-white" style="max-width: 560px;">
+                        <h6 class="fw-bold text-success mb-1"><i class="bi bi-shield-check me-2"></i>Ubah Password Admin</h6>
+                        <p class="small text-muted mb-3">Akun aktif: <strong>${currentEmail}</strong></p>
+                        <form onsubmit="handleChangeAdminPassword(event)" class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold">Password Baru (Minimal 6 karakter)</label>
+                                <input type="password" id="new-admin-pass" class="form-control" minlength="6" required placeholder="Masukkan password baru...">
                             </div>
-                            <div class="d-flex flex-wrap gap-2">
-                                <button onclick="exportPPDBCSV()" class="btn btn-success btn-sm rounded-pill px-3"><i class="bi bi-file-earmark-excel me-1"></i> Download Excel</button>
-                                <button onclick="exportPPDBPDF()" class="btn btn-danger btn-sm rounded-pill px-3"><i class="bi bi-file-earmark-pdf me-1"></i> Download PDF</button>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold">Ulangi Password Baru</label>
+                                <input type="password" id="confirm-admin-pass" class="form-control" minlength="6" required placeholder="Ketik ulang password baru...">
                             </div>
-                        </div>
-                        <div class="table-responsive">
-                            <table class="table table-hover align-middle mb-0">
-                                <thead class="table-light">
-                                    <tr><th>No. Reg / NIM</th><th>Nama &amp; WA</th><th>Unit / Jalur</th><th>Status</th><th>Detail</th><th>Catatan Verifikasi</th><th>Ubah Status</th><th class="text-center">Hapus</th></tr>
-                                </thead>
-                                <tbody id="admin-ppdb-tbody">${renderPPDBAdminRows('ALL')}</tbody>
-                            </table>
-                        </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary fw-bold rounded-pill px-4">
+                                    <i class="bi bi-key-fill me-1"></i> Simpan Password Baru
+                                </button>
+                            </div>
+                        </form>
                     </div>
                 `;
             } else if (route === 'schema_sql') {
-                title.textContent = 'Arsitektur Supabase: 31 Tabel PostgreSQL + RLS';
-                el.innerHTML = `
-                    <div class="yb-card p-4 bg-white">
-                        <p class="small text-muted">Siap disalin ke SQL Editor Supabase untuk mode <strong>YA-BARRO-WEBSITE-supabase-github.zip</strong>.</p>
-                        <div class="sql-code-box">-- YA-BARRO WIBSITE v1.0 Fix | PostgreSQL Schema (31 Tables + RLS)\n-- Lihat file lengkap: supabase/schema_postgresql.sql</div>
-                    </div>
-                `;
+        async function handleChangeAdminPassword(e) {
+            e.preventDefault();
+            const p1 = document.getElementById('new-admin-pass').value;
+            const p2 = document.getElementById('confirm-admin-pass').value;
+            if (p1 !== p2) {
+                showToast('Konfirmasi password baru tidak cocok!', 'danger');
+                return;
+            }
+            try {
+                await window.YB_SUPABASE_SYNC.updatePassword(p1);
+                e.target.reset();
+                showToast('Password admin berhasil diperbarui di Supabase Auth!');
+            } catch (err) {
+                showToast(err.message || 'Gagal mengubah password.', 'danger');
             }
         }
 
