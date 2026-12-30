@@ -2830,30 +2830,29 @@ ON CONFLICT (id) DO NOTHING;</div>
                 if (rawView) savedView = JSON.parse(rawView);
             } catch (err) {}
 
-            const wantsAdmin = !!(savedView && savedView.isAdminView);
-            if (wantsAdmin) {
-                let hasSession = false;
-                try {
-                    const rawSession = localStorage.getItem(YB_ADMIN_SESSION_KEY);
-                    if (rawSession) {
-                        const sess = JSON.parse(rawSession);
-                        if (sess && sess.loggedIn) {
-                            state.isAdminLoggedIn = true;
-                            state.adminRoute = savedView.adminRoute || sess.adminRoute || 'dashboard';
-                            hasSession = true;
-                        }
+            // Selalu pulihkan sesi login admin selama user belum klik Logout
+            let hasSession = false;
+            try {
+                const rawSession = localStorage.getItem(YB_ADMIN_SESSION_KEY);
+                if (rawSession) {
+                    const sess = JSON.parse(rawSession);
+                    if (sess && sess.loggedIn) {
+                        state.isAdminLoggedIn = true;
+                        state.adminRoute = (savedView && savedView.adminRoute) || sess.adminRoute || 'dashboard';
+                        hasSession = true;
                     }
-                } catch (err) {}
-
-                if (hasSession) {
-                    document.getElementById('public-app').classList.add('d-none');
-                    document.getElementById('admin-app').classList.remove('d-none');
-                    syncSidebarLogoUI();
-                    renderAdminMenu();
-                    navigateAdmin(state.adminRoute);
-                    pullRemoteStateFallback(false);
-                    return;
                 }
+            } catch (err) {}
+
+            const wantsAdmin = !!(savedView && savedView.isAdminView);
+            if (wantsAdmin && hasSession) {
+                document.getElementById('public-app').classList.add('d-none');
+                document.getElementById('admin-app').classList.remove('d-none');
+                syncSidebarLogoUI();
+                renderAdminMenu();
+                navigateAdmin(state.adminRoute);
+                pullRemoteStateFallback(false);
+                return;
             }
 
             if (savedView && savedView.publicRoute) {
