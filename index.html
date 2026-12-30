@@ -170,6 +170,12 @@
             background: linear-gradient(135deg, #064e3b 0%, #065f46 55%, #047857 100%);
             color: #ffffff;
         }
+        .yb-section-gold {
+            background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 55%, #f59e0b 100%);
+            color: #022c22;
+            border-top: 3px solid #064e3b;
+            border-bottom: 3px solid #064e3b;
+        }
         .yb-pengurus-card {
             background: rgba(2, 44, 34, 0.72);
             border: 2px solid rgba(251, 191, 36, 0.55);
@@ -191,7 +197,7 @@
             color: #ffffff;
             min-height: 460px;
             display: flex;
-            align-items: flex-start;
+            align-items: stretch;
         }
         .yb-banner-bg-left {
             position: absolute;
@@ -234,6 +240,9 @@
             background: linear-gradient(180deg, rgba(245, 158, 11, 0.12) 0%, rgba(2, 44, 34, 0.12) 100%);
             border-top-left-radius: 42% 100%;
             border-bottom-left-radius: 18% 100%;
+        }
+        .yb-hero-text-shadow {
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85), 0 1px 2px rgba(0, 0, 0, 0.9);
         }
         .yb-marquee-bar {
             background-color: #022c22;
@@ -778,18 +787,23 @@
                 : `<div class="bg-success text-white fw-extrabold rounded-4 d-flex align-items-center justify-content-center shadow" style="width:92px;height:92px;font-size:2rem;border:3px solid #facc15;">YB</div>`;
 
             el.innerHTML = `
-                <!-- 1. Hero Banner: 2 Background Sisi Melengkung (Mentok Kiri, Lebih Tinggi & Tagline Pendidikan) -->
-                <section class="yb-banner-ponpes pt-3 pb-4 pt-lg-4">
+                <!-- 1. Hero Banner: Logo YB tetap kiri atas, teks lembaga & tagline transparan di bawah -->
+                <section class="yb-banner-ponpes py-3 py-lg-4">
                     <div class="yb-banner-bg-left" style="${leftBgStyle}"></div>
                     <div class="yb-banner-bg-right" style="${rightBgStyle}"></div>
 
-                    <div class="container-fluid px-3 px-lg-4 position-relative" style="z-index:3;">
-                        <div class="d-flex flex-column align-items-start gap-2">
+                    <div class="container-fluid px-3 px-lg-4 position-relative d-flex flex-column justify-content-between" style="z-index:3;">
+                        <!-- Logo YB tetap di kiri atas -->
+                        <div>
                             ${logoHtml}
-                            <div class="small fw-semibold text-white bg-dark bg-opacity-50 rounded-3 px-3 py-2 shadow-sm" style="backdrop-filter:blur(4px); max-width: 410px;">
+                        </div>
+
+                        <!-- Teks Lembaga & Tagline Transparan di bagian bawah -->
+                        <div class="d-flex flex-column align-items-start gap-2 mt-4">
+                            <div class="small fw-semibold text-white yb-hero-text-shadow" style="max-width: 460px;">
                                 ${state.identity.subtitle}
                             </div>
-                            <div class="small text-warning fw-medium fst-italic bg-dark bg-opacity-50 border-start border-3 border-warning rounded-end-3 px-3 py-2 shadow-sm" style="backdrop-filter:blur(4px); max-width: 410px; line-height: 1.45;">
+                            <div class="small text-warning fw-semibold fst-italic border-start border-3 border-warning ps-3 yb-hero-text-shadow" style="max-width: 460px; line-height: 1.45;">
                                 "Mencetak generasi Qur'ani yang berilmu, berakhlakul karimah, mandiri, dan siap membawa cahaya perubahan bagi umat &amp; bangsa."
                             </div>
                         </div>
@@ -893,36 +907,36 @@
                     </div>
                 </section>
 
-                <!-- 6. Ringkasan Statistik Yayasan -->
-                <section class="bg-primary text-white py-5">
+                <!-- 6. Ringkasan Statistik Yayasan (Kuning Emas Elegan) -->
+                <section class="yb-section-gold py-5">
                     <div class="container">
                         <div class="text-center mb-4">
-                            <h3 class="fw-extrabold mb-1"><i class="bi bi-bar-chart-fill text-warning me-2"></i>Ringkasan Statistik Yayasan</h3>
-                            <p class="small text-light opacity-75 mb-0">Data terpadu seluruh lembaga pendidikan &amp; sosial ${state.identity.name}</p>
+                            <h3 class="fw-extrabold text-dark mb-1"><i class="bi bi-bar-chart-fill text-success me-2"></i>Ringkasan Statistik Yayasan</h3>
+                            <p class="small text-dark opacity-75 fw-medium mb-0">Data terpadu seluruh lembaga pendidikan &amp; sosial ${state.identity.name}</p>
                         </div>
                         <div class="row g-3 text-center">
                             <div class="col-6 col-md-3">
-                                <div class="bg-dark bg-opacity-25 border border-warning border-opacity-50 rounded-4 p-3 h-100">
-                                    <div class="fs-2 fw-extrabold text-white">${totalStudents.toLocaleString('id-ID')}</div>
-                                    <div class="small text-warning fw-semibold">Total Santri &amp; Siswa</div>
+                                <div class="bg-dark bg-opacity-75 border border-dark rounded-4 p-3 h-100 shadow-sm">
+                                    <div class="fs-2 fw-extrabold text-warning">${totalStudents.toLocaleString('id-ID')}</div>
+                                    <div class="small text-white fw-semibold">Total Santri &amp; Siswa</div>
                                 </div>
                             </div>
                             <div class="col-6 col-md-3">
-                                <div class="bg-dark bg-opacity-25 border border-warning border-opacity-50 rounded-4 p-3 h-100">
-                                    <div class="fs-2 fw-extrabold text-white">${totalTeachers}</div>
-                                    <div class="small text-warning fw-semibold">Guru &amp; Ustadz</div>
+                                <div class="bg-dark bg-opacity-75 border border-dark rounded-4 p-3 h-100 shadow-sm">
+                                    <div class="fs-2 fw-extrabold text-warning">${totalTeachers}</div>
+                                    <div class="small text-white fw-semibold">Guru &amp; Ustadz</div>
                                 </div>
                             </div>
                             <div class="col-6 col-md-3">
-                                <div class="bg-dark bg-opacity-25 border border-warning border-opacity-50 rounded-4 p-3 h-100">
-                                    <div class="fs-2 fw-extrabold text-white">${state.units.length}</div>
-                                    <div class="small text-warning fw-semibold">Lembaga</div>
+                                <div class="bg-dark bg-opacity-75 border border-dark rounded-4 p-3 h-100 shadow-sm">
+                                    <div class="fs-2 fw-extrabold text-warning">${state.units.length}</div>
+                                    <div class="small text-white fw-semibold">Lembaga</div>
                                 </div>
                             </div>
                             <div class="col-6 col-md-3">
-                                <div class="bg-dark bg-opacity-25 border border-warning border-opacity-50 rounded-4 p-3 h-100">
-                                    <div class="fs-2 fw-extrabold text-white">${state.identity.accreditation}</div>
-                                    <div class="small text-warning fw-semibold">Akreditasi</div>
+                                <div class="bg-dark bg-opacity-75 border border-dark rounded-4 p-3 h-100 shadow-sm">
+                                    <div class="fs-2 fw-extrabold text-warning">${state.identity.accreditation}</div>
+                                    <div class="small text-white fw-semibold">Akreditasi</div>
                                 </div>
                             </div>
                         </div>
