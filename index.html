@@ -617,10 +617,40 @@
             } catch (err) {
                 console.warn('localStorage penuh, data tetap disimpan ke memori & disinkronkan ke Supabase:', err);
             }
-            // Auto-push langsung dari memori ke Supabase agar tidak tertimpa data lama
+            // Langsung kirim ke Supabase secara otomatis tanpa harus klik Sync Cloud manual
             if (typeof window.queueAutoSyncToCloud === 'function') {
                 window.queueAutoSyncToCloud();
             }
+        }
+
+        // Helper kompresi gambar otomatis agar ukuran kecil & selalu lolos simpan ke Supabase
+        function compressImageFile(file, maxWidth = 1000, quality = 0.72) {
+            return new Promise((resolve) => {
+                if (!file || !file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = ev => resolve(ev.target.result);
+                    reader.onerror = () => resolve(null);
+                    reader.readAsDataURL(file);
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const scale = img.width > maxWidth ? (maxWidth / img.width) : 1;
+                        const canvas = document.createElement('canvas');
+                        canvas.width = Math.round(img.width * scale);
+                        canvas.height = Math.round(img.height * scale);
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = () => resolve(ev.target.result);
+                    img.src = ev.target.result;
+                };
+                reader.onerror = () => resolve(null);
+                reader.readAsDataURL(file);
+            });
         }
 
         function loadStateFromStorage() {
@@ -2293,15 +2323,14 @@
         function handleFoundationImage(e, field) {
             const file = e.target.files[0];
             if (!file) return;
-            const reader = new FileReader();
             const labels = { logo: 'Logo Utama', sidebarLogo: 'Logo/Gambar Sidebar Admin', heroBanner: 'Background Hero Banner', bannerLeft: 'Gambar Banner Kiri', bannerRight: 'Gambar Banner Kanan' };
-            reader.onload = ev => {
-                state.identity[field] = ev.target.result;
+            compressImageFile(file, field === 'logo' || field === 'sidebarLogo' ? 400 : 1200, 0.75).then(dataUrl => {
+                if (!dataUrl) { showToast('Gagal memproses gambar.', 'danger'); return; }
+                state.identity[field] = dataUrl;
                 saveStateToStorage();
                 syncIdentityUI();
-                showToast(`${labels[field] || 'Gambar'} yayasan sudah disimpan & langsung diperbarui.`);
-            };
-            reader.readAsDataURL(file);
+                showToast(`${labels[field] || 'Gambar'} yayasan berhasil dikompres & disimpan otomatis ke Cloud!`);
+            });
         }
 
         function saveIdentity(e) {
@@ -2531,15 +2560,14 @@
         function handleUnitImageUpload(e, idx, field) {
             const file = e.target.files[0];
             if (!file) return;
-            const reader = new FileReader();
             const labels = { logo: 'Logo', banner: 'Banner Kiri', bannerRight: 'Banner Kanan' };
-            reader.onload = ev => {
-                state.units[idx][field] = ev.target.result;
+            compressImageFile(file, field === 'logo' ? 400 : 1200, 0.75).then(dataUrl => {
+                if (!dataUrl) { showToast('Gagal memproses gambar.', 'danger'); return; }
+                state.units[idx][field] = dataUrl;
                 saveStateToStorage();
                 syncIdentityUI();
-                showToast(`${labels[field] || 'Gambar'} ${state.units[idx].code} sudah disimpan & langsung diperbarui.`);
-            };
-            reader.readAsDataURL(file);
+                showToast(`${labels[field] || 'Gambar'} ${state.units[idx].code} berhasil dikompres & disimpan otomatis ke Cloud!`);
+            });
         }
 
         function saveUnit(e, idx) {
@@ -2769,9 +2797,9 @@
             clearTimeout(ybAutoSyncTimer);
             ybAutoSyncTimer = setTimeout(() => {
                 if (typeof window.syncNowToCloud === 'function') {
-                    window.syncNowToCloud(true);
+                    window.syncNowToCloud(false);
                 }
-            }, 400);
+            }, 150);
         };
         // Opsional: isi jika ingin fallback langsung di index.html (tetap utamakan js/config.js)
         window.YB_SUPABASE_CONFIG = {
