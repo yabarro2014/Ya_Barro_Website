@@ -183,13 +183,13 @@
             border-top: 2px solid #f59e0b;
             border-bottom: 2px solid #f59e0b;
         }
-        /* Hero Banner 2 Sisi Background Melengkung (Proporsional / Anti-Lonjong) */
+        /* Hero Banner 2 Sisi Background Melengkung (Lebih Tinggi, Proporsional & Kepala Tidak Terpotong) */
         .yb-banner-ponpes {
             background: #022c22;
             position: relative;
             overflow: hidden;
             color: #ffffff;
-            min-height: 300px;
+            min-height: 400px;
             display: flex;
             align-items: flex-start;
         }
@@ -201,7 +201,7 @@
             height: 100%;
             background: linear-gradient(135deg, #064e3b 0%, #047857 100%);
             background-size: cover;
-            background-position: center;
+            background-position: top center;
             background-repeat: no-repeat;
             z-index: 1;
         }
@@ -209,7 +209,7 @@
             content: '';
             position: absolute;
             inset: 0;
-            background: linear-gradient(90deg, rgba(2, 44, 34, 0.58) 0%, rgba(6, 95, 70, 0.14) 100%);
+            background: linear-gradient(90deg, rgba(2, 44, 34, 0.52) 0%, rgba(6, 95, 70, 0.12) 100%);
         }
         .yb-banner-bg-right {
             position: absolute;
@@ -219,7 +219,7 @@
             height: 100%;
             background: linear-gradient(135deg, #d97706 0%, #fbbf24 100%);
             background-size: cover;
-            background-position: center;
+            background-position: top center;
             background-repeat: no-repeat;
             border-top-left-radius: 42% 100%;
             border-bottom-left-radius: 18% 100%;
@@ -231,7 +231,7 @@
             content: '';
             position: absolute;
             inset: 0;
-            background: linear-gradient(180deg, rgba(245, 158, 11, 0.16) 0%, rgba(2, 44, 34, 0.14) 100%);
+            background: linear-gradient(180deg, rgba(245, 158, 11, 0.12) 0%, rgba(2, 44, 34, 0.12) 100%);
             border-top-left-radius: 42% 100%;
             border-bottom-left-radius: 18% 100%;
         }
@@ -260,7 +260,7 @@
         }
         @media (max-width: 991.98px) {
             .yb-banner-ponpes {
-                min-height: 240px;
+                min-height: 290px;
             }
             .yb-banner-bg-left {
                 width: 100%;
@@ -778,15 +778,15 @@
                 : `<div class="bg-success text-white fw-extrabold rounded-4 d-flex align-items-center justify-content-center shadow" style="width:92px;height:92px;font-size:2rem;border:3px solid #facc15;">YB</div>`;
 
             el.innerHTML = `
-                <!-- 1. Hero Banner: 2 Background Sisi Melengkung (Logo di Kiri Atas, Tulisan Tepat di Bawah Logo) -->
+                <!-- 1. Hero Banner: 2 Background Sisi Melengkung (Mentok Kiri, Lebih Tinggi & Kepala Utuh) -->
                 <section class="yb-banner-ponpes pt-3 pb-4 pt-lg-4">
                     <div class="yb-banner-bg-left" style="${leftBgStyle}"></div>
                     <div class="yb-banner-bg-right" style="${rightBgStyle}"></div>
 
-                    <div class="container position-relative" style="z-index:3;">
+                    <div class="container-fluid px-3 px-lg-4 position-relative" style="z-index:3;">
                         <div class="d-flex flex-column align-items-start gap-2">
                             ${logoHtml}
-                            <div class="small fw-semibold text-white bg-dark bg-opacity-50 rounded-3 px-3 py-2" style="backdrop-filter:blur(4px); max-width: 460px;">
+                            <div class="small fw-semibold text-white bg-dark bg-opacity-50 rounded-3 px-3 py-2 shadow-sm" style="backdrop-filter:blur(4px); max-width: 390px;">
                                 ${state.identity.subtitle}
                             </div>
                         </div>
@@ -1428,11 +1428,11 @@
                                 <input type="file" accept="image/*" class="form-control" onchange="handleFoundationImage(event, 'heroBanner')">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label small fw-semibold">Upload Background Hero Kiri (Ideal: 1200×400 px)</label>
+                                <label class="form-label small fw-semibold">Upload Background Hero Kiri (Ideal: 1200×450 px)</label>
                                 <input type="file" accept="image/*" class="form-control" onchange="handleFoundationImage(event, 'bannerLeft')">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label small fw-semibold">Upload Background Hero Kanan (Ideal: 800×500 px)</label>
+                                <label class="form-label small fw-semibold">Upload Background Hero Kanan (Ideal: 700×450 px)</label>
                                 <input type="file" accept="image/*" class="form-control" onchange="handleFoundationImage(event, 'bannerRight')">
                             </div>
                             <div class="col-12">
