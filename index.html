@@ -2678,6 +2678,7 @@
                     syncSidebarLogoUI();
                     renderAdminMenu();
                     navigateAdmin(state.adminRoute);
+                    pullRemoteStateFallback(false);
                     return;
                 }
             }
@@ -2689,7 +2690,40 @@
             document.getElementById('admin-app').classList.add('d-none');
             document.getElementById('public-app').classList.remove('d-none');
             navigatePublic(state.publicRoute);
+            pullRemoteStateFallback(true);
         };
+
+        async function pullRemoteStateFallback(rerenderPublic = true) {
+            try {
+                if (window.YB_SUPABASE_SYNC && typeof window.YB_SUPABASE_SYNC.pullRemoteState === 'function') {
+                    const remote = await window.YB_SUPABASE_SYNC.pullRemoteState();
+                    if (remote && remote.identity) {
+                        loadStateFromStorage();
+                        syncIdentityUI();
+                        if (rerenderPublic) navigatePublic(state.publicRoute || 'beranda');
+                        return;
+                    }
+                }
+                const cfg = window.YB_SUPABASE_CONFIG || {};
+                const url = String(cfg.SUPABASE_URL || '').replace(/\/+$/, '');
+                const key = String(cfg.SUPABASE_ANON_KEY || '');
+                if (!url || url.includes('YOUR-PROJECT-ID') || !key || key.includes('YOUR-SUPABASE-ANON-PUBLIC-KEY')) return;
+                const res = await fetch(`${url}/rest/v1/portal_state_sync?id=eq.yabarro_main&select=payload`, {
+                    headers: { apikey: key, Authorization: `Bearer ${key}` }
+                });
+                if (!res.ok) return;
+                const rows = await res.json();
+                const remotePayload = Array.isArray(rows) ? rows[0]?.payload : null;
+                if (remotePayload && remotePayload.identity) {
+                    localStorage.setItem(YB_STORAGE_KEY, JSON.stringify(remotePayload));
+                    loadStateFromStorage();
+                    syncIdentityUI();
+                    if (rerenderPublic) navigatePublic(state.publicRoute || 'beranda');
+                }
+            } catch (err) {
+                console.warn('[YB-PULL-FALLBACK]', err);
+            }
+        }
 
         // Ekspos fungsi & state agar js/supabase-sync.js dapat menarik & me-render ulang data multi-device
         window.state = state;
