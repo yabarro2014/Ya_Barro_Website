@@ -1249,6 +1249,7 @@
 
         function renderPPDBPublic(el) {
             const next = generateNextPPDBNumbers();
+            const info = state.ppdbInfo || {};
             el.innerHTML = `
                 <div class="container py-5">
                     <div class="row g-4">
@@ -1256,6 +1257,28 @@
                             <div class="yb-card p-4 bg-white">
                                 <h3 class="fw-extrabold text-success mb-1">Formulir PPDB Online 2027/2028</h3>
                                 <p class="text-muted small mb-3">Nomor Registrasi: <strong id="ppdb-reg-preview">${next.regNo}</strong> &bull; NIM Otomatis: <strong class="text-success" id="preview-nim-badge">${next.nim}</strong></p>
+
+                                ${info.bannerImage ? `
+                                    <div class="mb-3 rounded-3 overflow-hidden border bg-light">
+                                        <img src="${info.bannerImage}" alt="Banner Syarat PPDB" class="img-fluid w-100" style="max-height:260px;object-fit:contain;">
+                                    </div>
+                                ` : ''}
+
+                                ${(info.brochureFile || info.manualFormFile) ? `
+                                    <div class="d-flex flex-wrap gap-2 mb-3">
+                                        ${info.brochureFile ? `
+                                            <a href="${info.brochureFile.dataUrl}" download="${info.brochureFile.name}" class="btn btn-sm btn-outline-success rounded-pill px-3">
+                                                <i class="bi bi-file-earmark-pdf me-1"></i> Unduh Brosur PPDB
+                                            </a>
+                                        ` : ''}
+                                        ${info.manualFormFile ? `
+                                            <a href="${info.manualFormFile.dataUrl}" download="${info.manualFormFile.name}" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                                <i class="bi bi-file-earmark-text me-1"></i> Unduh Formulir Manual PPDB
+                                            </a>
+                                        ` : ''}
+                                    </div>
+                                ` : ''}
+
                                 <div id="ppdb-result-box" class="mb-3"></div>
                                 <form onsubmit="submitPPDBForm(event)" class="row g-3">
                                     <div class="col-md-6"><label class="form-label small fw-semibold">Nama Lengkap *</label><input type="text" id="ppdb-name" class="form-control form-control-sm" required></div>
@@ -1283,7 +1306,15 @@
                                     <div class="col-md-4"><label class="form-label small fw-semibold">Akta Kelahiran</label><input type="file" id="ppdb-file-akta" accept=".pdf,image/*" class="form-control form-control-sm"></div>
                                     <div class="col-md-4"><label class="form-label small fw-semibold">Ijazah / SKL</label><input type="file" id="ppdb-file-ijazah" accept=".pdf,image/*" class="form-control form-control-sm"></div>
                                     <div class="col-md-4"><label class="form-label small fw-semibold">Berkas Pendukung</label><input type="file" id="ppdb-file-extra" accept=".pdf,image/*" class="form-control form-control-sm"></div>
-                                    <div class="col-12"><button type="submit" class="btn btn-success fw-bold rounded-pill px-4">Kirim Pendaftaran PPDB</button></div>
+                                    <div class="col-12">
+                                        <div class="form-check p-3 rounded-3 bg-light border">
+                                            <input class="form-check-input" type="checkbox" id="ppdb-doc-check" onchange="document.getElementById('ppdb-submit-btn').disabled = !this.checked;" required>
+                                            <label class="form-check-label small fw-semibold" for="ppdb-doc-check">
+                                                Saya menyatakan seluruh data dan berkas persyaratan PPDB sudah lengkap dan benar.
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-12"><button type="submit" id="ppdb-submit-btn" class="btn btn-success fw-bold rounded-pill px-4" disabled>Kirim Pendaftaran PPDB</button></div>
                                 </form>
                             </div>
                         </div>
