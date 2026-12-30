@@ -2711,8 +2711,35 @@
                 } else {
                     showToast('Gagal sync ke Supabase. Cek URL/Key di js/config.js & policy RLS.', 'warning');
                 }
-            } else {
-                showToast('Konektor supabase-sync.js belum termuat.', 'warning');
+                return;
+            }
+
+            // Fallback jika modul ES (js/supabase-sync.js) gagal termuat di hosting/path tertentu
+            try {
+                const cfg = window.YB_SUPABASE_CONFIG || {};
+                const url = String(cfg.SUPABASE_URL || '').replace(/\/+$/, '');
+                const key = String(cfg.SUPABASE_ANON_KEY || '');
+                if (!url || url.includes('YOUR-PROJECT-ID') || !key || key.includes('YOUR-SUPABASE-ANON-PUBLIC-KEY')) {
+                    showToast('Konektor supabase-sync.js belum termuat & URL/Key Supabase belum diisi.', 'warning');
+                    return;
+                }
+                const raw = localStorage.getItem(YB_STORAGE_KEY);
+                const payload = raw ? JSON.parse(raw) : {};
+                const res = await fetch(`${url}/rest/v1/portal_state_sync?on_conflict=id`, {
+                    method: 'POST',
+                    headers: {
+                        apikey: key,
+                        Authorization: `Bearer ${key}`,
+                        'Content-Type': 'application/json',
+                        Prefer: 'resolution=merge-duplicates,return=representation'
+                    },
+                    body: JSON.stringify([{ id: 'yabarro_main', payload, updated_at: new Date().toISOString() }])
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                showToast('Data berhasil di-sync ke Supabase (via fallback)!');
+            } catch (err) {
+                console.error('[YB-SYNC-FALLBACK]', err);
+                showToast('Konektor supabase-sync.js belum termuat. Cek path js/supabase-sync.js & js/config.js.', 'warning');
             }
         };
     </script>
