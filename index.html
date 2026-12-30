@@ -29,7 +29,6 @@
             color: #1e293b;
             overflow-x: hidden;
         }
-        /* Header 2 Baris Anti-Tumpuk */
         .yb-topbar {
             background-color: var(--yb-dark);
             color: #cbd5e1;
@@ -54,16 +53,16 @@
             background-color: rgba(255, 255, 255, 0.16);
             color: #ffffff !important;
         }
-        /* Offcanvas Mobile Drawer Scrollable */
         .offcanvas.yb-offcanvas {
             z-index: 1055;
             overflow-y: auto;
             -webkit-overflow-scrolling: touch;
             overscroll-behavior: contain;
         }
-        /* Hero Slider */
         .yb-hero {
             background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%);
+            background-size: cover;
+            background-position: center;
             color: #ffffff;
             position: relative;
             overflow: hidden;
@@ -78,7 +77,6 @@
             background: radial-gradient(circle, rgba(56, 189, 248, 0.28) 0%, transparent 70%);
             pointer-events: none;
         }
-        /* Card & Visual Polish */
         .yb-card {
             background: var(--yb-surface);
             border: 1px solid var(--yb-border);
@@ -96,7 +94,6 @@
             padding: 0.28rem 0.65rem;
             border-radius: 999px;
         }
-        /* Admin SaaS Layout */
         .yb-admin-wrapper {
             display: flex;
             min-height: 100vh;
@@ -133,7 +130,6 @@
             box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
         }
         .table-responsive img { max-width: 100%; height: auto; }
-        /* Toast Container */
         #yb-toast-container {
             position: fixed;
             bottom: 1.25rem;
@@ -163,6 +159,13 @@
             object-fit: cover;
             border-radius: 0.75rem 0.75rem 0 0;
         }
+        .pengurus-photo {
+            width: 110px;
+            height: 110px;
+            object-fit: cover;
+            border-radius: 999px;
+            border: 4px solid #38bdf8;
+        }
     </style>
 </head>
 <body>
@@ -171,7 +174,7 @@
     <div id="yb-toast-container"></div>
 
     <!-- ==============================================================
-         1. APLIKASI PUBLIK (PORTAL YAYASAN)
+         1. APLIKASI PUBLIK (PORTAL YAYASAN + MINI-WEB 7 LEMBAGA)
          ============================================================== -->
     <div id="public-app">
         <!-- Topbar Info -->
@@ -194,8 +197,8 @@
         <!-- Header Identitas & Aksi (Baris 1) -->
         <header class="bg-white border-bottom sticky-top shadow-sm">
             <div class="container py-3 d-flex justify-content-between align-items-center gap-3">
-                <div class="d-flex align-items-center gap-3 cursor-pointer" onclick="navigatePublic('beranda')" style="cursor:pointer;">
-                    <div class="bg-primary text-white rounded-3 d-flex align-items-center justify-content-center fw-extrabold shadow-sm" style="width:46px;height:46px;font-size:1.2rem;">
+                <div class="d-flex align-items-center gap-3" onclick="navigatePublic('beranda')" style="cursor:pointer;">
+                    <div id="site-logo-wrapper" class="bg-primary text-white rounded-3 d-flex align-items-center justify-content-center fw-extrabold shadow-sm overflow-hidden" style="width:46px;height:46px;font-size:1.2rem;">
                         YB
                     </div>
                     <div>
@@ -267,15 +270,15 @@
                         </div>
                     </div>
                     <div class="col-lg-4">
-                        <h6 class="fw-bold mb-3">7 Unit Lembaga</h6>
+                        <h6 class="fw-bold mb-3">7 Unit Lembaga (Klik untuk Mini-Web)</h6>
                         <ul class="list-unstyled small text-secondary row row-cols-2 g-2">
-                            <li>&bull; TK Ya-Barro</li>
-                            <li>&bull; MTs Ya-Barro</li>
-                            <li>&bull; MA Ya-Barro</li>
-                            <li>&bull; Pondok Pesantren</li>
-                            <li>&bull; Madrasah Diniyah</li>
-                            <li>&bull; LKSA Ya-Barro</li>
-                            <li>&bull; TPQ Ya-Barro</li>
+                            <li><a href="javascript:void(0)" onclick="openUnitSite('TK')" class="text-secondary text-decoration-none">&bull; TK Ya-Barro</a></li>
+                            <li><a href="javascript:void(0)" onclick="openUnitSite('MTs')" class="text-secondary text-decoration-none">&bull; MTs Ya-Barro</a></li>
+                            <li><a href="javascript:void(0)" onclick="openUnitSite('MA')" class="text-secondary text-decoration-none">&bull; MA Ya-Barro</a></li>
+                            <li><a href="javascript:void(0)" onclick="openUnitSite('PONPES')" class="text-secondary text-decoration-none">&bull; Pondok Pesantren</a></li>
+                            <li><a href="javascript:void(0)" onclick="openUnitSite('DINIYAH')" class="text-secondary text-decoration-none">&bull; Madrasah Diniyah</a></li>
+                            <li><a href="javascript:void(0)" onclick="openUnitSite('LKSA')" class="text-secondary text-decoration-none">&bull; LKSA Ya-Barro</a></li>
+                            <li><a href="javascript:void(0)" onclick="openUnitSite('TPQ')" class="text-secondary text-decoration-none">&bull; TPQ Ya-Barro</a></li>
                         </ul>
                     </div>
                     <div class="col-lg-3">
@@ -297,7 +300,6 @@
          ============================================================== -->
     <div id="admin-app" class="d-none">
         <div class="yb-admin-wrapper">
-            <!-- Sidebar -->
             <aside class="yb-sidebar d-flex flex-column py-3">
                 <div class="px-3 mb-3 d-flex align-items-center justify-content-between">
                     <span class="fw-bold text-white"><i class="bi bi-grid-fill text-info me-2"></i>CMS Admin</span>
@@ -320,7 +322,6 @@
                 </div>
             </aside>
 
-            <!-- Main Admin Content -->
             <div class="yb-admin-main d-flex flex-column">
                 <header class="bg-white border-bottom px-4 py-3 d-flex justify-content-between align-items-center shadow-sm">
                     <h5 class="fw-bold mb-0" id="admin-page-title">Dashboard KPI</h5>
@@ -333,7 +334,7 @@
         </div>
     </div>
 
-    <!-- Modal Login Admin (Password Standar) -->
+    <!-- Modal Login Admin -->
     <div class="modal fade" id="adminLoginModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-0 shadow-lg rounded-4">
@@ -368,11 +369,10 @@
         </div>
     </div>
 
-    <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         /* ==============================================================
-           STATE & MOCK DATABASE TERSTRUKTUR (31 TABEL READY)
+           STATE & MOCK DATABASE TERSTRUKTUR (MULTI-SITE READY)
            ============================================================== */
         const state = {
             identity: {
@@ -382,25 +382,74 @@
                 accreditation: 'A (Unggul)',
                 email: 'info@yabarro.sch.id',
                 phone: '(0376) 292145',
-                address: 'Jl. Pendidikan No. 10, Bagik Papan, Lombok Timur, NTB'
+                address: 'Jl. Pendidikan No. 10, Bagik Papan, Lombok Timur, NTB',
+                logo: '',
+                heroBanner: ''
             },
             publicRoute: 'beranda',
+            activeUnitCode: null,
             adminRoute: 'dashboard',
             activeRole: 'Super Admin',
-            selectedUnit: 'Semua',
             isAdminLoggedIn: false,
             adminAuth: {
                 email: 'admin@yabarro.sch.id',
                 password: 'yabarro2026'
             },
+            pengurus: [
+                { id: 1, name: 'TGH. Lalu Abdul Qadir', role: 'Ketua Yayasan & Pengasuh Ponpes', quote: 'Membangun peradaban melalui ilmu, akhlak mulia, dan Al-Qur\'an.', photo: 'https://placehold.co/200x200/1d4ed8/ffffff?text=Ketua' },
+                { id: 2, name: 'H. Muhammad Fauzi, M.Pd.', role: 'Sekretaris Yayasan & Kepala MTs', quote: 'Sinergi seluruh unit lembaga demi mutu pendidikan terbaik.', photo: 'https://placehold.co/200x200/0f172a/38bdf8?text=Sekretaris' },
+                { id: 3, name: 'Dr. Ahmad Zainuddin, M.Ag.', role: 'Bendahara & Kepala MA Ya-Barro', quote: 'Transparansi dan amanah adalah pondasi keberkahan yayasan.', photo: 'https://placehold.co/200x200/1e3a8a/ffffff?text=Bendahara' }
+            ],
             units: [
-                { code: 'TK', name: 'TK Ya-Barro', head: 'Ustadzah Siti Aminah, S.Pd.', students: 120, teachers: 9, color: 'bg-warning text-dark', desc: 'Pendidikan anak usia dini berbasis karakter islami dan bermain kreatif.', logo: '', banner: '' },
-                { code: 'MTs', name: 'MTs Ya-Barro', head: 'H. Muhammad Fauzi, M.Pd.', students: 340, teachers: 28, color: 'bg-success text-white', desc: 'Madrasah Tsanawiyah unggulan memadukan kurikulum nasional dan pesantren.', logo: '', banner: '' },
-                { code: 'MA', name: 'MA Ya-Barro', head: 'Dr. Ahmad Zainuddin, M.Ag.', students: 295, teachers: 26, color: 'bg-primary text-white', desc: 'Madrasah Aliyah dengan peminatan Sains, Keagamaan, dan Bahasa.', logo: '', banner: '' },
-                { code: 'PONPES', name: 'Pondok Pesantren', head: 'TGH. Lalu Abdul Qadir', students: 410, teachers: 22, color: 'bg-dark text-white', desc: 'Pembinaan kitab kuning, tahfidz Al-Qur\'an, dan kemandirian santri 24 jam.', logo: '', banner: '' },
-                { code: 'DINIYAH', name: 'Madrasah Diniyah', head: 'Ust. Syamsul Hadi', students: 260, teachers: 15, color: 'bg-info text-dark', desc: 'Pendidikan keagamaan sore hari berjenjang Ula, Wustha, dan Ulya.', logo: '', banner: '' },
-                { code: 'LKSA', name: 'LKSA Ya-Barro', head: 'H. Abdurrahman, S.Sos.', students: 85, teachers: 8, color: 'bg-danger text-white', desc: 'Lembaga Kesejahteraan Sosial Anak (Panti Asuhan) yang amanah dan mandiri.', logo: '', banner: '' },
-                { code: 'TPQ', name: 'TPQ Ya-Barro', head: 'Ustadzah Husnul Khatimah', students: 190, teachers: 12, color: 'bg-secondary text-white', desc: 'Taman Pendidikan Al-Qur\'an metode Iqro & Tahsin sejak usia dini.', logo: '', banner: '' }
+                {
+                    code: 'TK', name: 'TK Ya-Barro', head: 'Ustadzah Siti Aminah, S.Pd.', students: 120, teachers: 9, color: 'bg-warning text-dark',
+                    desc: 'Pendidikan anak usia dini berbasis karakter islami dan bermain kreatif.',
+                    vision: 'Terwujudnya generasi usia dini yang ceria, sehat, mandiri, dan berakhlakul karimah.',
+                    mission: 'Menyelenggarakan pembelajaran aktif, kreatif, serta pembiasaan ibadah dan adab islami sejak dini.',
+                    logo: '', banner: ''
+                },
+                {
+                    code: 'MTs', name: 'MTs Ya-Barro', head: 'H. Muhammad Fauzi, M.Pd.', students: 340, teachers: 28, color: 'bg-success text-white',
+                    desc: 'Madrasah Tsanawiyah unggulan memadukan kurikulum nasional dan pesantren.',
+                    vision: 'Unggul dalam prestasi akademik, kokoh dalam iman dan takwa.',
+                    mission: 'Mengintegrasikan sains modern dengan kurikulum diniyah serta pembinaan tahfidz terstruktur.',
+                    logo: '', banner: ''
+                },
+                {
+                    code: 'MA', name: 'MA Ya-Barro', head: 'Dr. Ahmad Zainuddin, M.Ag.', students: 295, teachers: 26, color: 'bg-primary text-white',
+                    desc: 'Madrasah Aliyah dengan peminatan Sains, Keagamaan, dan Bahasa.',
+                    vision: 'Mencetak lulusan berwawasan global, kompetitif, dan berjiwa santri.',
+                    mission: 'Membina riset, penguasaan bahasa asing, dan pendalaman literatur Islam klasik.',
+                    logo: '', banner: ''
+                },
+                {
+                    code: 'PONPES', name: 'Pondok Pesantren', head: 'TGH. Lalu Abdul Qadir', students: 410, teachers: 22, color: 'bg-dark text-white',
+                    desc: 'Pembinaan kitab kuning, tahfidz Al-Qur\'an, dan kemandirian santri 24 jam.',
+                    vision: 'Menjadi pusat pengkaderan ulama dan pemimpin umat yang berakhlak Qur\'ani.',
+                    mission: 'Menghidupkan tradisi kajian kitab kuning, tahfidz Al-Qur\'an, dan pengabdian masyarakat.',
+                    logo: '', banner: ''
+                },
+                {
+                    code: 'DINIYAH', name: 'Madrasah Diniyah', head: 'Ust. Syamsul Hadi', students: 260, teachers: 15, color: 'bg-info text-dark',
+                    desc: 'Pendidikan keagamaan sore hari berjenjang Ula, Wustha, dan Ulya.',
+                    vision: 'Memperkuat pemahaman dasar-dasar agama Islam bagi generasi muda.',
+                    mission: 'Menyelenggarakan pengajaran fiqih, aqidah, akhlak, dan bahasa Arab secara berjenjang.',
+                    logo: '', banner: ''
+                },
+                {
+                    code: 'LKSA', name: 'LKSA Ya-Barro', head: 'H. Abdurrahman, S.Sos.', students: 85, teachers: 8, color: 'bg-danger text-white',
+                    desc: 'Lembaga Kesejahteraan Sosial Anak (Panti Asuhan) yang amanah dan mandiri.',
+                    vision: 'Menjamin masa depan anak asuh yang cerdas, terampil, dan berdaya saing.',
+                    mission: 'Memberikan pengasuhan layak, pendidikan formal penuh, dan pelatihan keterampilan hidup.',
+                    logo: '', banner: ''
+                },
+                {
+                    code: 'TPQ', name: 'TPQ Ya-Barro', head: 'Ustadzah Husnul Khatimah', students: 190, teachers: 12, color: 'bg-secondary text-white',
+                    desc: 'Taman Pendidikan Al-Qur\'an metode Iqro & Tahsin sejak usia dini.',
+                    vision: 'Memberantas buta huruf Al-Qur\'an dengan bacaan tartil dan benar.',
+                    mission: 'Membimbing santri membaca Al-Qur\'an sesuai kaidah tajwid dan menghafal juz amma.',
+                    logo: '', banner: ''
+                }
             ],
             galleries: [
                 { id: 1, title: 'Kegiatan Khotmil Qur\'an Akbar 2026', unit: 'PONPES', date: '20 Des 2026', image: 'https://placehold.co/600x400/1d4ed8/ffffff?text=Khotmil+Quran' },
@@ -438,7 +487,7 @@
         };
 
         /* ==============================================================
-           UTILITAS & NOTIFIKASI (TANPA ALERT)
+           UTILITAS & NOTIFIKASI
            ============================================================== */
         function showToast(message, type = 'success') {
             const container = document.getElementById('yb-toast-container');
@@ -476,9 +525,6 @@
             if (instance) instance.hide();
         }
 
-        /* ==============================================================
-           RENDER NAVIGASI (AUTO DROPDOWN "LAINNYA" > 8 ITEM)
-           ============================================================== */
         function renderNavigation() {
             const desktopMenu = document.getElementById('desktop-nav-menu');
             const mobileList = document.getElementById('mobile-nav-list');
@@ -531,19 +577,28 @@
             document.getElementById('footer-address').textContent = state.identity.address;
             document.getElementById('footer-phone').textContent = state.identity.phone;
             document.getElementById('footer-email').textContent = state.identity.email;
+
+            const logoWrap = document.getElementById('site-logo-wrapper');
+            if (state.identity.logo) {
+                logoWrap.innerHTML = `<img src="${state.identity.logo}" alt="Logo" style="width:100%;height:100%;object-fit:cover;">`;
+            } else {
+                logoWrap.textContent = 'YB';
+            }
         }
 
         /* ==============================================================
-           HALAMAN PUBLIK
+           HALAMAN PUBLIK & MINI-WEB LEMBAGA
            ============================================================== */
         function navigatePublic(route) {
             state.publicRoute = route;
+            if (route !== 'unit_detail') state.activeUnitCode = null;
             renderNavigation();
             const container = document.getElementById('public-content');
             window.scrollTo({ top: 0, behavior: 'smooth' });
 
             if (route === 'beranda') renderBeranda(container);
             else if (route === 'lembaga') renderLembaga(container);
+            else if (route === 'unit_detail') renderUnitMiniWeb(container, state.activeUnitCode);
             else if (route === 'ppdb') renderPPDBPublic(container);
             else if (route === 'berita') renderBerita(container);
             else if (route === 'galeri') renderGaleriPublic(container);
@@ -552,13 +607,21 @@
             else renderGenericPublic(container, route);
         }
 
+        function openUnitSite(code) {
+            state.activeUnitCode = code;
+            navigatePublic('unit_detail');
+        }
+
         function renderBeranda(el) {
             const totalStudents = state.units.reduce((a, b) => a + b.students, 0);
             const totalTeachers = state.units.reduce((a, b) => a + b.teachers, 0);
+            const heroBgStyle = state.identity.heroBanner
+                ? `background-image: linear-gradient(rgba(15,23,42,0.72), rgba(29,78,216,0.72)), url('${state.identity.heroBanner}');`
+                : '';
 
             el.innerHTML = `
-                <!-- Hero -->
-                <section class="yb-hero py-5">
+                <!-- Hero dengan Background Banner Upload -->
+                <section class="yb-hero py-5" style="${heroBgStyle}">
                     <div class="container py-lg-4 position-relative" style="z-index: 2;">
                         <div class="row align-items-center g-4">
                             <div class="col-lg-7">
@@ -579,7 +642,7 @@
                                 </div>
                             </div>
                             <div class="col-lg-5">
-                                <div class="bg-white bg-opacity-10 backdrop-blur border border-white border-opacity-25 rounded-4 p-4">
+                                <div class="bg-white bg-opacity-10 border border-white border-opacity-25 rounded-4 p-4">
                                     <h6 class="fw-bold text-info mb-3"><i class="bi bi-bar-chart-fill me-2"></i>Ringkasan Statistik Yayasan</h6>
                                     <div class="row g-3 text-center">
                                         <div class="col-6">
@@ -613,21 +676,52 @@
                     </div>
                 </section>
 
-                <!-- 7 Unit Lembaga -->
+                <!-- Slider Foto Pengurus Yayasan Otomatis -->
                 <section class="container py-5">
+                    <div class="text-center mb-4">
+                        <span class="text-primary fw-bold small text-uppercase">Pimpinan &amp; Pengurus</span>
+                        <h2 class="fw-extrabold mb-0">Pengurus Yayasan Ya-Barro</h2>
+                    </div>
+                    <div id="pengurusCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="4000">
+                        <div class="carousel-inner">
+                            ${state.pengurus.map((p, idx) => `
+                                <div class="carousel-item ${idx === 0 ? 'active' : ''}">
+                                    <div class="yb-card p-4 p-md-5 text-center mx-auto" style="max-width:720px;">
+                                        <img src="${p.photo}" alt="${p.name}" class="pengurus-photo mb-3 shadow-sm">
+                                        <h5 class="fw-bold mb-1">${p.name}</h5>
+                                        <div class="badge bg-primary-subtle text-primary rounded-pill px-3 py-1 mb-3">${p.role}</div>
+                                        <p class="text-muted fst-italic mb-0">"${p.quote}"</p>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <button class="carousel-control-prev" type="button" data-bs-target="#pengurusCarousel" data-bs-slide="prev">
+                            <span class="carousel-control-prev-icon bg-primary rounded-circle p-3" aria-hidden="true"></span>
+                        </button>
+                        <button class="carousel-control-next" type="button" data-bs-target="#pengurusCarousel" data-bs-slide="next">
+                            <span class="carousel-control-next-icon bg-primary rounded-circle p-3" aria-hidden="true"></span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- 7 Unit Lembaga (Klik untuk masuk Mini-Web) -->
+                <section class="container pb-5">
                     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4">
                         <div>
                             <span class="text-primary fw-bold small text-uppercase">Ekosistem Pendidikan</span>
-                            <h2 class="fw-extrabold mb-0">7 Lembaga di Bawah Naungan Yayasan</h2>
+                            <h2 class="fw-extrabold mb-0">7 Lembaga — Klik untuk Masuk Mini-Web</h2>
                         </div>
                         <button onclick="navigatePublic('lembaga')" class="btn btn-outline-primary btn-sm rounded-pill mt-2 mt-md-0">Lihat Semua Profil &rarr;</button>
                     </div>
                     <div class="row g-3">
                         ${state.units.map(u => `
                             <div class="col-md-6 col-lg-3">
-                                <div class="yb-card p-3 h-100 d-flex flex-column justify-content-between">
+                                <div class="yb-card p-3 h-100 d-flex flex-column justify-content-between" style="cursor:pointer;" onclick="openUnitSite('${u.code}')">
                                     <div>
-                                        <span class="yb-unit-badge ${u.color} mb-2 d-inline-block">${u.code}</span>
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <span class="yb-unit-badge ${u.color}">${u.code}</span>
+                                            <span class="small text-primary fw-semibold">Buka Web &rarr;</span>
+                                        </div>
                                         <h6 class="fw-bold mb-1">${u.name}</h6>
                                         <p class="text-muted small mb-2">${u.desc}</p>
                                     </div>
@@ -676,15 +770,94 @@
             `;
         }
 
+        function renderUnitMiniWeb(el, code) {
+            const u = state.units.find(item => item.code === code) || state.units[0];
+            const unitNews = state.news.filter(n => n.unit === u.code);
+            const unitGalleries = state.galleries.filter(g => g.unit === u.code);
+            const bannerBg = u.banner
+                ? `background-image: linear-gradient(rgba(15,23,42,0.72), rgba(29,78,216,0.72)), url('${u.banner}'); background-size: cover; background-position: center;`
+                : '';
+
+            el.innerHTML = `
+                <section class="yb-hero py-5" style="${bannerBg}">
+                    <div class="container py-3 position-relative" style="z-index:2;">
+                        <button onclick="navigatePublic('beranda')" class="btn btn-sm btn-outline-light rounded-pill mb-3">
+                            &larr; Kembali ke Portal Induk Yayasan
+                        </button>
+                        <div class="d-flex flex-wrap align-items-center gap-3">
+                            ${u.logo
+                                ? `<img src="${u.logo}" alt="Logo ${u.name}" style="width:72px;height:72px;object-fit:cover;border-radius:1rem;border:3px solid #fff;">`
+                                : `<div class="bg-white text-primary fw-extrabold rounded-4 d-flex align-items-center justify-content-center" style="width:72px;height:72px;font-size:1.5rem;">${u.code}</div>`
+                            }
+                            <div>
+                                <span class="badge ${u.color} rounded-pill mb-1">MINI-WEB LEMBAGA</span>
+                                <h1 class="fw-extrabold mb-1">${u.name}</h1>
+                                <p class="mb-0 text-light opacity-75">Kepala / Pimpinan: <strong>${u.head}</strong> &bull; ${u.students} Siswa &bull; ${u.teachers} Pengajar</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="container py-5">
+                    <!-- Visi & Misi -->
+                    <div class="row g-4 mb-5">
+                        <div class="col-md-6">
+                            <div class="yb-card p-4 h-100 border-start border-4 border-primary">
+                                <h5 class="fw-bold text-primary mb-2"><i class="bi bi-eye me-2"></i>Visi ${u.name}</h5>
+                                <p class="mb-0 text-muted">${u.vision}</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="yb-card p-4 h-100 border-start border-4 border-info">
+                                <h5 class="fw-bold text-info mb-2"><i class="bi bi-bullseye me-2"></i>Misi ${u.name}</h5>
+                                <p class="mb-0 text-muted">${u.mission}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Berita Lembaga -->
+                    <h4 class="fw-extrabold mb-3">Berita &amp; Informasi ${u.name}</h4>
+                    <div class="row g-4 mb-5">
+                        ${unitNews.length > 0 ? unitNews.map(n => `
+                            <div class="col-md-6">
+                                <div class="yb-card p-4 h-100">
+                                    <span class="badge bg-primary-subtle text-primary rounded-pill mb-2">${n.category}</span>
+                                    <h6 class="fw-bold">${n.title}</h6>
+                                    <p class="small text-muted mb-2">${n.summary}</p>
+                                    <div class="small text-muted"><i class="bi bi-calendar3 me-1"></i>${n.date}</div>
+                                </div>
+                            </div>
+                        `).join('') : `<div class="col-12"><div class="alert alert-light border">Belum ada berita khusus untuk ${u.name}. Tambahkan melalui Dashboard Admin &rarr; Kelola Berita.</div></div>`}
+                    </div>
+
+                    <!-- Galeri Kegiatan Lembaga -->
+                    <h4 class="fw-extrabold mb-3">Foto Kegiatan ${u.name}</h4>
+                    <div class="row g-4">
+                        ${unitGalleries.length > 0 ? unitGalleries.map(g => `
+                            <div class="col-md-4">
+                                <div class="yb-card overflow-hidden h-100">
+                                    <img src="${g.image}" alt="${g.title}" class="gallery-thumb">
+                                    <div class="p-3">
+                                        <div class="fw-bold small">${g.title}</div>
+                                        <div class="small text-muted">${g.date}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('') : `<div class="col-12"><div class="alert alert-light border">Belum ada foto galeri khusus untuk ${u.name}. Tambahkan melalui Dashboard Admin &rarr; Kelola Galeri.</div></div>`}
+                    </div>
+                </div>
+            `;
+        }
+
         function renderLembaga(el) {
             el.innerHTML = `
                 <div class="container py-5">
                     <h2 class="fw-extrabold mb-2">Profil 7 Unit Lembaga Yayasan</h2>
-                    <p class="text-muted mb-4">Seluruh lembaga pendidikan dan sosial terintegrasi dalam satu portal YA-BARRO WIBSITE v1.0 Fix.</p>
+                    <p class="text-muted mb-4">Klik kartu lembaga mana saja untuk membuka halaman <strong>Mini-Web Lembaga</strong> lengkap dengan Visi Misi, Berita, dan Galeri khusus.</p>
                     <div class="row g-4">
                         ${state.units.map(u => `
                             <div class="col-md-6">
-                                <div class="yb-card overflow-hidden h-100">
+                                <div class="yb-card overflow-hidden h-100" style="cursor:pointer;" onclick="openUnitSite('${u.code}')">
                                     ${u.banner ? `<img src="${u.banner}" alt="${u.name}" style="width:100%;height:150px;object-fit:cover;">` : ''}
                                     <div class="p-4">
                                         <div class="d-flex justify-content-between align-items-start mb-3">
@@ -695,7 +868,7 @@
                                                     <span class="badge bg-light text-dark border small">${u.code}</span>
                                                 </div>
                                             </div>
-                                            <span class="small text-muted fw-semibold">${u.students} Siswa &bull; ${u.teachers} Pengajar</span>
+                                            <span class="small text-primary fw-bold">Buka Mini-Web &rarr;</span>
                                         </div>
                                         <p class="small text-muted mb-3">${u.desc}</p>
                                         <div class="bg-light rounded-3 p-2 px-3 small">
@@ -886,12 +1059,6 @@
                                     <button type="submit" class="btn btn-outline-primary fw-bold rounded-pill">Cek Status Seleksi</button>
                                 </form>
                                 <div id="ppdb-status-result" class="mt-3"></div>
-                                <hr class="my-3">
-                                <div class="small text-muted">
-                                    <strong>Contoh Data Uji:</strong><br>
-                                    No: <code>YB-2027-001</code> &bull; PIN: <code>482910</code> (Lulus seleksi)<br>
-                                    No: <code>YB-2027-002</code> &bull; PIN: <code>739104</code> (Menunggu verifikasi)
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -913,8 +1080,7 @@
             document.getElementById('ppdb-result-box').innerHTML = `
                 <div class="alert alert-success rounded-3 border-0 shadow-sm mb-0">
                     <h6 class="fw-bold mb-1"><i class="bi bi-check-circle-fill me-1"></i>Pendaftaran Berhasil!</h6>
-                    <div class="small">Nomor Pendaftaran: <strong>${regNo}</strong> &bull; PIN: <strong>${pin}</strong><br>
-                    Simpan Nomor &amp; PIN ini untuk mengecek status seleksi dan mencetak bukti PDF.</div>
+                    <div class="small">Nomor Pendaftaran: <strong>${regNo}</strong> &bull; PIN: <strong>${pin}</strong></div>
                 </div>
             `;
             e.target.reset();
@@ -928,7 +1094,7 @@
             const found = state.ppdbList.find(p => p.regNo.toLowerCase() === reg.toLowerCase() && p.pin === pin);
             const box = document.getElementById('ppdb-status-result');
             if (!found) {
-                box.innerHTML = `<div class="alert alert-danger small mb-0 rounded-3">Data tidak ditemukan. Periksa kembali Nomor Pendaftaran dan PIN Anda.</div>`;
+                box.innerHTML = `<div class="alert alert-danger small mb-0 rounded-3">Data tidak ditemukan.</div>`;
                 return;
             }
             box.innerHTML = `
@@ -944,7 +1110,6 @@
             const titles = {
                 profil: 'Profil, Sejarah, Visi & Misi Yayasan Ya-Barro',
                 guru: 'Data Guru & Tenaga Kependidikan',
-                galeri: 'Galeri Foto & Video Kegiatan',
                 kontak: 'Kontak Resmi & Lokasi Yayasan'
             };
             el.innerHTML = `
@@ -952,7 +1117,7 @@
                     <div class="yb-card p-5 text-center">
                         <i class="bi bi-layout-text-window-reverse text-primary fs-1 mb-3"></i>
                         <h3 class="fw-extrabold">${titles[route] || 'Halaman Portal'}</h3>
-                        <p class="text-muted mb-0">Halaman ini siap terhubung ke tabel <code>pages</code>, <code>teachers</code>, dan <code>galleries</code> pada database PostgreSQL Supabase Anda.</p>
+                        <p class="text-muted mb-0">Halaman ini siap terhubung ke database PostgreSQL Supabase Anda.</p>
                     </div>
                 </div>
             `;
@@ -966,13 +1131,12 @@
         }
 
         /* ==============================================================
-           PORTAL ADMIN SAAS & AUTENTIKASI STANDAR
+           PORTAL ADMIN SAAS
            ============================================================== */
         function openAdminPortal() {
             if (!state.isAdminLoggedIn) {
                 document.getElementById('login-error-box').textContent = '';
-                const modalEl = document.getElementById('adminLoginModal');
-                const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+                const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('adminLoginModal'));
                 modal.show();
                 return;
             }
@@ -988,8 +1152,7 @@
             const pass = document.getElementById('login-password').value;
             if (email === state.adminAuth.email && pass === state.adminAuth.password) {
                 state.isAdminLoggedIn = true;
-                const modalEl = document.getElementById('adminLoginModal');
-                const modal = bootstrap.Modal.getInstance(modalEl);
+                const modal = bootstrap.Modal.getInstance(document.getElementById('adminLoginModal'));
                 if (modal) modal.hide();
                 showToast('Login berhasil! Selamat datang di Dashboard Admin.');
                 openAdminPortal();
@@ -1014,7 +1177,8 @@
         function renderAdminMenu() {
             const menu = [
                 { id: 'dashboard', icon: 'bi-speedometer2', label: '1. Dashboard KPI' },
-                { id: 'identity', icon: 'bi-building-gear', label: '2. Identitas Yayasan' },
+                { id: 'identity', icon: 'bi-building-gear', label: '2. Identitas & Banner Yayasan' },
+                { id: 'pengurus_admin', icon: 'bi-people-fill', label: 'Pengurus Yayasan (Slider)' },
                 { id: 'units_admin', icon: 'bi-diagram-3', label: '3. 7 Lembaga (Logo & Banner)' },
                 { id: 'news_admin', icon: 'bi-newspaper', label: '7. Kelola Berita (CRUD)' },
                 { id: 'gallery_admin', icon: 'bi-images', label: '18. Kelola Galeri (CRUD)' },
@@ -1040,30 +1204,10 @@
                 const totalTeachers = state.units.reduce((a, b) => a + b.teachers, 0);
                 el.innerHTML = `
                     <div class="row g-3 mb-4">
-                        <div class="col-md-3">
-                            <div class="card yb-kpi-card p-3 bg-white">
-                                <div class="small text-muted">Total Santri &amp; Siswa</div>
-                                <div class="fs-2 fw-extrabold text-primary">${totalStudents.toLocaleString('id-ID')}</div>
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="card yb-kpi-card p-3 bg-white">
-                                <div class="small text-muted">Total Guru &amp; Ustadz</div>
-                                <div class="fs-2 fw-extrabold text-success">${totalTeachers}</div>
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="card yb-kpi-card p-3 bg-white">
-                                <div class="small text-muted">Total Berita Aktif</div>
-                                <div class="fs-2 fw-extrabold text-dark">${state.news.length}</div>
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="card yb-kpi-card p-3 bg-white">
-                                <div class="small text-muted">Pendaftar PPDB</div>
-                                <div class="fs-2 fw-extrabold text-warning">${state.ppdbList.length}</div>
-                            </div>
-                        </div>
+                        <div class="col-md-3"><div class="card yb-kpi-card p-3 bg-white"><div class="small text-muted">Total Santri &amp; Siswa</div><div class="fs-2 fw-extrabold text-primary">${totalStudents.toLocaleString('id-ID')}</div></div></div>
+                        <div class="col-md-3"><div class="card yb-kpi-card p-3 bg-white"><div class="small text-muted">Total Guru &amp; Ustadz</div><div class="fs-2 fw-extrabold text-success">${totalTeachers}</div></div></div>
+                        <div class="col-md-3"><div class="card yb-kpi-card p-3 bg-white"><div class="small text-muted">Total Berita Aktif</div><div class="fs-2 fw-extrabold text-dark">${state.news.length}</div></div></div>
+                        <div class="col-md-3"><div class="card yb-kpi-card p-3 bg-white"><div class="small text-muted">Pengurus Slider</div><div class="fs-2 fw-extrabold text-info">${state.pengurus.length}</div></div></div>
                     </div>
                     <div class="yb-card p-4 bg-white">
                         <h6 class="fw-bold mb-3">Sebaran Siswa per Lembaga</h6>
@@ -1075,21 +1219,13 @@
                     if (ctx) {
                         new Chart(ctx, {
                             type: 'bar',
-                            data: {
-                                labels: state.units.map(u => u.code),
-                                datasets: [{
-                                    label: 'Siswa',
-                                    data: state.units.map(u => u.students),
-                                    backgroundColor: '#1d4ed8',
-                                    borderRadius: 6
-                                }]
-                            },
+                            data: { labels: state.units.map(u => u.code), datasets: [{ label: 'Siswa', data: state.units.map(u => u.students), backgroundColor: '#1d4ed8', borderRadius: 6 }] },
                             options: { responsive: true, plugins: { legend: { display: false } } }
                         });
                     }
                 }, 60);
             } else if (route === 'identity') {
-                title.textContent = 'Pengaturan Identitas Yayasan';
+                title.textContent = 'Identitas, Upload Logo & Gambar Tampilan Utama Yayasan';
                 el.innerHTML = `
                     <div class="yb-card p-4 bg-white">
                         <form onsubmit="saveIdentity(event)" class="row g-3">
@@ -1117,14 +1253,48 @@
                                 <label class="form-label small fw-semibold">Alamat Lengkap</label>
                                 <textarea id="edit-address" class="form-control" rows="2" required>${state.identity.address}</textarea>
                             </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Upload Logo Yayasan</label>
+                                <input type="file" accept="image/*" class="form-control" onchange="handleFoundationImage(event, 'logo')">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Upload Gambar Tampilan Utama (Hero Banner)</label>
+                                <input type="file" accept="image/*" class="form-control" onchange="handleFoundationImage(event, 'heroBanner')">
+                            </div>
                             <div class="col-12">
-                                <button type="submit" class="btn btn-primary fw-bold rounded-pill px-4">Simpan Perubahan Identitas</button>
+                                <button type="submit" class="btn btn-primary fw-bold rounded-pill px-4">Simpan Perubahan Identitas &amp; Gambar</button>
                             </div>
                         </form>
                     </div>
                 `;
+            } else if (route === 'pengurus_admin') {
+                title.textContent = 'Kelola Pengurus Yayasan (Slider Otomatis Beranda)';
+                el.innerHTML = `
+                    <div class="yb-card p-3 bg-white mb-4">
+                        <h6 class="fw-bold mb-3">Tambah Pengurus ke Slider Beranda</h6>
+                        <form onsubmit="savePengurus(event)" class="row g-2">
+                            <div class="col-md-4"><input type="text" id="pg-name" class="form-control form-control-sm" placeholder="Nama lengkap & gelar..." required></div>
+                            <div class="col-md-4"><input type="text" id="pg-role" class="form-control form-control-sm" placeholder="Jabatan (cth: Ketua Yayasan)" required></div>
+                            <div class="col-md-4"><input type="file" id="pg-file" accept="image/*" class="form-control form-control-sm"></div>
+                            <div class="col-12"><input type="text" id="pg-quote" class="form-control form-control-sm" placeholder="Sambutan / moto singkat..." required></div>
+                            <div class="col-12"><button type="submit" class="btn btn-primary btn-sm rounded-pill px-3">Tambah ke Slider</button></div>
+                        </form>
+                    </div>
+                    <div class="row g-3">
+                        ${state.pengurus.map(p => `
+                            <div class="col-md-4">
+                                <div class="yb-card p-3 bg-white text-center">
+                                    <img src="${p.photo}" alt="${p.name}" class="pengurus-photo mb-2" style="width:80px;height:80px;">
+                                    <div class="fw-bold small">${p.name}</div>
+                                    <div class="text-primary small mb-2">${p.role}</div>
+                                    <button onclick="deletePengurus(${p.id})" class="btn btn-sm btn-outline-danger rounded-pill"><i class="bi bi-trash me-1"></i>Hapus</button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
             } else if (route === 'units_admin') {
-                title.textContent = 'Identitas 7 Lembaga (Upload Logo & Tampilan)';
+                title.textContent = 'Identitas 7 Lembaga (Upload Logo, Banner & Visi Misi)';
                 el.innerHTML = `
                     <div class="row g-3">
                         ${state.units.map((u, idx) => `
@@ -1133,7 +1303,7 @@
                                     <form onsubmit="saveUnit(event, ${idx})" class="row g-2">
                                         <div class="col-12 d-flex justify-content-between align-items-center mb-1">
                                             <span class="badge ${u.color}">${u.code}</span>
-                                            <small class="text-muted">Edit identitas &amp; upload gambar</small>
+                                            <small class="text-muted">Edit identitas, visi misi &amp; gambar</small>
                                         </div>
                                         <div class="col-md-6">
                                             <label class="form-label small fw-semibold mb-0">Nama Lembaga</label>
@@ -1152,15 +1322,19 @@
                                             <input type="number" id="unit-teachers-${idx}" class="form-control form-control-sm" value="${u.teachers}" required>
                                         </div>
                                         <div class="col-12">
-                                            <label class="form-label small fw-semibold mb-0">Deskripsi Singkat</label>
-                                            <textarea id="unit-desc-${idx}" class="form-control form-control-sm" rows="2" required>${u.desc}</textarea>
+                                            <label class="form-label small fw-semibold mb-0">Visi Lembaga</label>
+                                            <input type="text" id="unit-vision-${idx}" class="form-control form-control-sm" value="${u.vision}" required>
+                                        </div>
+                                        <div class="col-12">
+                                            <label class="form-label small fw-semibold mb-0">Misi Lembaga</label>
+                                            <textarea id="unit-mission-${idx}" class="form-control form-control-sm" rows="2" required>${u.mission}</textarea>
                                         </div>
                                         <div class="col-md-6">
                                             <label class="form-label small fw-semibold mb-0">Upload Logo</label>
                                             <input type="file" accept="image/*" class="form-control form-control-sm" onchange="handleUnitImageUpload(event, ${idx}, 'logo')">
                                         </div>
                                         <div class="col-md-6">
-                                            <label class="form-label small fw-semibold mb-0">Upload Foto / Banner</label>
+                                            <label class="form-label small fw-semibold mb-0">Upload Banner Mini-Web</label>
                                             <input type="file" accept="image/*" class="form-control form-control-sm" onchange="handleUnitImageUpload(event, ${idx}, 'banner')">
                                         </div>
                                         <div class="col-12 mt-2">
@@ -1179,9 +1353,7 @@
                         <h6 class="fw-bold mb-3" id="news-form-title">Tambah Berita Baru</h6>
                         <form onsubmit="saveNews(event)" class="row g-2">
                             <input type="hidden" id="news-edit-id" value="">
-                            <div class="col-md-6">
-                                <input type="text" id="news-title" class="form-control form-control-sm" placeholder="Judul berita..." required>
-                            </div>
+                            <div class="col-md-6"><input type="text" id="news-title" class="form-control form-control-sm" placeholder="Judul berita..." required></div>
                             <div class="col-md-3">
                                 <select id="news-unit" class="form-select form-select-sm">
                                     ${state.units.map(u => `<option value="${u.code}">${u.code}</option>`).join('')}
@@ -1194,21 +1366,17 @@
                                     <option value="Pengumuman">Pengumuman</option>
                                 </select>
                             </div>
-                            <div class="col-12">
-                                <textarea id="news-summary" class="form-control form-control-sm" rows="2" placeholder="Ringkasan isi berita..." required></textarea>
-                            </div>
+                            <div class="col-12"><textarea id="news-summary" class="form-control form-control-sm" rows="2" placeholder="Ringkasan isi berita..." required></textarea></div>
                             <div class="col-12 d-flex gap-2">
                                 <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3">Simpan Berita</button>
-                                <button type="button" onclick="resetNewsForm()" class="btn btn-light btn-sm rounded-pill px-3">Batal</button>
+                                <button type="button" onclick="navigateAdmin('news_admin')" class="btn btn-light btn-sm rounded-pill px-3">Batal</button>
                             </div>
                         </form>
                     </div>
                     <div class="yb-card p-3 bg-white">
                         <div class="table-responsive">
                             <table class="table table-hover align-middle mb-0">
-                                <thead class="table-light">
-                                    <tr><th>Judul</th><th>Unit</th><th>Kategori</th><th>Tanggal</th><th class="text-end">Aksi</th></tr>
-                                </thead>
+                                <thead class="table-light"><tr><th>Judul</th><th>Unit</th><th>Kategori</th><th>Tanggal</th><th class="text-end">Aksi</th></tr></thead>
                                 <tbody>
                                     ${state.news.map(n => `
                                         <tr>
@@ -1234,20 +1402,16 @@
                         <h6 class="fw-bold mb-3" id="gallery-form-title">Tambah Foto Galeri</h6>
                         <form onsubmit="saveGallery(event)" class="row g-2">
                             <input type="hidden" id="gallery-edit-id" value="">
-                            <div class="col-md-5">
-                                <input type="text" id="gallery-title" class="form-control form-control-sm" placeholder="Judul foto / kegiatan..." required>
-                            </div>
+                            <div class="col-md-5"><input type="text" id="gallery-title" class="form-control form-control-sm" placeholder="Judul foto / kegiatan..." required></div>
                             <div class="col-md-3">
                                 <select id="gallery-unit" class="form-select form-select-sm">
                                     ${state.units.map(u => `<option value="${u.code}">${u.code}</option>`).join('')}
                                 </select>
                             </div>
-                            <div class="col-md-4">
-                                <input type="file" id="gallery-file" accept="image/*" class="form-control form-control-sm">
-                            </div>
+                            <div class="col-md-4"><input type="file" id="gallery-file" accept="image/*" class="form-control form-control-sm"></div>
                             <div class="col-12 d-flex gap-2">
                                 <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3">Simpan Galeri</button>
-                                <button type="button" onclick="resetGalleryForm()" class="btn btn-light btn-sm rounded-pill px-3">Batal</button>
+                                <button type="button" onclick="navigateAdmin('gallery_admin')" class="btn btn-light btn-sm rounded-pill px-3">Batal</button>
                             </div>
                         </form>
                     </div>
@@ -1277,9 +1441,7 @@
                     <div class="yb-card p-3 bg-white">
                         <div class="table-responsive">
                             <table class="table table-hover align-middle mb-0">
-                                <thead class="table-light">
-                                    <tr><th>No. Reg</th><th>Nama</th><th>Unit</th><th>Jalur</th><th>Status</th><th>Ubah Status</th></tr>
-                                </thead>
+                                <thead class="table-light"><tr><th>No. Reg</th><th>Nama</th><th>Unit</th><th>Jalur</th><th>Status</th><th>Ubah Status</th></tr></thead>
                                 <tbody>
                                     ${state.ppdbList.map((p, idx) => `
                                         <tr>
@@ -1314,6 +1476,17 @@
             }
         }
 
+        function handleFoundationImage(e, field) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                state.identity[field] = ev.target.result;
+                showToast(`${field === 'logo' ? 'Logo' : 'Hero Banner'} yayasan siap disimpan.`);
+            };
+            reader.readAsDataURL(file);
+        }
+
         function saveIdentity(e) {
             e.preventDefault();
             state.identity.name = document.getElementById('edit-name').value.trim();
@@ -1323,7 +1496,33 @@
             state.identity.phone = document.getElementById('edit-phone').value.trim();
             state.identity.address = document.getElementById('edit-address').value.trim();
             syncIdentityUI();
-            showToast('Identitas yayasan berhasil diperbarui secara real-time!');
+            showToast('Identitas & gambar yayasan berhasil diperbarui!');
+        }
+
+        function savePengurus(e) {
+            e.preventDefault();
+            const name = document.getElementById('pg-name').value.trim();
+            const role = document.getElementById('pg-role').value.trim();
+            const quote = document.getElementById('pg-quote').value.trim();
+            const fileInput = document.getElementById('pg-file');
+            const finish = (photo) => {
+                state.pengurus.push({ id: Date.now(), name, role, quote, photo: photo || 'https://placehold.co/200x200/1d4ed8/ffffff?text=Pengurus' });
+                showToast('Pengurus baru ditambahkan ke slider Beranda!');
+                navigateAdmin('pengurus_admin');
+            };
+            if (fileInput.files && fileInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = ev => finish(ev.target.result);
+                reader.readAsDataURL(fileInput.files[0]);
+            } else {
+                finish(null);
+            }
+        }
+
+        function deletePengurus(id) {
+            state.pengurus = state.pengurus.filter(p => p.id !== id);
+            navigateAdmin('pengurus_admin');
+            showToast('Pengurus dihapus dari slider.', 'warning');
         }
 
         function updatePPDBStatus(idx, newStatus) {
@@ -1332,14 +1531,11 @@
             showToast(`Status ${state.ppdbList[idx].regNo} diubah ke: ${newStatus}`);
         }
 
-        /* ==============================================================
-           CRUD 7 LEMBAGA, BERITA & GALERI
-           ============================================================== */
         function handleUnitImageUpload(e, idx, field) {
             const file = e.target.files[0];
             if (!file) return;
             const reader = new FileReader();
-            reader.onload = function (ev) {
+            reader.onload = ev => {
                 state.units[idx][field] = ev.target.result;
                 showToast(`${field === 'logo' ? 'Logo' : 'Banner'} ${state.units[idx].code} siap disimpan.`);
             };
@@ -1352,8 +1548,9 @@
             state.units[idx].head = document.getElementById(`unit-head-${idx}`).value.trim();
             state.units[idx].students = Number(document.getElementById(`unit-students-${idx}`).value);
             state.units[idx].teachers = Number(document.getElementById(`unit-teachers-${idx}`).value);
-            state.units[idx].desc = document.getElementById(`unit-desc-${idx}`).value.trim();
-            showToast(`Identitas ${state.units[idx].name} berhasil diperbarui!`);
+            state.units[idx].vision = document.getElementById(`unit-vision-${idx}`).value.trim();
+            state.units[idx].mission = document.getElementById(`unit-mission-${idx}`).value.trim();
+            showToast(`Identitas & Visi Misi ${state.units[idx].name} berhasil diperbarui!`);
         }
 
         function saveNews(e) {
@@ -1395,10 +1592,6 @@
             showToast('Berita berhasil dihapus.', 'warning');
         }
 
-        function resetNewsForm() {
-            navigateAdmin('news_admin');
-        }
-
         function saveGallery(e) {
             e.preventDefault();
             const editId = document.getElementById('gallery-edit-id').value;
@@ -1417,10 +1610,7 @@
                     showToast('Foto galeri berhasil diperbarui!');
                 } else {
                     state.galleries.unshift({
-                        id: Date.now(),
-                        title,
-                        unit,
-                        date: '30 Des 2026',
+                        id: Date.now(), title, unit, date: '30 Des 2026',
                         image: imgSrc || 'https://placehold.co/600x400/1d4ed8/ffffff?text=Galeri+Ya-Barro'
                     });
                     showToast('Foto galeri baru berhasil ditambahkan!');
@@ -1452,13 +1642,6 @@
             showToast('Foto galeri berhasil dihapus.', 'warning');
         }
 
-        function resetGalleryForm() {
-            navigateAdmin('gallery_admin');
-        }
-
-        /* ==============================================================
-           INISIALISASI
-           ============================================================== */
         window.onload = function () {
             syncIdentityUI();
             navigatePublic('beranda');
