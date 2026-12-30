@@ -525,13 +525,13 @@
                 { id: 3, name: 'Dr. Ahmad Zainuddin, M.Ag.', role: 'Bendahara & Kepala MA Ya-Barro', quote: 'Transparansi dan amanah adalah pondasi keberkahan yayasan.', photo: 'https://placehold.co/200x200/047857/ffffff?text=Bendahara' }
             ],
             units: [
-                { code: 'TK', name: 'TK Ya-Barro', head: '', students: '', teachers: '', color: 'bg-warning text-dark', desc: '', vision: '', mission: '', logo: '', banner: '', structure: [] },
-                { code: 'MTs', name: 'MTs Ya-Barro', head: '', students: '', teachers: '', color: 'bg-success text-white', desc: '', vision: '', mission: '', logo: '', banner: '', structure: [] },
-                { code: 'MA', name: 'MA Ya-Barro', head: '', students: '', teachers: '', color: 'bg-primary text-white', desc: '', vision: '', mission: '', logo: '', banner: '', structure: [] },
-                { code: 'PONPES', name: 'Pondok Pesantren', head: '', students: '', teachers: '', color: 'bg-dark text-white', desc: '', vision: '', mission: '', logo: '', banner: '', structure: [] },
-                { code: 'DINIYAH', name: 'Madrasah Diniyah', head: '', students: '', teachers: '', color: 'bg-info text-dark', desc: '', vision: '', mission: '', logo: '', banner: '', structure: [] },
-                { code: 'LKSA', name: 'LKSA Ya-Barro', head: '', students: '', teachers: '', color: 'bg-danger text-white', desc: '', vision: '', mission: '', logo: '', banner: '', structure: [] },
-                { code: 'TPQ', name: 'TPQ Ya-Barro', head: '', students: '', teachers: '', color: 'bg-secondary text-white', desc: '', vision: '', mission: '', logo: '', banner: '', structure: [] }
+                { code: 'TK', name: 'TK Ya-Barro', head: '', accreditation: '', students: '', teachers: '', color: 'bg-warning text-dark', desc: '', vision: '', mission: '', logo: '', banner: '', bannerRight: '', structure: [] },
+                { code: 'MTs', name: 'MTs Ya-Barro', head: '', accreditation: '', students: '', teachers: '', color: 'bg-success text-white', desc: '', vision: '', mission: '', logo: '', banner: '', bannerRight: '', structure: [] },
+                { code: 'MA', name: 'MA Ya-Barro', head: '', accreditation: '', students: '', teachers: '', color: 'bg-primary text-white', desc: '', vision: '', mission: '', logo: '', banner: '', bannerRight: '', structure: [] },
+                { code: 'PONPES', name: 'Pondok Pesantren', head: '', accreditation: '', students: '', teachers: '', color: 'bg-dark text-white', desc: '', vision: '', mission: '', logo: '', banner: '', bannerRight: '', structure: [] },
+                { code: 'DINIYAH', name: 'Madrasah Diniyah', head: '', accreditation: '', students: '', teachers: '', color: 'bg-info text-dark', desc: '', vision: '', mission: '', logo: '', banner: '', bannerRight: '', structure: [] },
+                { code: 'LKSA', name: 'LKSA Ya-Barro', head: '', accreditation: '', students: '', teachers: '', color: 'bg-danger text-white', desc: '', vision: '', mission: '', logo: '', banner: '', bannerRight: '', structure: [] },
+                { code: 'TPQ', name: 'TPQ Ya-Barro', head: '', accreditation: '', students: '', teachers: '', color: 'bg-secondary text-white', desc: '', vision: '', mission: '', logo: '', banner: '', bannerRight: '', structure: [] }
             ],
             galleries: [
                 { id: 1, title: 'Kegiatan Khotmil Qur\'an Akbar 2026', unit: 'PONPES', date: '20 Des 2026', image: 'https://placehold.co/600x400/065f46/ffffff?text=Khotmil+Quran' },
@@ -959,23 +959,28 @@
             const u = state.units.find(item => item.code === code) || state.units[0];
             const unitNews = state.news.filter(n => n.unit === u.code);
             const unitGalleries = state.galleries.filter(g => g.unit === u.code);
-            const bannerBg = u.banner
-                ? `background-image: linear-gradient(rgba(2,44,34,0.75), rgba(6,95,70,0.75)), url('${u.banner}'); background-size: cover; background-position: center;`
+            const leftBgStyle = u.banner
+                ? `background-image: url('${u.banner}');`
+                : '';
+            const rightBgStyle = u.bannerRight
+                ? `background-image: url('${u.bannerRight}');`
                 : '';
 
             el.innerHTML = `
-                <section class="yb-hero py-5" style="${bannerBg}">
-                    <div class="container py-3 position-relative" style="z-index:2;">
+                <section class="yb-banner-ponpes py-4">
+                    <div class="yb-banner-bg-left" style="${leftBgStyle}"></div>
+                    <div class="yb-banner-bg-right" style="${rightBgStyle}"></div>
+                    <div class="container py-3 position-relative" style="z-index:3;">
                         <button onclick="navigatePublic('beranda')" class="btn btn-sm btn-outline-light rounded-pill mb-3">&larr; Kembali ke Portal Induk Yayasan</button>
                         <div class="d-flex flex-wrap align-items-center gap-3">
                             ${u.logo
-                                ? `<img src="${u.logo}" alt="Logo ${u.name}" style="width:72px;height:72px;object-fit:cover;border-radius:1rem;border:3px solid #fff;">`
-                                : `<div class="bg-white text-primary fw-extrabold rounded-4 d-flex align-items-center justify-content-center" style="width:72px;height:72px;font-size:1.5rem;">${u.code}</div>`
+                                ? `<img src="${u.logo}" alt="Logo ${u.name}" style="width:82px;height:82px;object-fit:cover;border-radius:1rem;border:3px solid #facc15;" class="bg-white shadow">`
+                                : `<div class="bg-success text-white fw-extrabold rounded-4 d-flex align-items-center justify-content-center shadow" style="width:82px;height:82px;font-size:1.6rem;border:3px solid #facc15;">${u.code}</div>`
                             }
-                            <div>
+                            <div class="yb-hero-text-shadow">
                                 <span class="badge ${u.color} rounded-pill mb-1">MINI-WEB LEMBAGA</span>
-                                <h1 class="fw-extrabold mb-1">${u.name}</h1>
-                                <p class="mb-0 text-light opacity-75">Kepala / Pimpinan: <strong>${u.head}</strong> &bull; ${u.students} Siswa &bull; ${u.teachers} Pengajar</p>
+                                <h1 class="fw-extrabold mb-1 text-white">${u.name}</h1>
+                                <p class="mb-0 text-light">Akreditasi: <strong class="text-warning">${u.accreditation || '-'}</strong> &bull; ${u.students || 0} Siswa &bull; ${u.teachers || 0} Pengajar</p>
                             </div>
                         </div>
                     </div>
@@ -996,16 +1001,30 @@
                         </div>
                     </div>
                     <h4 class="fw-extrabold mb-3"><i class="bi bi-people-fill text-success me-2"></i>Struktur Pengurus ${u.name}</h4>
-                    <div class="row g-4 mb-5">
-                        ${(u.structure && u.structure.length > 0) ? u.structure.map(s => `
-                            <div class="col-6 col-md-4 col-lg-3">
-                                <div class="yb-card p-3 h-100 text-center">
-                                    <img src="${s.photo}" alt="${s.name}" class="rounded-4 mb-3 shadow-sm border border-2 border-warning" style="width:110px;height:125px;object-fit:cover;object-position:top center;">
-                                    <h6 class="fw-bold text-success mb-1">${s.name}</h6>
-                                    <span class="badge bg-warning text-dark rounded-pill px-3 py-1 fw-semibold">${s.role}</span>
+                    <div class="mb-5 d-flex justify-content-start">
+                        ${(u.structure && u.structure.length > 0) ? `
+                            <div id="unitStructureCarousel-${u.code}" class="carousel slide w-100" style="max-width:520px;" data-bs-ride="carousel" data-bs-interval="5000" data-bs-pause="hover">
+                                <div class="carousel-inner">
+                                    ${u.structure.map((s, sIdx) => `
+                                        <div class="carousel-item ${sIdx === 0 ? 'active' : ''}">
+                                            <div class="yb-pengurus-card p-3 p-md-4 text-center">
+                                                <img src="${s.photo}" alt="${s.name}" class="pengurus-photo mb-3 shadow">
+                                                <h5 class="fw-bold text-white mb-1">${s.name}</h5>
+                                                <div class="badge bg-warning text-dark rounded-pill px-3 py-1 mb-2 fw-semibold">${s.role}</div>
+                                            </div>
+                                        </div>
+                                    `).join('')}
                                 </div>
+                                ${u.structure.length > 1 ? `
+                                    <button class="carousel-control-prev" type="button" data-bs-target="#unitStructureCarousel-${u.code}" data-bs-slide="prev">
+                                        <span class="carousel-control-prev-icon bg-warning rounded-circle p-3" aria-hidden="true"></span>
+                                    </button>
+                                    <button class="carousel-control-next" type="button" data-bs-target="#unitStructureCarousel-${u.code}" data-bs-slide="next">
+                                        <span class="carousel-control-next-icon bg-warning rounded-circle p-3" aria-hidden="true"></span>
+                                    </button>
+                                ` : ''}
                             </div>
-                        `).join('') : `<div class="col-12"><div class="alert alert-light border">Belum ada struktur pengurus untuk ${u.name}. Silakan tambahkan melalui Dashboard Admin &rarr; Lembaga &amp; Visi Misi.</div></div>`}
+                        ` : `<div class="alert alert-light border w-100">Belum ada struktur pengurus untuk ${u.name}. Silakan tambahkan melalui Dashboard Admin &rarr; Lembaga &amp; Visi Misi.</div>`}
                     </div>
                     <h4 class="fw-extrabold mb-3">Berita &amp; Informasi ${u.name}</h4>
                     <div class="row g-4 mb-5">
@@ -1033,578 +1052,12 @@
                     </div>
                 </div>
             `;
-        }
 
-        function renderLembaga(el) {
-            el.innerHTML = `
-                <div class="container py-5">
-                    <h2 class="fw-extrabold mb-2">Profil Lembaga Yayasan</h2>
-                    <p class="text-muted mb-4">Klik kartu lembaga mana saja untuk membuka halaman <strong>Mini-Web Lembaga</strong>.</p>
-                    <div class="row g-4">
-                        ${state.units.map(u => `
-                            <div class="col-md-6">
-                                <div class="yb-card overflow-hidden h-100" style="cursor:pointer;" onclick="openUnitSite('${u.code}')">
-                                    ${u.banner ? `<img src="${u.banner}" alt="${u.name}" style="width:100%;height:150px;object-fit:cover;">` : ''}
-                                    <div class="p-4">
-                                        <div class="d-flex justify-content-between align-items-start mb-3">
-                                            <div class="d-flex align-items-center gap-3">
-                                                ${u.logo ? `<img src="${u.logo}" alt="Logo ${u.name}" style="width:48px;height:48px;object-fit:cover;border-radius:0.5rem;" class="border">` : `<span class="yb-unit-badge ${u.color}">${u.code}</span>`}
-                                                <div><h5 class="fw-bold mb-0">${u.name}</h5><span class="badge bg-light text-dark border small">${u.code}</span></div>
-                                            </div>
-                                            <span class="small text-primary fw-bold">Buka Mini-Web &rarr;</span>
-                                        </div>
-                                        <p class="small text-muted mb-3">${u.desc}</p>
-                                        <div class="bg-light rounded-3 p-2 px-3 small"><strong>Kepala / Pimpinan:</strong> ${u.head}</div>
-                                    </div>
-                                </div>
-                            </div>
-                        `).join('')}
-                    </div>
-                </div>
-            `;
-        }
-
-        function renderGaleriPublic(el) {
-            el.innerHTML = `
-                <div class="container py-5">
-                    <h2 class="fw-extrabold mb-2">Galeri Foto Kegiatan Yayasan</h2>
-                    <p class="text-muted mb-4">Dokumentasi kegiatan 7 unit lembaga pendidikan &amp; sosial Yayasan Ya-Barro.</p>
-                    <div class="row g-4 align-items-start">
-                        ${state.galleries.map(g => `
-                            <div class="col-md-4">
-                                <div class="yb-card overflow-hidden">
-                                    <img src="${g.image}" alt="${g.title}" class="gallery-thumb">
-                                    <div class="p-3">
-                                        <div class="d-flex justify-content-between small text-muted mb-1">
-                                            <span class="badge bg-primary-subtle text-primary rounded-pill">${g.unit}</span>
-                                            <span>${g.date}</span>
-                                        </div>
-                                        <h6 class="fw-bold mb-0">${g.title}</h6>
-                                    </div>
-                                </div>
-                            </div>
-                        `).join('')}
-                    </div>
-                </div>
-            `;
-        }
-
-        function renderBerita(el) {
-            el.innerHTML = `
-                <div class="container py-5">
-                    <h2 class="fw-extrabold mb-4">Berita &amp; Informasi Yayasan</h2>
-                    <div class="row g-4">
-                        ${state.news.map(n => `
-                            <div class="col-md-6">
-                                <div class="yb-card p-4 h-100">
-                                    <span class="badge bg-primary-subtle text-primary rounded-pill mb-2">${n.category} &bull; ${n.unit}</span>
-                                    <h5 class="fw-bold">${n.title}</h5>
-                                    <p class="text-muted small mb-3">${n.summary}</p>
-                                    <div class="small text-muted"><i class="bi bi-calendar3 me-1"></i>${n.date} &bull; <i class="bi bi-eye me-1"></i>${n.views} dibaca</div>
-                                </div>
-                            </div>
-                        `).join('')}
-                    </div>
-                </div>
-            `;
-        }
-
-        function renderDokumen(el) {
-            el.innerHTML = `
-                <div class="container py-5">
-                    <h2 class="fw-extrabold mb-4">Download Dokumen Resmi</h2>
-                    <div class="yb-card p-3">
-                        <div class="table-responsive">
-                            <table class="table table-hover align-middle mb-0">
-                                <thead class="table-light"><tr><th>Nama Dokumen</th><th>Format</th><th>Ukuran</th><th>Unduhan</th><th class="text-end">Aksi</th></tr></thead>
-                                <tbody>
-                                    ${state.documents.map(d => `
-                                        <tr>
-                                            <td class="fw-semibold">${d.title}</td>
-                                            <td><span class="badge bg-danger-subtle text-danger">${d.type}</span></td>
-                                            <td>${d.size}</td>
-                                            <td id="doc-dl-${d.id}">${d.downloads}</td>
-                                            <td class="text-end"><button onclick="downloadMockDoc(${d.id})" class="btn btn-sm btn-primary rounded-pill px-3"><i class="bi bi-download me-1"></i> Unduh</button></td>
-                                        </tr>
-                                    `).join('')}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            `;
-        }
-
-        function downloadMockDoc(id) {
-            const doc = state.documents.find(d => d.id === id);
-            if (!doc) return;
-            doc.downloads++;
-            const cell = document.getElementById('doc-dl-' + id);
-            if (cell) cell.textContent = doc.downloads;
-            showToast(`Mengunduh: ${doc.title} (${doc.type})`);
-        }
-
-        function renderStatistikPublic(el) {
-            el.innerHTML = `
-                <div class="container py-5">
-                    <h2 class="fw-extrabold mb-4">Data Statistik Santri &amp; Siswa</h2>
-                    <div class="yb-card p-4"><canvas id="publicUnitChart" style="max-height: 360px;"></canvas></div>
-                </div>
-            `;
-            setTimeout(() => {
-                const ctx = document.getElementById('publicUnitChart');
-                if (ctx) {
-                    new Chart(ctx, {
-                        type: 'bar',
-                        data: { labels: state.units.map(u => u.code), datasets: [{ label: 'Jumlah Santri / Siswa', data: state.units.map(u => u.students), backgroundColor: '#065f46', borderRadius: 8 }] },
-                        options: { responsive: true, plugins: { legend: { display: false } } }
-                    });
-                }
-            }, 60);
-        }
-
-        function renderPPDBPublic(el) {
-            const nextInfo = generateNextPPDBNumbers();
-            el.innerHTML = `
-                <div class="container py-5">
-                    <div class="text-center max-w-2xl mx-auto mb-4">
-                        <span class="badge bg-warning text-dark fw-bold rounded-pill px-3 py-2 mb-2">PPDB ONLINE 2027/2028</span>
-                        <h2 class="fw-extrabold">Penerimaan Peserta Didik &amp; Santri Baru</h2>
-                        <p class="text-muted">Lengkapi seluruh data pendaftaran di bawah ini dengan benar atau cek status seleksi menggunakan Nomor Pendaftaran &amp; PIN 6-digit.</p>
-                    </div>
-                    <div class="row g-4">
-                        <div class="col-lg-8">
-                            <div class="yb-card p-4">
-                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                                    <h5 class="fw-bold text-success mb-0"><i class="bi bi-pencil-square text-warning me-2"></i>Formulir Pendaftaran Baru Lengkap</h5>
-                                    <span class="badge bg-success-subtle text-success border border-success px-3 py-2 rounded-pill">
-                                        NIM Otomatis: <strong id="preview-nim-badge">${nextInfo.nim}</strong>
-                                    </span>
-                                </div>
-                                <form onsubmit="submitPPDBForm(event)" class="row g-3">
-                                    <div class="col-12"><h6 class="fw-bold text-success border-bottom pb-1 mb-1">1. Data Pilihan Pendaftaran &amp; NIM Otomatis</h6></div>
-                                    <div class="col-md-6">
-                                        <label class="form-label small fw-semibold">NIM / Nomor Induk Madrasah (Otomatis)</label>
-                                        <input type="text" id="ppdb-nim" class="form-control form-control-sm bg-light fw-bold text-success" value="${nextInfo.nim}" readonly>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label small fw-semibold">No. Pendaftaran (Otomatis)</label>
-                                        <input type="text" id="ppdb-reg-preview" class="form-control form-control-sm bg-light fw-bold text-muted" value="${nextInfo.regNo}" readonly>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label small fw-semibold">Unit Lembaga Tujuan *</label>
-                                        <select id="ppdb-unit" class="form-select form-select-sm" required>
-                                            ${state.units.map(u => `<option value="${u.code}">${u.name} (${u.code})</option>`).join('')}
-                                        </select>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label small fw-semibold">Jalur Pendaftaran *</label>
-                                        <select id="ppdb-path" class="form-select form-select-sm" required>
-                                            <option value="Reguler">Reguler</option>
-                                            <option value="Prestasi">Prestasi</option>
-                                            <option value="Tahfidz">Tahfidz Al-Qur'an</option>
-                                            <option value="Afirmasi">Afirmasi (Yatim/Piatu/LKSA)</option>
-                                        </select>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label small fw-semibold">Jenis Pendaftaran *</label>
-                                        <select id="ppdb-reg-type" class="form-select form-select-sm" required>
-                                            <option value="Siswa Baru">Siswa / Santri Baru</option>
-                                            <option value="Pindahan">Pindahan (Mutasi)</option>
-                                        </select>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label small fw-semibold">Program Asrama (Khusus Ponpes/MTs/MA)</label>
-                                        <select id="ppdb-program" class="form-select form-select-sm">
-                                            <option value="Non-Mukim">Non-Mukim (Pulang-Pergi)</option>
-                                            <option value="Mukim">Mukim (Asrama Pesantren)</option>
-                                        </select>
-                                    </div>
-
-                                    <div class="col-12 mt-4"><h6 class="fw-bold text-success border-bottom pb-1 mb-1">2. Identitas Calon Santri / Siswa</h6></div>
-                                    <div class="col-md-12">
-                                        <label class="form-label small fw-semibold">Nama Lengkap (sesuai Akta / Ijazah) *</label>
-                                        <input type="text" id="ppdb-name" class="form-control form-control-sm" required placeholder="Contoh: Muhammad Al-Fatih">
-                                    </div>
-                                    <div class="col-md-4">
-                                        <label class="form-label small fw-semibold">NIK (16 Digit) *</label>
-                                        <input type="text" inputmode="numeric" id="ppdb-nik" class="form-control form-control-sm" maxlength="16" required placeholder="5203..." oninput="enforceNumericOnly(this, 16, 'err-ppdb-nik')">
-                                        <div id="err-ppdb-nik" class="text-danger small d-none">Hanya boleh diisi angka!</div>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <label class="form-label small fw-semibold">NISN (10 Digit, Opsional utk TK/TPQ)</label>
-                                        <input type="text" inputmode="numeric" id="ppdb-nisn" class="form-control form-control-sm" maxlength="10" placeholder="00..." oninput="enforceNumericOnly(this, 10, 'err-ppdb-nisn')">
-                                        <div id="err-ppdb-nisn" class="text-danger small d-none">Hanya boleh diisi angka!</div>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <label class="form-label small fw-semibold">No. Kartu Keluarga (KK, 16 Digit) *</label>
-                                        <input type="text" inputmode="numeric" id="ppdb-kk" class="form-control form-control-sm" maxlength="16" required placeholder="5203..." oninput="enforceNumericOnly(this, 16, 'err-ppdb-kk')">
-                                        <div id="err-ppdb-kk" class="text-danger small d-none">Hanya boleh diisi angka!</div>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <label class="form-label small fw-semibold">Tempat Lahir *</label>
-                                        <input type="text" id="ppdb-pob" class="form-control form-control-sm" required placeholder="Lombok Timur">
-                                    </div>
-                                    <div class="col-md-4">
-                                        <label class="form-label small fw-semibold">Tanggal Lahir *</label>
-                                        <input type="date" id="ppdb-dob" class="form-control form-control-sm" required>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <label class="form-label small fw-semibold">Jenis Kelamin *</label>
-                                        <select id="ppdb-gender" class="form-select form-select-sm" required>
-                                            <option value="L">Laki-laki</option>
-                                            <option value="P">Perempuan</option>
-                                        </select>
-                                    </div>
-                                    <div class="col-md-3">
-                                        <label class="form-label small fw-semibold">Anak ke-</label>
-                                        <input type="number" id="ppdb-child-order" class="form-control form-control-sm" min="1" placeholder="1">
-                                    </div>
-                                    <div class="col-md-3">
-                                        <label class="form-label small fw-semibold">Jml Saudara</label>
-                                        <input type="number" id="ppdb-siblings" class="form-control form-control-sm" min="0" placeholder="2">
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label small fw-semibold">No. WhatsApp / HP Aktif (Maks 13 Digit) *</label>
-                                        <input type="tel" inputmode="numeric" id="ppdb-phone" class="form-control form-control-sm" maxlength="13" required placeholder="0812..." oninput="enforceNumericOnly(this, 13, 'err-ppdb-phone')">
-                                        <div id="err-ppdb-phone" class="text-danger small d-none">Hanya boleh diisi angka!</div>
-                                    </div>
-                                    <div class="col-12">
-                                        <label class="form-label small fw-semibold">Alamat Lengkap *</label>
-                                        <textarea id="ppdb-address" class="form-control form-control-sm" rows="2" required placeholder="Dusun ..., RT/RW ..., Desa Bagik Papan, Kec. Pringgabaya, Lombok Timur"></textarea>
-                                    </div>
-
-                                    <div class="col-12 mt-4"><h6 class="fw-bold text-success border-bottom pb-1 mb-1">3. Data Asal Sekolah (Opsional utk TK/TPQ)</h6></div>
-                                    <div class="col-md-6">
-                                        <label class="form-label small fw-semibold">Nama Sekolah Asal</label>
-                                        <input type="text" id="ppdb-prev-school" class="form-control form-control-sm" placeholder="TK/RA/SD/MI/SMP/MTs...">
-                                    </div>
-                                    <div class="col-md-3">
-                                        <label class="form-label small fw-semibold">NPSN Asal</label>
-                                        <input type="text" id="ppdb-prev-npsn" class="form-control form-control-sm" placeholder="Opsional">
-                                    </div>
-                                    <div class="col-md-3">
-                                        <label class="form-label small fw-semibold">Tahun Lulus</label>
-                                        <input type="number" id="ppdb-grad-year" class="form-control form-control-sm" placeholder="2027">
-                                    </div>
-
-                                    <div class="col-12 mt-4"><h6 class="fw-bold text-success border-bottom pb-1 mb-1">4. Data Orang Tua / Wali</h6></div>
-                                    <div class="col-md-4">
-                                        <label class="form-label small fw-semibold">Nama Ayah Kandung *</label>
-                                        <input type="text" id="ppdb-father-name" class="form-control form-control-sm" required>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <label class="form-label small fw-semibold">Pekerjaan Ayah</label>
-                                        <input type="text" id="ppdb-father-job" class="form-control form-control-sm" placeholder="Petani / Wiraswasta / PNS...">
-                                    </div>
-                                    <div class="col-md-4">
-                                        <label class="form-label small fw-semibold">No. HP/WA Ayah</label>
-                                        <input type="tel" inputmode="numeric" id="ppdb-father-phone" class="form-control form-control-sm" maxlength="13" placeholder="08..." oninput="enforceNumericOnly(this, 13, 'err-ppdb-father-phone')">
-                                        <div id="err-ppdb-father-phone" class="text-danger small d-none">Hanya boleh diisi angka!</div>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <label class="form-label small fw-semibold">Nama Ibu Kandung *</label>
-                                        <input type="text" id="ppdb-mother-name" class="form-control form-control-sm" required>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <label class="form-label small fw-semibold">Pekerjaan Ibu</label>
-                                        <input type="text" id="ppdb-mother-job" class="form-control form-control-sm" placeholder="IRT / Guru / Dagang...">
-                                    </div>
-                                    <div class="col-md-4">
-                                        <label class="form-label small fw-semibold">No. HP/WA Ibu</label>
-                                        <input type="tel" inputmode="numeric" id="ppdb-mother-phone" class="form-control form-control-sm" maxlength="13" placeholder="08..." oninput="enforceNumericOnly(this, 13, 'err-ppdb-mother-phone')">
-                                        <div id="err-ppdb-mother-phone" class="text-danger small d-none">Hanya boleh diisi angka!</div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label small fw-semibold">Penghasilan Rata-rata Orang Tua</label>
-                                        <select id="ppdb-income" class="form-select form-select-sm">
-                                            <option value="< Rp 1.000.000">&lt; Rp 1.000.000</option>
-                                            <option value="Rp 1.000.000 - Rp 2.500.000">Rp 1.000.000 - Rp 2.500.000</option>
-                                            <option value="Rp 2.500.000 - Rp 5.000.000">Rp 2.500.000 - Rp 5.000.000</option>
-                                            <option value="> Rp 5.000.000">&gt; Rp 5.000.000</option>
-                                        </select>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label small fw-semibold">Nama Wali (Opsional / Khusus LKSA)</label>
-                                        <input type="text" id="ppdb-guardian-name" class="form-control form-control-sm" placeholder="Kosongkan jika bersama orang tua">
-                                    </div>
-
-                                    <div class="col-12 mt-4"><h6 class="fw-bold text-success border-bottom pb-1 mb-1">5. Upload Berkas Persyaratan</h6></div>
-                                    <div class="col-md-6">
-                                        <label class="form-label small fw-semibold">Pas Foto Terbaru (JPG/PNG)</label>
-                                        <input type="file" id="ppdb-file-photo" accept="image/*" class="form-control form-control-sm">
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label small fw-semibold">Kartu Keluarga / KK (PDF/JPG)</label>
-                                        <input type="file" id="ppdb-file-kk" accept="image/*,.pdf" class="form-control form-control-sm">
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label small fw-semibold">Akta Kelahiran (PDF/JPG)</label>
-                                        <input type="file" id="ppdb-file-akta" accept="image/*,.pdf" class="form-control form-control-sm">
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label small fw-semibold">Ijazah / SKL (PDF/JPG)</label>
-                                        <input type="file" id="ppdb-file-ijazah" accept="image/*,.pdf" class="form-control form-control-sm">
-                                    </div>
-                                    <div class="col-12">
-                                        <label class="form-label small fw-semibold">Sertifikat Prestasi / Tahfidz / SKTM / Surat Yatim (Opsional)</label>
-                                        <input type="file" id="ppdb-file-extra" accept="image/*,.pdf" class="form-control form-control-sm">
-                                    </div>
-
-                                    <div class="col-12 mt-3">
-                                        <div class="form-check">
-                                            <input class="form-check-input" type="checkbox" id="ppdb-agree" required>
-                                            <label class="form-check-label small" for="ppdb-agree">
-                                                Saya menyatakan bahwa seluruh data dan berkas yang diisi adalah benar dan dapat dipertanggungjawabkan.
-                                            </label>
-                                        </div>
-                                    </div>
-                                    <div class="col-12">
-                                        <button type="submit" class="btn btn-success fw-bold rounded-pill px-4 w-100 py-2">
-                                            <i class="bi bi-send-check me-1"></i> Kirim Formulir Pendaftaran
-                                        </button>
-                                    </div>
-                                </form>
-                                <div id="ppdb-result-box" class="mt-3"></div>
-                            </div>
-                        </div>
-
-                        <div class="col-lg-4">
-                            <div class="yb-card p-4 border-top border-4 border-warning">
-                                <h5 class="fw-bold text-success mb-2"><i class="bi bi-search me-2"></i>Cek Status Pendaftaran</h5>
-                                <p class="small text-muted mb-3">Masukkan Nomor Pendaftaran dan PIN 6-digit untuk melihat status verifikasi &amp; mencetak ulang bukti daftar.</p>
-                                <form onsubmit="checkPPDBStatus(event)" class="d-grid gap-2">
-                                    <input type="text" id="check-reg" class="form-control form-control-sm" placeholder="No. Reg (cth: YB-2027-001)" required>
-                                    <input type="text" id="check-pin" class="form-control form-control-sm" placeholder="PIN 6-digit" maxlength="6" required>
-                                    <button type="submit" class="btn btn-warning text-dark fw-bold btn-sm rounded-pill py-2">Cek Status</button>
-                                </form>
-                                <div id="ppdb-status-result" class="mt-3"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `;
-        }
-
-        function enforceNumericOnly(input, maxLen, errorId) {
-            const raw = input.value;
-            const cleaned = raw.replace(/[^0-9]/g, '').slice(0, maxLen);
-            const errEl = document.getElementById(errorId);
-            if (raw !== cleaned && /[^0-9]/.test(raw)) {
-                if (errEl) {
-                    errEl.textContent = 'Hanya boleh diisi angka!';
-                    errEl.classList.remove('d-none');
-                }
-            } else {
-                if (errEl) errEl.classList.add('d-none');
-            }
-            input.value = cleaned;
-        }
-
-        function readFileAsDataURL(inputId) {
-            return new Promise(resolve => {
-                const input = document.getElementById(inputId);
-                if (!input || !input.files || !input.files[0]) return resolve(null);
-                const file = input.files[0];
-                const reader = new FileReader();
-                reader.onload = ev => resolve({ name: file.name, type: file.type, dataUrl: ev.target.result });
-                reader.onerror = () => resolve(null);
-                reader.readAsDataURL(file);
-            });
-        }
-
-        async function submitPPDBForm(e) {
-            e.preventDefault();
-            const name = document.getElementById('ppdb-name').value.trim();
-            const unit = document.getElementById('ppdb-unit').value;
-            const path = document.getElementById('ppdb-path').value;
-            const regType = document.getElementById('ppdb-reg-type').value;
-            const program = document.getElementById('ppdb-program').value;
-            const gender = document.getElementById('ppdb-gender').value;
-            const nik = document.getElementById('ppdb-nik').value.trim();
-            const nisn = document.getElementById('ppdb-nisn').value.trim();
-            const kk = document.getElementById('ppdb-kk').value.trim();
-            const pob = document.getElementById('ppdb-pob').value.trim();
-            const dob = document.getElementById('ppdb-dob').value;
-            const childOrder = document.getElementById('ppdb-child-order')?.value || '';
-            const siblings = document.getElementById('ppdb-siblings')?.value || '';
-            const phone = document.getElementById('ppdb-phone').value.trim();
-            const address = document.getElementById('ppdb-address').value.trim();
-            const prevSchool = document.getElementById('ppdb-prev-school').value.trim();
-            const prevNpsn = document.getElementById('ppdb-prev-npsn')?.value.trim() || '';
-            const gradYear = document.getElementById('ppdb-grad-year')?.value.trim() || '';
-            const fatherName = document.getElementById('ppdb-father-name').value.trim();
-            const fatherJob = document.getElementById('ppdb-father-job')?.value.trim() || '';
-            const fatherPhone = document.getElementById('ppdb-father-phone')?.value.trim() || '';
-            const motherName = document.getElementById('ppdb-mother-name').value.trim();
-            const motherJob = document.getElementById('ppdb-mother-job')?.value.trim() || '';
-            const motherPhone = document.getElementById('ppdb-mother-phone')?.value.trim() || '';
-            const income = document.getElementById('ppdb-income').value;
-            const guardianName = document.getElementById('ppdb-guardian-name').value.trim();
-
-            if (nik.length !== 16) { showToast('NIK harus tepat 16 digit angka!', 'danger'); return; }
-            if (kk.length !== 16) { showToast('No. Kartu Keluarga (KK) harus tepat 16 digit angka!', 'danger'); return; }
-            if (phone.length < 10) { showToast('No. WhatsApp / HP aktif minimal 10 digit angka!', 'danger'); return; }
-
-            const [photoFile, kkFile, aktaFile, ijazahFile, extraFile] = await Promise.all([
-                readFileAsDataURL('ppdb-file-photo'),
-                readFileAsDataURL('ppdb-file-kk'),
-                readFileAsDataURL('ppdb-file-akta'),
-                readFileAsDataURL('ppdb-file-ijazah'),
-                readFileAsDataURL('ppdb-file-extra')
-            ]);
-
-            const gen = generateNextPPDBNumbers();
-            state.ppdbCounter = gen.nextSeq;
-            const regNo = gen.regNo;
-            const nim = gen.nim;
-            const pin = String(Math.floor(100000 + Math.random() * 900000));
-            const today = new Date().toISOString().slice(0, 10);
-
-            state.ppdbList.unshift({
-                regNo, nim, pin, name, unit, gender, path, regType, program,
-                nik, nisn, kk, pob, dob, childOrder, siblings, phone, address,
-                prevSchool, prevNpsn, gradYear,
-                fatherName, fatherJob, fatherPhone, motherName, motherJob, motherPhone,
-                income, guardianName,
-                files: { photo: photoFile, kk: kkFile, akta: aktaFile, ijazah: ijazahFile, extra: extraFile },
-                status: 'Menunggu verifikasi',
-                notes: '',
-                date: today
-            });
-
-            document.getElementById('ppdb-result-box').innerHTML = `
-                <div class="alert alert-success rounded-3 border-0 shadow-sm mb-0">
-                    <h6 class="fw-bold mb-1"><i class="bi bi-check-circle-fill me-1"></i>Pendaftaran Berhasil Dikirim!</h6>
-                    <div class="small mb-2">
-                        Nama: <strong>${name}</strong> &bull; Unit: <strong>${unit} (${path})</strong><br>
-                        NIM (No. Induk Madrasah): <strong class="fs-6 text-success">${nim}</strong><br>
-                        Nomor Pendaftaran: <strong class="fs-6">${regNo}</strong> &bull; PIN: <strong class="fs-6">${pin}</strong>
-                    </div>
-                    <button type="button" onclick="printPPDBCard('${regNo}')" class="btn btn-sm btn-warning text-dark fw-bold rounded-pill px-3">
-                        <i class="bi bi-printer me-1"></i> Cetak Bukti Pendaftaran
-                    </button>
-                </div>
-            `;
-            e.target.reset();
-            const after = generateNextPPDBNumbers();
-            const nimInput = document.getElementById('ppdb-nim');
-            const regPreview = document.getElementById('ppdb-reg-preview');
-            const badge = document.getElementById('preview-nim-badge');
-            if (nimInput) nimInput.value = after.nim;
-            if (regPreview) regPreview.value = after.regNo;
-            if (badge) badge.textContent = after.nim;
-            showToast(`Pendaftaran ${name} berhasil! NIM: ${nim}`);
-        }
-
-        function printPPDBCard(regNo) {
-            const p = state.ppdbList.find(item => item.regNo === regNo);
-            if (!p) return;
-            const win = window.open('', '_blank', 'width=720,height=600');
-            if (!win) { showToast('Izinkan popup browser untuk mencetak kartu bukti pendaftaran.', 'warning'); return; }
-            win.document.write(`
-                <!DOCTYPE html><html><head><title>Bukti Pendaftaran ${p.regNo}</title>
-                <style>
-                    body { font-family: Arial, sans-serif; padding: 24px; color: #1e293b; }
-                    .card { border: 2px solid #065f46; border-radius: 12px; padding: 24px; max-width: 600px; margin: auto; }
-                    .header { text-align: center; border-bottom: 2px solid #f59e0b; padding-bottom: 12px; margin-bottom: 16px; }
-                    .row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px; }
-                    .pin-box { background: #ecfdf5; border: 1px dashed #065f46; padding: 12px; text-align: center; border-radius: 8px; margin-top: 16px; }
-                </style></head><body>
-                <div class="card">
-                    <div class="header">
-                        <h2 style="margin:0;color:#065f46;">${state.identity.name}</h2>
-                        <div style="font-size:12px;color:#475569;">${state.identity.address}</div>
-                        <h4 style="margin:8px 0 0 0;">BUKTI PENDAFTARAN PPDB ONLINE 2027/2028</h4>
-                    </div>
-                    <div class="row"><span><strong>NIM (No. Induk Madrasah)</strong></span><span style="color:#065f46;font-weight:bold;">${p.nim || '-'}</span></div>
-                    <div class="row"><span><strong>No. Pendaftaran</strong></span><span>${p.regNo}</span></div>
-                    <div class="row"><span><strong>Nama Lengkap</strong></span><span>${p.name}</span></div>
-                    <div class="row"><span><strong>Unit / Jalur</strong></span><span>${p.unit} / ${p.path}</span></div>
-                    <div class="row"><span><strong>Jenis / Program</strong></span><span>${p.regType || 'Siswa Baru'} / ${p.program || 'Non-Mukim'}</span></div>
-                    <div class="row"><span><strong>No. WA Aktif</strong></span><span>${p.phone || '-'}</span></div>
-                    <div class="row"><span><strong>Tanggal Daftar</strong></span><span>${p.date}</span></div>
-                    <div class="row"><span><strong>Status</strong></span><span>${p.status}</span></div>
-                    <div class="pin-box">
-                        <div style="font-size:12px;color:#065f46;">PIN Cek Status Kelulusan (Simpan Baik-Baik)</div>
-                        <div style="font-size:24px;font-weight:bold;letter-spacing:4px;color:#022c22;">${p.pin}</div>
-                    </div>
-                </div>
-                <script>window.onload = function() { window.print(); };<\/script>
-                </body></html>
-            `);
-            win.document.close();
-        }
-
-        function checkPPDBStatus(e) {
-            e.preventDefault();
-            const reg = document.getElementById('check-reg').value.trim();
-            const pin = document.getElementById('check-pin').value.trim();
-            const found = state.ppdbList.find(p => p.regNo.toLowerCase() === reg.toLowerCase() && p.pin === pin);
-            const box = document.getElementById('ppdb-status-result');
-            if (!found) {
-                box.innerHTML = `<div class="alert alert-danger small mb-0 rounded-3">Data tidak ditemukan. Periksa kembali Nomor &amp; PIN.</div>`;
-                return;
-            }
-            box.innerHTML = `
-                <div class="bg-light rounded-3 p-3 border">
-                    <div class="fw-bold">${found.name}</div>
-                    <div class="small text-muted mb-1">${found.regNo} &bull; NIM: <strong class="text-success">${found.nim || '-'}</strong></div>
-                    <div class="small text-muted mb-2">Unit ${found.unit} (${found.path})</div>
-                    <div class="mb-2">Status: ${statusBadge(found.status)}</div>
-                    ${found.notes ? `<div class="alert alert-warning small py-1 px-2 mb-2"><strong>Catatan Panitia:</strong> ${found.notes}</div>` : ''}
-                    <button type="button" onclick="printPPDBCard('${found.regNo}')" class="btn btn-sm btn-outline-success rounded-pill w-100">
-                        <i class="bi bi-printer me-1"></i> Cetak Ulang Bukti Daftar
-                    </button>
-                </div>
-            `;
-        }
-
-        function renderGenericPublic(el, route) {
-            const titles = { guru: 'Data Guru & Tenaga Kependidikan', kontak: 'Kontak Resmi & Lokasi Yayasan' };
-            el.innerHTML = `
-                <div class="container py-5">
-                    <div class="yb-card p-5 text-center">
-                        <i class="bi bi-layout-text-window-reverse text-primary fs-1 mb-3"></i>
-                        <h3 class="fw-extrabold">${titles[route] || 'Halaman Portal'}</h3>
-                        <p class="text-muted mb-0">Halaman ini siap terhubung ke database PostgreSQL Supabase Anda.</p>
-                    </div>
-                </div>
-            `;
-        }
-
-        function handleGlobalSearch(e) {
-            e.preventDefault();
-            const q = (document.getElementById('global-search-input')?.value || '').trim();
-            showToast(`Menampilkan hasil pencarian untuk: "${q || 'Semua konten'}"`, 'success');
-            navigatePublic('berita');
-        }
-
-        function openAdminPortal() {
-            if (!state.isAdminLoggedIn) {
-                document.getElementById('login-error-box').textContent = '';
-                bootstrap.Modal.getOrCreateInstance(document.getElementById('adminLoginModal')).show();
-                return;
-            }
-            document.getElementById('public-app').classList.add('d-none');
-            document.getElementById('admin-app').classList.remove('d-none');
-            syncSidebarLogoUI();
-            renderAdminMenu();
-            navigateAdmin(state.adminRoute);
-        }
-
-        function handleAdminLogin(e) {
-            e.preventDefault();
-            const email = document.getElementById('login-email').value.trim();
-            const pass = document.getElementById('login-password').value;
-            if (email === state.adminAuth.email && pass === state.adminAuth.password) {
-                state.isAdminLoggedIn = true;
-                const modal = bootstrap.Modal.getInstance(document.getElementById('adminLoginModal'));
-                if (modal) modal.hide();
-                showToast('Login berhasil! Selamat datang di Dashboard Admin.');
-                openAdminPortal();
-            } else {
-                document.getElementById('login-error-box').textContent = 'Email atau password salah! Gunakan admin@yabarro.sch.id / yabarro2026';
+            const unitCarouselEl = document.getElementById(`unitStructureCarousel-${u.code}`);
+            if (unitCarouselEl && typeof bootstrap !== 'undefined') {
+                bootstrap.Carousel.getOrCreateInstance(unitCarouselEl, {
+                    interval: 5000, ride: 'carousel', pause: 'hover', wrap: true
+                }).cycle();
             }
         }
 
@@ -1740,12 +1193,14 @@
                                         </div>
                                         <div class="col-md-6"><label class="form-label small fw-semibold mb-0">Nama Lembaga</label><input type="text" id="unit-name-${idx}" class="form-control form-control-sm" value="${u.name}" placeholder="Nama lembaga..."></div>
                                         <div class="col-md-6"><label class="form-label small fw-semibold mb-0">Kepala / Pimpinan</label><input type="text" id="unit-head-${idx}" class="form-control form-control-sm" value="${u.head}" placeholder="Nama kepala/pimpinan..."></div>
-                                        <div class="col-md-6"><label class="form-label small fw-semibold mb-0">Jumlah Siswa</label><input type="number" id="unit-students-${idx}" class="form-control form-control-sm" value="${u.students}" placeholder="0"></div>
-                                        <div class="col-md-6"><label class="form-label small fw-semibold mb-0">Jumlah Guru</label><input type="number" id="unit-teachers-${idx}" class="form-control form-control-sm" value="${u.teachers}" placeholder="0"></div>
+                                        <div class="col-md-4"><label class="form-label small fw-semibold mb-0">Akreditasi</label><input type="text" id="unit-accreditation-${idx}" class="form-control form-control-sm" value="${u.accreditation || ''}" placeholder="cth: A (Unggul)"></div>
+                                        <div class="col-md-4"><label class="form-label small fw-semibold mb-0">Jumlah Siswa</label><input type="number" id="unit-students-${idx}" class="form-control form-control-sm" value="${u.students}" placeholder="0"></div>
+                                        <div class="col-md-4"><label class="form-label small fw-semibold mb-0">Jumlah Guru</label><input type="number" id="unit-teachers-${idx}" class="form-control form-control-sm" value="${u.teachers}" placeholder="0"></div>
                                         <div class="col-12"><label class="form-label small fw-semibold mb-0">Visi Lembaga</label><input type="text" id="unit-vision-${idx}" class="form-control form-control-sm" value="${u.vision}" placeholder="Tulis visi lembaga..."></div>
                                         <div class="col-12"><label class="form-label small fw-semibold mb-0">Misi Lembaga</label><textarea id="unit-mission-${idx}" class="form-control form-control-sm" rows="2" placeholder="Tulis misi lembaga...">${u.mission}</textarea></div>
-                                        <div class="col-md-6"><label class="form-label small fw-semibold mb-0">Upload Logo</label><input type="file" accept="image/*" class="form-control form-control-sm" onchange="handleUnitImageUpload(event, ${idx}, 'logo')"></div>
-                                        <div class="col-md-6"><label class="form-label small fw-semibold mb-0">Upload Banner Mini-Web</label><input type="file" accept="image/*" class="form-control form-control-sm" onchange="handleUnitImageUpload(event, ${idx}, 'banner')"></div>
+                                        <div class="col-md-4"><label class="form-label small fw-semibold mb-0">Upload Logo</label><input type="file" accept="image/*" class="form-control form-control-sm" onchange="handleUnitImageUpload(event, ${idx}, 'logo')"></div>
+                                        <div class="col-md-4"><label class="form-label small fw-semibold mb-0">Upload Banner Kiri</label><input type="file" accept="image/*" class="form-control form-control-sm" onchange="handleUnitImageUpload(event, ${idx}, 'banner')"></div>
+                                        <div class="col-md-4"><label class="form-label small fw-semibold mb-0">Upload Banner Kanan</label><input type="file" accept="image/*" class="form-control form-control-sm" onchange="handleUnitImageUpload(event, ${idx}, 'bannerRight')"></div>
                                         <div class="col-12 mt-2"><button type="submit" class="btn btn-primary btn-sm rounded-pill px-3">Simpan ${u.code}</button></div>
                                     </form>
                                     <hr class="my-3">
@@ -2099,11 +1554,24 @@
             const file = e.target.files[0];
             if (!file) return;
             const reader = new FileReader();
+            const labels = { logo: 'Logo', banner: 'Banner Kiri', bannerRight: 'Banner Kanan' };
             reader.onload = ev => {
                 state.units[idx][field] = ev.target.result;
-                showToast(`${field === 'logo' ? 'Logo' : 'Banner'} ${state.units[idx].code} siap disimpan.`);
+                showToast(`${labels[field] || 'Gambar'} ${state.units[idx].code} siap disimpan.`);
             };
             reader.readAsDataURL(file);
+        }
+
+        function saveUnit(e, idx) {
+            e.preventDefault();
+            state.units[idx].name = document.getElementById(`unit-name-${idx}`).value.trim();
+            state.units[idx].head = document.getElementById(`unit-head-${idx}`).value.trim();
+            state.units[idx].accreditation = document.getElementById(`unit-accreditation-${idx}`).value.trim();
+            state.units[idx].students = document.getElementById(`unit-students-${idx}`).value;
+            state.units[idx].teachers = document.getElementById(`unit-teachers-${idx}`).value;
+            state.units[idx].vision = document.getElementById(`unit-vision-${idx}`).value.trim();
+            state.units[idx].mission = document.getElementById(`unit-mission-${idx}`).value.trim();
+            showToast(`Identitas, Akreditasi & Visi Misi ${state.units[idx].name} berhasil diperbarui!`);
         }
 
         function saveUnit(e, idx) {
