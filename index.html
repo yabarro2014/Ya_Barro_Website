@@ -2918,6 +2918,85 @@ ON CONFLICT (id) DO NOTHING;</div>
             SUPABASE_URL: 'https://qkpxrlglfetlqgyxlzfg.supabase.co',
             SUPABASE_ANON_KEY: 'sb_publishable_kpjcBDvYMQQLHhiArkISiA_vSXeYhPY'
         };
+
+        // Fallback Supabase Auth langsung di index.html (agar jalan walau hanya upload 1 file index.html)
+        if (!window.YB_SUPABASE_SYNC) {
+            const _YB_AUTH_KEY = 'yabarro_sb_auth_v1';
+            const _getCfg = () => {
+                const cfg = window.YB_SUPABASE_CONFIG || {};
+                return {
+                    url: String(cfg.SUPABASE_URL || '').replace(/\/+$/, ''),
+                    anonKey: String(cfg.SUPABASE_ANON_KEY || '')
+                };
+            };
+            const _getSession = () => {
+                try { const r = localStorage.getItem(_YB_AUTH_KEY); return r ? JSON.parse(r) : null; } catch { return null; }
+            };
+            const _saveSession = (s) => {
+                try { if (s) localStorage.setItem(_YB_AUTH_KEY, JSON.stringify(s)); else localStorage.removeItem(_YB_AUTH_KEY); } catch {}
+            };
+            window.YB_SUPABASE_SYNC = {
+                getAuthSession: _getSession,
+                async signInWithPassword(email, password) {
+                    const { url, anonKey } = _getCfg();
+                    if (!url || url.includes('YOUR-PROJECT-ID') || !anonKey || anonKey.includes('YOUR-SUPABASE-ANON-PUBLIC-KEY')) {
+                        throw new Error('URL & Anon Key Supabase belum diisi di window.YB_SUPABASE_CONFIG (bagian bawah index.html).');
+                    }
+                    const res = await fetch(`${url}/auth/v1/token?grant_type=password`, {
+                        method: 'POST',
+                        headers: { apikey: anonKey, 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ email, password })
+                    });
+                    const data = await res.json().catch(() => ({}));
+                    if (!res.ok) throw new Error(data.error_description || data.msg || 'Email atau password salah.');
+                    _saveSession(data);
+                    return data;
+                },
+                async signOutAuth() {
+                    const { url, anonKey } = _getCfg();
+                    const s = _getSession();
+                    if (s?.access_token && url && !url.includes('YOUR-PROJECT-ID')) {
+                        fetch(`${url}/auth/v1/logout`, {
+                            method: 'POST',
+                            headers: { apikey: anonKey, Authorization: `Bearer ${s.access_token}` }
+                        }).catch(() => {});
+                    }
+                    _saveSession(null);
+                },
+                async sendPasswordReset(email) {
+                    const { url, anonKey } = _getCfg();
+                    if (!url || url.includes('YOUR-PROJECT-ID') || !anonKey || anonKey.includes('YOUR-SUPABASE-ANON-PUBLIC-KEY')) {
+                        throw new Error('URL & Anon Key Supabase belum diisi di window.YB_SUPABASE_CONFIG.');
+                    }
+                    const res = await fetch(`${url}/auth/v1/recover`, {
+                        method: 'POST',
+                        headers: { apikey: anonKey, 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ email, redirect_to: window.location.origin + window.location.pathname })
+                    });
+                    const data = await res.json().catch(() => ({}));
+                    if (!res.ok) throw new Error(data.error_description || data.msg || 'Gagal mengirim email reset password.');
+                    return true;
+                },
+                async updatePassword(newPassword) {
+                    const { url, anonKey } = _getCfg();
+                    const s = _getSession();
+                    if (!s?.access_token) throw new Error('Sesi login tidak ditemukan. Silakan login ulang.');
+                    const res = await fetch(`${url}/auth/v1/user`, {
+                        method: 'PUT',
+                        headers: {
+                            apikey: anonKey,
+                            Authorization: `Bearer ${s.access_token}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ password: newPassword })
+                    });
+                    const data = await res.json().catch(() => ({}));
+                    if (!res.ok) throw new Error(data.error_description || data.msg || 'Gagal mengubah password.');
+                    return data;
+                }
+            };
+        }
+
         window.syncNowToCloud = async function (silent = false) {
             const payload = buildStatePayload();
             try {
