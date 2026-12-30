@@ -552,6 +552,7 @@
                 { id: 3, title: 'Formulir Surat Keterangan Sehat Santri Baru', type: 'DOCX', size: '450 KB', downloads: 276 }
             ],
             teacherDocs: [],
+            teachers: [],
             ppdbList: [
                 { regNo: 'YB-2027-001', nim: '270001', pin: '482910', name: 'Ahmad Rizki Pratama', unit: 'MA', gender: 'L', path: 'Prestasi', status: 'Lulus seleksi', date: '2026-12-26', phone: '081234567890' },
                 { regNo: 'YB-2027-002', nim: '270002', pin: '739104', name: 'Siti Nurhaliza', unit: 'MTs', gender: 'P', path: 'Reguler', status: 'Menunggu verifikasi', date: '2026-12-27', phone: '085234567891' },
@@ -604,6 +605,7 @@
                 news: state.news,
                 documents: state.documents,
                 teacherDocs: state.teacherDocs,
+                teachers: state.teachers,
                 ppdbList: state.ppdbList,
                 ppdbInfo: state.ppdbInfo,
                 ppdbCounter: state.ppdbCounter,
@@ -668,6 +670,7 @@
                 if (Array.isArray(saved.news)) state.news = saved.news;
                 if (Array.isArray(saved.documents)) state.documents = saved.documents;
                 if (Array.isArray(saved.teacherDocs)) state.teacherDocs = saved.teacherDocs;
+                if (Array.isArray(saved.teachers)) state.teachers = saved.teachers;
                 if (Array.isArray(saved.ppdbList)) state.ppdbList = saved.ppdbList;
                 if (saved.ppdbInfo) state.ppdbInfo = { ...state.ppdbInfo, ...saved.ppdbInfo };
                 if (typeof saved.ppdbCounter === 'number') state.ppdbCounter = saved.ppdbCounter;
@@ -940,42 +943,38 @@
             else if (route === 'galeri') renderGaleriPublic(container);
             else if (route === 'statistik') renderStatistikPublic(container);
             else if (route === 'dokumen') renderDokumen(container);
+            else if (route === 'guru') renderGuruPublic(container, 'ALL');
             else renderGenericPublic(container, route);
         }
 
-        function renderProfilYayasan(el) {
+        function renderGuruPublic(el, filterUnit = 'ALL') {
+            const list = (state.teachers || []).filter(t => filterUnit === 'ALL' || t.unit === filterUnit);
             el.innerHTML = `
                 <div class="container py-5">
-                    <div class="text-center mb-5">
-                        <span class="badge bg-warning text-dark fw-bold rounded-pill px-3 py-1 mb-2">PROFIL RESMI</span>
-                        <h2 class="fw-extrabold text-success mb-1">${state.identity.name}</h2>
-                        <p class="text-muted small mb-0">${state.identity.address}</p>
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                        <div>
+                            <h2 class="fw-extrabold mb-1">Data Guru &amp; Tenaga Kependidikan</h2>
+                            <p class="text-muted small mb-0">Tenaga pendidik &amp; kependidikan di seluruh unit lembaga ${state.identity.name}.</p>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button onclick="renderGuruPublic(document.getElementById('public-content'), 'ALL')" class="btn btn-sm ${filterUnit === 'ALL' ? 'btn-success' : 'btn-outline-success'} rounded-pill px-3">Semua</button>
+                            ${state.units.map(u => `
+                                <button onclick="renderGuruPublic(document.getElementById('public-content'), '${u.code}')" class="btn btn-sm ${filterUnit === u.code ? 'btn-success' : 'btn-outline-success'} rounded-pill px-3">${u.code}</button>
+                            `).join('')}
+                        </div>
                     </div>
                     <div class="row g-4">
-                        <div class="col-12">
-                            <div class="yb-card p-4 border-start border-4 border-success">
-                                <h5 class="fw-bold text-success mb-2"><i class="bi bi-clock-history me-2"></i>Sejarah Singkat</h5>
-                                <p class="text-muted mb-0" style="white-space: pre-line;">${state.identity.history}</p>
+                        ${list.length > 0 ? list.map(t => `
+                            <div class="col-md-4 col-lg-3 col-sm-6">
+                                <div class="yb-card p-3 text-center h-100 d-flex flex-column">
+                                    <img src="${t.photo || 'https://placehold.co/180x200/065f46/ffffff?text=Guru'}" alt="${t.name}" class="pengurus-photo mx-auto mb-3" style="width:120px;height:135px;">
+                                    <h6 class="fw-bold mb-1">${t.name}</h6>
+                                    <div class="small text-primary fw-semibold mb-1">${t.role}</div>
+                                    <span class="badge bg-success-subtle text-success rounded-pill mx-auto mb-2">${t.unit}</span>
+                                    ${t.nuptk ? `<div class="text-muted mt-auto" style="font-size:0.75rem;">NUPTK: ${t.nuptk}</div>` : ''}
+                                </div>
                             </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="yb-card p-4 h-100 border-start border-4 border-warning">
-                                <h5 class="fw-bold text-dark mb-2"><i class="bi bi-eye text-warning me-2"></i>Visi Yayasan</h5>
-                                <p class="text-muted mb-0" style="white-space: pre-line;">${state.identity.vision}</p>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="yb-card p-4 h-100 border-start border-4 border-success">
-                                <h5 class="fw-bold text-success mb-2"><i class="bi bi-bullseye me-2"></i>Misi Yayasan</h5>
-                                <p class="text-muted mb-0" style="white-space: pre-line;">${state.identity.mission}</p>
-                            </div>
-                        </div>
-                        <div class="col-12">
-                            <div class="yb-card p-4 border-start border-4 border-warning">
-                                <h5 class="fw-bold text-dark mb-2"><i class="bi bi-flag text-warning me-2"></i>Tujuan Yayasan</h5>
-                                <p class="text-muted mb-0" style="white-space: pre-line;">${state.identity.goals}</p>
-                            </div>
-                        </div>
+                        `).join('') : `<div class="col-12"><div class="alert alert-light border text-center py-4">Belum ada data guru &amp; tendik${filterUnit !== 'ALL' ? ` untuk unit ${filterUnit}` : ''}. Silakan tambahkan melalui Dashboard Admin &rarr; Kelola Guru &amp; Tendik.</div></div>`}
                     </div>
                 </div>
             `;
@@ -1928,6 +1927,7 @@
                 { id: 'identity', icon: 'bi-building-gear', label: 'Identitas & Banner Yayasan' },
                 { id: 'pengurus_admin', icon: 'bi-people-fill', label: 'Pengurus Yayasan' },
                 { id: 'units_admin', icon: 'bi-diagram-3', label: 'Lembaga & Visi Misi' },
+                { id: 'teachers_admin', icon: 'bi-person-badge-fill', label: 'Kelola Guru & Tendik' },
                 { id: 'teacher_docs_admin', icon: 'bi-folder-lock', label: 'Berkas & SK Guru' },
                 { id: 'news_admin', icon: 'bi-newspaper', label: 'Kelola Berita' },
                 { id: 'gallery_admin', icon: 'bi-images', label: 'Kelola Galeri' },
@@ -2037,56 +2037,62 @@
                         `).join('')}
                     </div>
                 `;
-            } else if (route === 'units_admin') {
-                title.textContent = 'Identitas Lembaga (Upload Logo, Banner & Visi Misi)';
+            } else if (route === 'teachers_admin') {
+                title.textContent = 'Kelola Guru & Tenaga Kependidikan';
                 el.innerHTML = `
-                    <div class="row g-3">
-                        ${state.units.map((u, idx) => `
-                            <div class="col-lg-6">
-                                <div class="yb-card p-3 bg-white">
-                                    <form onsubmit="saveUnit(event, ${idx})" class="row g-2">
-                                        <div class="col-12 d-flex justify-content-between align-items-center mb-1">
-                                            <span class="badge ${u.color}">${u.code}</span><small class="text-muted">Edit identitas, visi misi &amp; gambar</small>
-                                        </div>
-                                        <div class="col-md-6"><label class="form-label small fw-semibold mb-0">Nama Lembaga</label><input type="text" id="unit-name-${idx}" class="form-control form-control-sm" value="${u.name}" placeholder="Nama lembaga..."></div>
-                                        <div class="col-md-6"><label class="form-label small fw-semibold mb-0">Kepala / Pimpinan</label><input type="text" id="unit-head-${idx}" class="form-control form-control-sm" value="${u.head}" placeholder="Nama kepala/pimpinan..."></div>
-                                        <div class="col-md-4"><label class="form-label small fw-semibold mb-0">Akreditasi</label><input type="text" id="unit-accreditation-${idx}" class="form-control form-control-sm" value="${u.accreditation || ''}" placeholder="cth: A (Unggul)"></div>
-                                        <div class="col-md-4"><label class="form-label small fw-semibold mb-0">Jumlah Siswa</label><input type="number" id="unit-students-${idx}" class="form-control form-control-sm" value="${u.students}" placeholder="0"></div>
-                                        <div class="col-md-4"><label class="form-label small fw-semibold mb-0">Jumlah Guru</label><input type="number" id="unit-teachers-${idx}" class="form-control form-control-sm" value="${u.teachers}" placeholder="0"></div>
-                                        <div class="col-12"><label class="form-label small fw-semibold mb-0">Visi Lembaga</label><input type="text" id="unit-vision-${idx}" class="form-control form-control-sm" value="${u.vision}" placeholder="Tulis visi lembaga..."></div>
-                                        <div class="col-12"><label class="form-label small fw-semibold mb-0">Misi Lembaga</label><textarea id="unit-mission-${idx}" class="form-control form-control-sm" rows="2" placeholder="Tulis misi lembaga...">${u.mission}</textarea></div>
-                                        <div class="col-md-4"><label class="form-label small fw-semibold mb-0">Upload Logo</label><input type="file" accept="image/*" class="form-control form-control-sm" onchange="handleUnitImageUpload(event, ${idx}, 'logo')"></div>
-                                        <div class="col-md-4"><label class="form-label small fw-semibold mb-0">Upload Banner Kiri</label><input type="file" accept="image/*" class="form-control form-control-sm" onchange="handleUnitImageUpload(event, ${idx}, 'banner')"></div>
-                                        <div class="col-md-4"><label class="form-label small fw-semibold mb-0">Upload Banner Kanan</label><input type="file" accept="image/*" class="form-control form-control-sm" onchange="handleUnitImageUpload(event, ${idx}, 'bannerRight')"></div>
-                                        <div class="col-12 mt-2"><button type="submit" class="btn btn-primary btn-sm rounded-pill px-3">Simpan ${u.code}</button></div>
-                                    </form>
-                                    <hr class="my-3">
-                                    <h6 class="fw-bold text-success small mb-2"><i class="bi bi-people-fill me-1"></i>Struktur Pengurus ${u.code}</h6>
-                                    <form onsubmit="addUnitStructureMember(event, ${idx})" class="row g-2 mb-3">
-                                        <div class="col-md-4"><input type="text" id="us-name-${idx}" class="form-control form-control-sm" placeholder="Nama pengurus..." required></div>
-                                        <div class="col-md-4"><input type="text" id="us-role-${idx}" class="form-control form-control-sm" placeholder="Jabatan (cth: Bendahara)" required></div>
-                                        <div class="col-md-4"><input type="file" id="us-file-${idx}" accept="image/*" class="form-control form-control-sm"></div>
-                                        <div class="col-12"><input type="text" id="us-quote-${idx}" class="form-control form-control-sm" placeholder="Sambutan / Motto singkat pengurus..."></div>
-                                        <div class="col-12"><button type="submit" class="btn btn-success btn-sm rounded-pill px-3"><i class="bi bi-plus-circle me-1"></i>Tambah Pengurus ${u.code}</button></div>
-                                    </form>
-                                    <div class="row g-2">
-                                        ${(u.structure && u.structure.length > 0) ? u.structure.map(s => `
-                                            <div class="col-sm-6">
-                                                <div class="d-flex align-items-center gap-2 border rounded-3 p-2 bg-light">
-                                                    <img src="${s.photo}" alt="${s.name}" style="width:42px;height:42px;object-fit:cover;object-position:top center;border-radius:0.5rem;">
-                                                    <div class="flex-grow-1 overflow-hidden">
-                                                        <div class="fw-bold small text-truncate">${s.name}</div>
-                                                        <div class="text-muted text-truncate" style="font-size:0.75rem;">${s.role}</div>
-                                                        ${s.quote ? `<div class="text-success fst-italic text-truncate" style="font-size:0.72rem;">"${s.quote}"</div>` : ''}
-                                                    </div>
-                                                    <button type="button" onclick="deleteUnitStructureMember(${idx}, ${s.id})" class="btn btn-sm btn-outline-danger rounded-pill py-0 px-2" title="Hapus"><i class="bi bi-trash"></i></button>
-                                                </div>
-                                            </div>
-                                        `).join('') : `<div class="col-12"><div class="small text-muted fst-italic">Belum ada struktur pengurus ditambahkan.</div></div>`}
-                                    </div>
-                                </div>
+                    <div class="yb-card p-3 bg-white mb-4">
+                        <h6 class="fw-bold mb-3" id="guru-form-title">Tambah Guru / Tendik Baru</h6>
+                        <form onsubmit="saveTeacher(event)" class="row g-2">
+                            <input type="hidden" id="guru-edit-id" value="">
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold mb-0">Nama Lengkap &amp; Gelar *</label>
+                                <input type="text" id="guru-name" class="form-control form-control-sm" placeholder="Contoh: Ustadz H. Ahmad, S.Pd.I" required>
                             </div>
-                        `).join('')}
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold mb-0">Jabatan / Mata Pelajaran *</label>
+                                <input type="text" id="guru-role" class="form-control form-control-sm" placeholder="Contoh: Guru Matematika / TU" required>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label small fw-semibold mb-0">Unit Lembaga *</label>
+                                <select id="guru-unit" class="form-select form-select-sm" required>
+                                    ${state.units.map(u => `<option value="${u.code}">${u.code}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label small fw-semibold mb-0">NUPTK (Opsional)</label>
+                                <input type="text" id="guru-nuptk" class="form-control form-control-sm" placeholder="NUPTK...">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold mb-0">Upload Foto (Otomatis Dikompres)</label>
+                                <input type="file" id="guru-file" accept="image/*" class="form-control form-control-sm">
+                            </div>
+                            <div class="col-md-6 d-flex align-items-end gap-2">
+                                <button type="submit" class="btn btn-primary btn-sm rounded-pill px-4 fw-semibold" id="guru-submit-btn">Simpan Guru</button>
+                                <button type="button" onclick="navigateAdmin('teachers_admin')" class="btn btn-light btn-sm rounded-pill px-3 d-none" id="guru-cancel-btn">Batal</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="yb-card p-3 bg-white">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light"><tr><th>Foto</th><th>Nama &amp; Gelar</th><th>Jabatan / Mapel</th><th>Unit</th><th>NUPTK</th><th class="text-end">Aksi</th></tr></thead>
+                                <tbody>
+                                    ${(state.teachers || []).length > 0 ? state.teachers.map(t => `
+                                        <tr>
+                                            <td><img src="${t.photo || 'https://placehold.co/60x60/065f46/ffffff?text=G'}" alt="${t.name}" style="width:42px;height:42px;object-fit:cover;object-position:top center;border-radius:0.5rem;"></td>
+                                            <td class="fw-semibold small">${t.name}</td>
+                                            <td class="small">${t.role}</td>
+                                            <td><span class="badge bg-success-subtle text-success">${t.unit}</span></td>
+                                            <td class="small text-muted">${t.nuptk || '-'}</td>
+                                            <td class="text-end">
+                                                <button onclick="editTeacher(${t.id})" class="btn btn-sm btn-outline-primary rounded-pill me-1" title="Edit"><i class="bi bi-pencil"></i></button>
+                                                <button onclick="deleteTeacher(${t.id})" class="btn btn-sm btn-outline-danger rounded-pill" title="Hapus"><i class="bi bi-trash"></i></button>
+                                            </td>
+                                        </tr>
+                                    `).join('') : `<tr><td colspan="6" class="text-center text-muted small py-3">Belum ada data guru &amp; tendik tersimpan.</td></tr>`}
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 `;
             } else if (route === 'teacher_docs_admin') {
@@ -2432,17 +2438,68 @@ ON CONFLICT (id) DO NOTHING;</div>
             navigateAdmin('teacher_docs_admin');
         }
 
-        function handleFoundationImage(e, field) {
-            const file = e.target.files[0];
-            if (!file) return;
-            const labels = { logo: 'Logo Utama', sidebarLogo: 'Logo/Gambar Sidebar Admin', heroBanner: 'Background Hero Banner', bannerLeft: 'Gambar Banner Kiri', bannerRight: 'Gambar Banner Kanan' };
-            compressImageFile(file, field === 'logo' || field === 'sidebarLogo' ? 400 : 1200, 0.75).then(dataUrl => {
-                if (!dataUrl) { showToast('Gagal memproses gambar.', 'danger'); return; }
-                state.identity[field] = dataUrl;
+        function saveTeacher(e) {
+            e.preventDefault();
+            const editId = document.getElementById('guru-edit-id').value;
+            const name = document.getElementById('guru-name').value.trim();
+            const role = document.getElementById('guru-role').value.trim();
+            const unit = document.getElementById('guru-unit').value;
+            const nuptk = document.getElementById('guru-nuptk').value.trim();
+            const fileInput = document.getElementById('guru-file');
+
+            const finish = (photo) => {
+                if (!Array.isArray(state.teachers)) state.teachers = [];
+                if (editId) {
+                    const idx = state.teachers.findIndex(t => t.id == editId);
+                    if (idx !== -1) {
+                        state.teachers[idx].name = name;
+                        state.teachers[idx].role = role;
+                        state.teachers[idx].unit = unit;
+                        state.teachers[idx].nuptk = nuptk;
+                        if (photo) state.teachers[idx].photo = photo;
+                    }
+                    showToast('Data guru & tendik berhasil diperbarui!');
+                } else {
+                    state.teachers.unshift({
+                        id: Date.now(),
+                        name,
+                        role,
+                        unit,
+                        nuptk,
+                        photo: photo || `https://placehold.co/180x200/065f46/ffffff?text=${encodeURIComponent(unit)}`
+                    });
+                    showToast('Guru / tendik baru berhasil ditambahkan!');
+                }
                 saveStateToStorage();
-                syncIdentityUI();
-                showToast(`${labels[field] || 'Gambar'} yayasan berhasil dikompres & disimpan otomatis ke Cloud!`);
-            });
+                navigateAdmin('teachers_admin');
+            };
+
+            if (fileInput && fileInput.files && fileInput.files[0]) {
+                compressImageFile(fileInput.files[0], 450, 0.72).then(finish);
+            } else {
+                finish(null);
+            }
+        }
+
+        function editTeacher(id) {
+            const t = (state.teachers || []).find(item => item.id === id);
+            if (!t) return;
+            document.getElementById('guru-form-title').textContent = 'Edit Data Guru / Tendik';
+            document.getElementById('guru-edit-id').value = t.id;
+            document.getElementById('guru-name').value = t.name;
+            document.getElementById('guru-role').value = t.role;
+            document.getElementById('guru-unit').value = t.unit;
+            document.getElementById('guru-nuptk').value = t.nuptk || '';
+            document.getElementById('guru-submit-btn').textContent = 'Simpan Perubahan';
+            document.getElementById('guru-cancel-btn').classList.remove('d-none');
+            document.getElementById('guru-name').focus();
+        }
+
+        function deleteTeacher(id) {
+            state.teachers = (state.teachers || []).filter(t => t.id !== id);
+            saveStateToStorage();
+            showToast('Data guru / tendik telah dihapus.', 'warning');
+            navigateAdmin('teachers_admin');
         }
 
         function saveIdentity(e) {
