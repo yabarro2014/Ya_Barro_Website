@@ -549,12 +549,14 @@
                 { id: 3, title: 'Formulir Surat Keterangan Sehat Santri Baru', type: 'DOCX', size: '450 KB', downloads: 276 }
             ],
             ppdbList: [
-                { regNo: 'YB-2027-001', nim: '2027-0001', pin: '482910', name: 'Ahmad Rizki Pratama', unit: 'MA', gender: 'L', path: 'Prestasi', status: 'Lulus seleksi', date: '2026-12-26', phone: '081234567890' },
-                { regNo: 'YB-2027-002', nim: '2027-0002', pin: '739104', name: 'Siti Nurhaliza', unit: 'MTs', gender: 'P', path: 'Reguler', status: 'Menunggu verifikasi', date: '2026-12-27', phone: '085234567891' },
-                { regNo: 'YB-2027-003', nim: '2027-0003', pin: '192837', name: 'Lalu Muhammad Iqbal', unit: 'PONPES', gender: 'L', path: 'Tahfidz', status: 'Terverifikasi', date: '2026-12-28', phone: '087834567892' },
-                { regNo: 'YB-2027-004', nim: '2027-0004', pin: '554012', name: 'Baiq Aulia Rahma', unit: 'TK', gender: 'P', path: 'Reguler', status: 'Perlu perbaikan dokumen', date: '2026-12-29', phone: '081934567893' }
+                { regNo: 'YB-2027-001', nim: '270001', pin: '482910', name: 'Ahmad Rizki Pratama', unit: 'MA', gender: 'L', path: 'Prestasi', status: 'Lulus seleksi', date: '2026-12-26', phone: '081234567890' },
+                { regNo: 'YB-2027-002', nim: '270002', pin: '739104', name: 'Siti Nurhaliza', unit: 'MTs', gender: 'P', path: 'Reguler', status: 'Menunggu verifikasi', date: '2026-12-27', phone: '085234567891' },
+                { regNo: 'YB-2027-003', nim: '270003', pin: '192837', name: 'Lalu Muhammad Iqbal', unit: 'PONPES', gender: 'L', path: 'Tahfidz', status: 'Terverifikasi', date: '2026-12-28', phone: '087834567892' },
+                { regNo: 'YB-2027-004', nim: '270004', pin: '554012', name: 'Baiq Aulia Rahma', unit: 'TK', gender: 'P', path: 'Reguler', status: 'Perlu perbaikan dokumen', date: '2026-12-29', phone: '081934567893' }
             ],
             ppdbCounter: 4,
+            nimEntryYear: '27', // 2 digit tahun masuk, misal '27' untuk 2027
+            nimLastSequence: 4, // Nomor urut terakhir dari arsip madrasah (bisa diatur Admin)
             navItems: [
                 { label: 'Beranda', route: 'beranda' },
                 { label: 'Profil & Visi Misi', route: 'profil' },
@@ -570,10 +572,25 @@
         };
 
         function generateNextPPDBNumbers() {
-            const nextSeq = state.ppdbCounter + 1;
-            const regNo = `YB-2027-${String(nextSeq).padStart(3, '0')}`;
-            const nim = `2027-${String(nextSeq).padStart(4, '0')}`;
-            return { nextSeq, regNo, nim };
+            const nextRegSeq = state.ppdbCounter + 1;
+            const nextNimSeq = state.nimLastSequence + 1;
+            const yearShort = String(state.nimEntryYear || '27').slice(-2);
+            const regNo = `YB-20${yearShort}-${String(nextRegSeq).padStart(3, '0')}`;
+            const nim = `${yearShort}${String(nextNimSeq).padStart(4, '0')}`;
+            return { nextRegSeq, nextNimSeq, regNo, nim };
+        }
+
+        function saveNimArchiveSetting(e) {
+            e.preventDefault();
+            const yr = String(document.getElementById('cfg-nim-year').value || '27').replace(/[^0-9]/g, '').slice(-2);
+            const lastSeq = parseInt(document.getElementById('cfg-nim-last-seq').value, 10);
+            if (!yr || yr.length !== 2) { showToast('Tahun masuk harus 2 digit angka (contoh: 27)!', 'danger'); return; }
+            if (isNaN(lastSeq) || lastSeq < 0) { showToast('Nomor urut terakhir tidak valid!', 'danger'); return; }
+            state.nimEntryYear = yr;
+            state.nimLastSequence = lastSeq;
+            const next = generateNextPPDBNumbers();
+            showToast(`Pengaturan NIM disimpan! Pendaftar baru berikutnya akan mendapat NIM: ${next.nim}`);
+            navigateAdmin('ppdb_admin');
         }
 
         function showToast(message, type = 'success') {
@@ -1170,12 +1187,17 @@
                                     </span>
                                 </div>
                                 <form onsubmit="submitPPDBForm(event)" class="row g-3">
-                                    <div class="col-12"><h6 class="fw-bold text-success border-bottom pb-1 mb-1">1. Data Pilihan Pendaftaran &amp; NIM Otomatis</h6></div>
-                                    <div class="col-md-6">
-                                        <label class="form-label small fw-semibold">NIM / Nomor Induk Madrasah (Otomatis)</label>
+                                    <div class="col-12"><h6 class="fw-bold text-success border-bottom pb-1 mb-1">1. Data Pilihan Pendaftaran &amp; NIM</h6></div>
+                                    <div class="col-md-4">
+                                        <label class="form-label small fw-semibold">NIM Baru Otomatis (THN+Urut)</label>
                                         <input type="text" id="ppdb-nim" class="form-control form-control-sm bg-light fw-bold text-success" value="${nextInfo.nim}" readonly>
                                     </div>
-                                    <div class="col-md-6">
+                                    <div class="col-md-4">
+                                        <label class="form-label small fw-semibold">NIM Sebelumnya (Opsional/Lanjutan)</label>
+                                        <input type="text" inputmode="numeric" id="ppdb-prev-nim" class="form-control form-control-sm" placeholder="Kosongkan jika siswa baru" oninput="enforceNumericOnly(this, 10, 'err-ppdb-prev-nim')">
+                                        <div id="err-ppdb-prev-nim" class="text-danger small d-none">Hanya boleh diisi angka!</div>
+                                    </div>
+                                    <div class="col-md-4">
                                         <label class="form-label small fw-semibold">No. Pendaftaran (Otomatis)</label>
                                         <input type="text" id="ppdb-reg-preview" class="form-control form-control-sm bg-light fw-bold text-muted" value="${nextInfo.regNo}" readonly>
                                     </div>
@@ -1409,6 +1431,7 @@
             const regType = document.getElementById('ppdb-reg-type').value;
             const program = document.getElementById('ppdb-program').value;
             const gender = document.getElementById('ppdb-gender').value;
+            const prevNim = (document.getElementById('ppdb-prev-nim')?.value || '').trim();
             const nik = document.getElementById('ppdb-nik').value.trim();
             const nisn = document.getElementById('ppdb-nisn').value.trim();
             const kk = document.getElementById('ppdb-kk').value.trim();
@@ -1443,14 +1466,19 @@
             ]);
 
             const gen = generateNextPPDBNumbers();
-            state.ppdbCounter = gen.nextSeq;
+            state.ppdbCounter = gen.nextRegSeq;
+            let finalNim = gen.nim;
+            if (prevNim) {
+                finalNim = prevNim;
+            } else {
+                state.nimLastSequence = gen.nextNimSeq;
+            }
             const regNo = gen.regNo;
-            const nim = gen.nim;
             const pin = String(Math.floor(100000 + Math.random() * 900000));
             const today = new Date().toISOString().slice(0, 10);
 
             state.ppdbList.unshift({
-                regNo, nim, pin, name, unit, gender, path, regType, program,
+                regNo, nim: finalNim, prevNim, pin, name, unit, gender, path, regType, program,
                 nik, nisn, kk, pob, dob, childOrder, siblings, phone, address,
                 prevSchool, prevNpsn, gradYear,
                 fatherName, fatherJob, fatherPhone, motherName, motherJob, motherPhone,
@@ -1466,7 +1494,7 @@
                     <h6 class="fw-bold mb-1"><i class="bi bi-check-circle-fill me-1"></i>Pendaftaran Berhasil Dikirim!</h6>
                     <div class="small mb-2">
                         Nama: <strong>${name}</strong> &bull; Unit: <strong>${unit} (${path})</strong><br>
-                        NIM (No. Induk Madrasah): <strong class="fs-6 text-success">${nim}</strong><br>
+                        NIM (No. Induk Madrasah): <strong class="fs-6 text-success">${finalNim}</strong> ${prevNim ? '<span class="badge bg-info text-dark">NIM Lanjutan</span>' : ''}<br>
                         Nomor Pendaftaran: <strong class="fs-6">${regNo}</strong> &bull; PIN: <strong class="fs-6">${pin}</strong>
                     </div>
                     <button type="button" onclick="printPPDBCard('${regNo}')" class="btn btn-sm btn-warning text-dark fw-bold rounded-pill px-3">
@@ -1482,7 +1510,7 @@
             if (nimInput) nimInput.value = after.nim;
             if (regPreview) regPreview.value = after.regNo;
             if (badge) badge.textContent = after.nim;
-            showToast(`Pendaftaran ${name} berhasil! NIM: ${nim}`);
+            showToast(`Pendaftaran ${name} berhasil! NIM: ${finalNim}`);
         }
 
         function printPPDBCard(regNo) {
@@ -1817,8 +1845,28 @@
                     </div>
                 `;
             } else if (route === 'ppdb_admin') {
+                const nextNimPreview = generateNextPPDBNumbers().nim;
                 title.textContent = 'Manajemen & Verifikasi PPDB Online';
                 el.innerHTML = `
+                    <div class="yb-card p-3 bg-success bg-opacity-10 border-success border-opacity-25 mb-3">
+                        <form onsubmit="saveNimArchiveSetting(event)" class="row g-2 align-items-end">
+                            <div class="col-md-4">
+                                <div class="small fw-bold text-success"><i class="bi bi-journal-bookmark-fill me-1"></i>Pengaturan NIM Berkelanjutan (Arsip Madrasah)</div>
+                                <div class="text-muted" style="font-size:0.75rem;">Format: 2 digit Tahun + 4 digit Urut &rarr; Berikutnya: <strong class="text-success">${nextNimPreview}</strong></div>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label small fw-semibold mb-0">Tahun (2 digit)</label>
+                                <input type="text" id="cfg-nim-year" class="form-control form-control-sm" maxlength="2" value="${state.nimEntryYear}" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold mb-0">No. Urut Terakhir Arsip</label>
+                                <input type="number" id="cfg-nim-last-seq" class="form-control form-control-sm" min="0" value="${state.nimLastSequence}" required>
+                            </div>
+                            <div class="col-md-3">
+                                <button type="submit" class="btn btn-success btn-sm rounded-pill w-100 fw-semibold">Simpan Urutan NIM</button>
+                            </div>
+                        </form>
+                    </div>
                     <div class="yb-card p-3 bg-white">
                         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                             <div class="d-flex align-items-center gap-2">
