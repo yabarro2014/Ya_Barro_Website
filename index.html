@@ -183,7 +183,7 @@
             border-top: 2px solid #f59e0b;
             border-bottom: 2px solid #f59e0b;
         }
-        /* Hero Banner 2 Sisi Background Melengkung (Menyesuaikan Penuh / Anti-Terpotong) */
+        /* Hero Banner 2 Sisi Background Melengkung (Proporsional / Anti-Lonjong) */
         .yb-banner-ponpes {
             background: #022c22;
             position: relative;
@@ -200,7 +200,7 @@
             width: 68%;
             height: 100%;
             background: linear-gradient(135deg, #064e3b 0%, #047857 100%);
-            background-size: 100% 100%;
+            background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
             z-index: 1;
@@ -218,7 +218,7 @@
             width: 36%;
             height: 100%;
             background: linear-gradient(135deg, #d97706 0%, #fbbf24 100%);
-            background-size: 100% 100%;
+            background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
             border-top-left-radius: 42% 100%;
@@ -1428,11 +1428,11 @@
                                 <input type="file" accept="image/*" class="form-control" onchange="handleFoundationImage(event, 'heroBanner')">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label small fw-semibold">Upload Background Hero Kiri (Lebar, Menyesuaikan Kotak)</label>
+                                <label class="form-label small fw-semibold">Upload Background Hero Kiri (Ideal: 1200×400 px)</label>
                                 <input type="file" accept="image/*" class="form-control" onchange="handleFoundationImage(event, 'bannerLeft')">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label small fw-semibold">Upload Background Hero Kanan (Agak Kecil &amp; Melengkung)</label>
+                                <label class="form-label small fw-semibold">Upload Background Hero Kanan (Ideal: 800×500 px)</label>
                                 <input type="file" accept="image/*" class="form-control" onchange="handleFoundationImage(event, 'bannerRight')">
                             </div>
                             <div class="col-12">
