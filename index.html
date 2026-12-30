@@ -588,32 +588,38 @@
                     adminRoute: state.adminRoute,
                     isAdminView: isAdminVisible
                 }));
-            } catch (err) {}
+            } catch (err) {
+                console.warn('Gagal menyimpan view state:', err);
+            }
+        }
+
+        function buildStatePayload() {
+            return {
+                identity: state.identity,
+                pengurus: state.pengurus,
+                units: state.units,
+                galleries: state.galleries,
+                news: state.news,
+                documents: state.documents,
+                teacherDocs: state.teacherDocs,
+                ppdbList: state.ppdbList,
+                ppdbInfo: state.ppdbInfo,
+                ppdbCounter: state.ppdbCounter,
+                nimEntryYear: state.nimEntryYear,
+                nimLastSequence: state.nimLastSequence
+            };
         }
 
         function saveStateToStorage() {
+            const payload = buildStatePayload();
             try {
-                const payload = {
-                    identity: state.identity,
-                    pengurus: state.pengurus,
-                    units: state.units,
-                    galleries: state.galleries,
-                    news: state.news,
-                    documents: state.documents,
-                    teacherDocs: state.teacherDocs,
-                    ppdbList: state.ppdbList,
-                    ppdbInfo: state.ppdbInfo,
-                    ppdbCounter: state.ppdbCounter,
-                    nimEntryYear: state.nimEntryYear,
-                    nimLastSequence: state.nimLastSequence
-                };
                 localStorage.setItem(YB_STORAGE_KEY, JSON.stringify(payload));
-                // Auto-push ke Supabase agar perubahan di Admin tidak tertimpa data lama saat kembali ke Portal Publik
-                if (state.isAdminLoggedIn && typeof window.queueAutoSyncToCloud === 'function') {
-                    window.queueAutoSyncToCloud();
-                }
             } catch (err) {
-                console.warn('Gagal menyimpan ke localStorage (kemungkinan ukuran file melebihi kuota browser):', err);
+                console.warn('localStorage penuh, data tetap disimpan ke memori & disinkronkan ke Supabase:', err);
+            }
+            // Auto-push langsung dari memori ke Supabase agar tidak tertimpa data lama
+            if (typeof window.queueAutoSyncToCloud === 'function') {
+                window.queueAutoSyncToCloud();
             }
         }
 
@@ -2292,8 +2298,8 @@
             reader.onload = ev => {
                 state.identity[field] = ev.target.result;
                 saveStateToStorage();
-                if (field === 'sidebarLogo' || field === 'logo') syncSidebarLogoUI();
-                showToast(`${labels[field] || 'Gambar'} yayasan sudah disimpan.`);
+                syncIdentityUI();
+                showToast(`${labels[field] || 'Gambar'} yayasan sudah disimpan & langsung diperbarui.`);
             };
             reader.readAsDataURL(file);
         }
@@ -2530,7 +2536,8 @@
             reader.onload = ev => {
                 state.units[idx][field] = ev.target.result;
                 saveStateToStorage();
-                showToast(`${labels[field] || 'Gambar'} ${state.units[idx].code} sudah disimpan.`);
+                syncIdentityUI();
+                showToast(`${labels[field] || 'Gambar'} ${state.units[idx].code} sudah disimpan & langsung diperbarui.`);
             };
             reader.readAsDataURL(file);
         }
@@ -2772,9 +2779,13 @@
             SUPABASE_ANON_KEY: 'sb_publishable_kpjcBDvYMQQLHhiArkISiA_vSXeYhPY'
         };
         window.syncNowToCloud = async function (silent = false) {
-            saveStateToStorage();
+            const payload = buildStatePayload();
+            try {
+                localStorage.setItem(YB_STORAGE_KEY, JSON.stringify(payload));
+            } catch (err) {}
+
             if (window.YB_SUPABASE_SYNC && typeof window.YB_SUPABASE_SYNC.pushLocalState === 'function') {
-                const ok = await window.YB_SUPABASE_SYNC.pushLocalState();
+                const ok = await window.YB_SUPABASE_SYNC.pushLocalState(payload);
                 if (!silent) {
                     if (ok) {
                         showToast('Data berhasil di-sync ke Supabase (tampil di HP & browser lain)!');
@@ -2794,8 +2805,6 @@
                     if (!silent) showToast('Konektor supabase-sync.js belum termuat & URL/Key Supabase belum diisi.', 'warning');
                     return;
                 }
-                const raw = localStorage.getItem(YB_STORAGE_KEY);
-                const payload = raw ? JSON.parse(raw) : {};
                 const res = await fetch(`${url}/rest/v1/portal_state_sync?on_conflict=id`, {
                     method: 'POST',
                     headers: {
