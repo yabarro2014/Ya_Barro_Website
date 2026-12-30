@@ -1514,40 +1514,84 @@
 
                                 <div id="ppdb-result-box" class="mb-3"></div>
                                 <form onsubmit="submitPPDBForm(event)" class="row g-3">
-                                    <div class="col-md-6"><label class="form-label small fw-semibold">Nama Lengkap *</label><input type="text" id="ppdb-name" class="form-control form-control-sm" required></div>
-                                    <div class="col-md-3"><label class="form-label small fw-semibold">Unit Lembaga *</label><select id="ppdb-unit" class="form-select form-select-sm">${state.units.map(u => `<option value="${u.code}">${u.name} (${u.code})</option>`).join('')}</select></div>
-                                    <div class="col-md-3"><label class="form-label small fw-semibold">Jalur *</label><select id="ppdb-path" class="form-select form-select-sm"><option value="Reguler">Reguler</option><option value="Prestasi">Prestasi</option><option value="Tahfidz">Tahfidz</option><option value="Afirmasi">Afirmasi</option></select></div>
-                                    <div class="col-md-4"><label class="form-label small fw-semibold">Jenis Pendaftaran</label><select id="ppdb-reg-type" class="form-select form-select-sm"><option value="Siswa Baru">Siswa Baru</option><option value="Pindahan">Pindahan</option></select></div>
-                                    <div class="col-md-4"><label class="form-label small fw-semibold">Program Asrama</label><select id="ppdb-program" class="form-select form-select-sm"><option value="Non-Mukim">Non-Mukim</option><option value="Mukim">Mukim (Asrama)</option></select></div>
-                                    <div class="col-md-4"><label class="form-label small fw-semibold">Jenis Kelamin</label><select id="ppdb-gender" class="form-select form-select-sm"><option value="L">Laki-laki</option><option value="P">Perempuan</option></select></div>
-                                    <div class="col-md-4"><label class="form-label small fw-semibold">NIM Otomatis</label><input type="text" id="ppdb-nim" class="form-control form-control-sm" value="${next.nim}" readonly></div>
-                                    <div class="col-md-4"><label class="form-label small fw-semibold">NIM Lanjutan (Opsional)</label><input type="text" id="ppdb-prev-nim" class="form-control form-control-sm" placeholder="Jika pindahan/lanjutan"></div>
-                                    <div class="col-md-4"><label class="form-label small fw-semibold">NIK (16 Digit) *</label><input type="text" id="ppdb-nik" class="form-control form-control-sm" oninput="enforceNumericOnly(this,16,'err-nik')" required><div id="err-nik" class="text-danger small d-none"></div></div>
-                                    <div class="col-md-6"><label class="form-label small fw-semibold">NISN</label><input type="text" id="ppdb-nisn" class="form-control form-control-sm"></div>
-                                    <div class="col-md-6"><label class="form-label small fw-semibold">No. KK (16 Digit) *</label><input type="text" id="ppdb-kk" class="form-control form-control-sm" oninput="enforceNumericOnly(this,16,'err-kk')" required><div id="err-kk" class="text-danger small d-none"></div></div>
-                                    <div class="col-md-4"><label class="form-label small fw-semibold">Tempat Lahir</label><input type="text" id="ppdb-pob" class="form-control form-control-sm"></div>
-                                    <div class="col-md-4"><label class="form-label small fw-semibold">Tanggal Lahir</label><input type="date" id="ppdb-dob" class="form-control form-control-sm"></div>
-                                    <div class="col-md-4"><label class="form-label small fw-semibold">No. WA / HP *</label><input type="text" id="ppdb-phone" class="form-control form-control-sm" oninput="enforceNumericOnly(this,15,'err-hp')" required><div id="err-hp" class="text-danger small d-none"></div></div>
-                                    <div class="col-md-6"><label class="form-label small fw-semibold">Alamat Lengkap</label><input type="text" id="ppdb-address" class="form-control form-control-sm"></div>
-                                    <div class="col-md-6"><label class="form-label small fw-semibold">Sekolah Asal</label><input type="text" id="ppdb-prev-school" class="form-control form-control-sm"></div>
-                                    <div class="col-md-4"><label class="form-label small fw-semibold">Nama Ayah</label><input type="text" id="ppdb-father-name" class="form-control form-control-sm"></div>
-                                    <div class="col-md-4"><label class="form-label small fw-semibold">Nama Ibu</label><input type="text" id="ppdb-mother-name" class="form-control form-control-sm"></div>
-                                    <div class="col-md-4"><label class="form-label small fw-semibold">Penghasilan Orang Tua</label><select id="ppdb-income" class="form-select form-select-sm"><option value="< Rp 1.500.000">&lt; Rp 1.500.000</option><option value="Rp 1.500.000 - 3.000.000">Rp 1.500.000 - 3.000.000</option><option value="> Rp 3.000.000">&gt; Rp 3.000.000</option></select></div>
-                                    <div class="col-md-12"><label class="form-label small fw-semibold">Nama Wali (Opsional)</label><input type="text" id="ppdb-guardian-name" class="form-control form-control-sm"></div>
-                                    <div class="col-md-6"><label class="form-label small fw-semibold">Pas Foto</label><input type="file" id="ppdb-file-photo" accept="image/*" class="form-control form-control-sm"></div>
-                                    <div class="col-md-6"><label class="form-label small fw-semibold">Kartu Keluarga</label><input type="file" id="ppdb-file-kk" accept=".pdf,image/*" class="form-control form-control-sm"></div>
-                                    <div class="col-md-4"><label class="form-label small fw-semibold">Akta Kelahiran</label><input type="file" id="ppdb-file-akta" accept=".pdf,image/*" class="form-control form-control-sm"></div>
-                                    <div class="col-md-4"><label class="form-label small fw-semibold">Ijazah / SKL</label><input type="file" id="ppdb-file-ijazah" accept=".pdf,image/*" class="form-control form-control-sm"></div>
-                                    <div class="col-md-4"><label class="form-label small fw-semibold">Berkas Pendukung</label><input type="file" id="ppdb-file-extra" accept=".pdf,image/*" class="form-control form-control-sm"></div>
+                                    <!-- Bagian 1: Pilihan Pendaftaran -->
                                     <div class="col-12">
-                                        <div class="form-check p-3 rounded-3 bg-light border">
+                                        <div class="p-3 rounded-4 border bg-light bg-opacity-50">
+                                            <div class="fw-bold text-success small mb-3 pb-2 border-bottom border-success border-opacity-25">
+                                                <i class="bi bi-1-circle-fill me-1"></i> Pilihan Pendaftaran &amp; NIM
+                                            </div>
+                                            <div class="row g-3">
+                                                <div class="col-md-6"><label class="form-label small fw-semibold">Unit Lembaga *</label><select id="ppdb-unit" class="form-select form-select-sm">${state.units.map(u => `<option value="${u.code}">${u.name} (${u.code})</option>`).join('')}</select></div>
+                                                <div class="col-md-6"><label class="form-label small fw-semibold">Jalur *</label><select id="ppdb-path" class="form-select form-select-sm"><option value="Reguler">Reguler</option><option value="Prestasi">Prestasi</option><option value="Tahfidz">Tahfidz</option><option value="Afirmasi">Afirmasi</option></select></div>
+                                                <div class="col-md-6"><label class="form-label small fw-semibold">Jenis Pendaftaran</label><select id="ppdb-reg-type" class="form-select form-select-sm"><option value="Siswa Baru">Siswa Baru</option><option value="Pindahan">Pindahan</option></select></div>
+                                                <div class="col-md-6"><label class="form-label small fw-semibold">Program Asrama</label><select id="ppdb-program" class="form-select form-select-sm"><option value="Non-Mukim">Non-Mukim</option><option value="Mukim">Mukim (Asrama)</option></select></div>
+                                                <div class="col-md-6"><label class="form-label small fw-semibold">NIM Otomatis</label><input type="text" id="ppdb-nim" class="form-control form-control-sm bg-white" value="${next.nim}" readonly></div>
+                                                <div class="col-md-6"><label class="form-label small fw-semibold">NIM Lanjutan (Opsional)</label><input type="text" id="ppdb-prev-nim" class="form-control form-control-sm" placeholder="Jika pindahan/lanjutan"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Bagian 2: Identitas Calon Santri / Siswa -->
+                                    <div class="col-12">
+                                        <div class="p-3 rounded-4 border bg-light bg-opacity-50">
+                                            <div class="fw-bold text-success small mb-3 pb-2 border-bottom border-success border-opacity-25">
+                                                <i class="bi bi-2-circle-fill me-1"></i> Identitas Calon Santri / Siswa
+                                            </div>
+                                            <div class="row g-3">
+                                                <div class="col-md-8"><label class="form-label small fw-semibold">Nama Lengkap *</label><input type="text" id="ppdb-name" class="form-control form-control-sm" required></div>
+                                                <div class="col-md-4"><label class="form-label small fw-semibold">Jenis Kelamin</label><select id="ppdb-gender" class="form-select form-select-sm"><option value="L">Laki-laki</option><option value="P">Perempuan</option></select></div>
+                                                <div class="col-md-4"><label class="form-label small fw-semibold">NIK (16 Digit) *</label><input type="text" id="ppdb-nik" class="form-control form-control-sm" oninput="enforceNumericOnly(this,16,'err-nik')" required><div id="err-nik" class="text-danger small d-none"></div></div>
+                                                <div class="col-md-4"><label class="form-label small fw-semibold">NISN</label><input type="text" id="ppdb-nisn" class="form-control form-control-sm"></div>
+                                                <div class="col-md-4"><label class="form-label small fw-semibold">No. KK (16 Digit) *</label><input type="text" id="ppdb-kk" class="form-control form-control-sm" oninput="enforceNumericOnly(this,16,'err-kk')" required><div id="err-kk" class="text-danger small d-none"></div></div>
+                                                <div class="col-md-4"><label class="form-label small fw-semibold">Tempat Lahir</label><input type="text" id="ppdb-pob" class="form-control form-control-sm"></div>
+                                                <div class="col-md-4"><label class="form-label small fw-semibold">Tanggal Lahir</label><input type="date" id="ppdb-dob" class="form-control form-control-sm"></div>
+                                                <div class="col-md-4"><label class="form-label small fw-semibold">No. WA / HP *</label><input type="text" id="ppdb-phone" class="form-control form-control-sm" oninput="enforceNumericOnly(this,15,'err-hp')" required><div id="err-hp" class="text-danger small d-none"></div></div>
+                                                <div class="col-md-6"><label class="form-label small fw-semibold">Alamat Lengkap</label><input type="text" id="ppdb-address" class="form-control form-control-sm"></div>
+                                                <div class="col-md-6"><label class="form-label small fw-semibold">Sekolah Asal</label><input type="text" id="ppdb-prev-school" class="form-control form-control-sm"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Bagian 3: Data Orang Tua / Wali -->
+                                    <div class="col-12">
+                                        <div class="p-3 rounded-4 border bg-light bg-opacity-50">
+                                            <div class="fw-bold text-success small mb-3 pb-2 border-bottom border-success border-opacity-25">
+                                                <i class="bi bi-3-circle-fill me-1"></i> Data Orang Tua / Wali
+                                            </div>
+                                            <div class="row g-3">
+                                                <div class="col-md-6"><label class="form-label small fw-semibold">Nama Ayah</label><input type="text" id="ppdb-father-name" class="form-control form-control-sm"></div>
+                                                <div class="col-md-6"><label class="form-label small fw-semibold">Nama Ibu</label><input type="text" id="ppdb-mother-name" class="form-control form-control-sm"></div>
+                                                <div class="col-md-6"><label class="form-label small fw-semibold">Penghasilan Orang Tua</label><select id="ppdb-income" class="form-select form-select-sm"><option value="< Rp 1.500.000">&lt; Rp 1.500.000</option><option value="Rp 1.500.000 - 3.000.000">Rp 1.500.000 - 3.000.000</option><option value="> Rp 3.000.000">&gt; Rp 3.000.000</option></select></div>
+                                                <div class="col-md-6"><label class="form-label small fw-semibold">Nama Wali (Opsional)</label><input type="text" id="ppdb-guardian-name" class="form-control form-control-sm"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Bagian 4: Upload Berkas Persyaratan -->
+                                    <div class="col-12">
+                                        <div class="p-3 rounded-4 border bg-light bg-opacity-50">
+                                            <div class="fw-bold text-success small mb-3 pb-2 border-bottom border-success border-opacity-25">
+                                                <i class="bi bi-4-circle-fill me-1"></i> Upload Berkas Persyaratan
+                                            </div>
+                                            <div class="row g-3">
+                                                <div class="col-md-6"><label class="form-label small fw-semibold">Pas Foto</label><input type="file" id="ppdb-file-photo" accept="image/*" class="form-control form-control-sm"></div>
+                                                <div class="col-md-6"><label class="form-label small fw-semibold">Kartu Keluarga</label><input type="file" id="ppdb-file-kk" accept=".pdf,image/*" class="form-control form-control-sm"></div>
+                                                <div class="col-md-4"><label class="form-label small fw-semibold">Akta Kelahiran</label><input type="file" id="ppdb-file-akta" accept=".pdf,image/*" class="form-control form-control-sm"></div>
+                                                <div class="col-md-4"><label class="form-label small fw-semibold">Ijazah / SKL</label><input type="file" id="ppdb-file-ijazah" accept=".pdf,image/*" class="form-control form-control-sm"></div>
+                                                <div class="col-md-4"><label class="form-label small fw-semibold">Berkas Pendukung</label><input type="file" id="ppdb-file-extra" accept=".pdf,image/*" class="form-control form-control-sm"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-12">
+                                        <div class="form-check p-3 rounded-3 bg-success bg-opacity-10 border border-success border-opacity-25">
                                             <input class="form-check-input" type="checkbox" id="ppdb-doc-check" onchange="document.getElementById('ppdb-submit-btn').disabled = !this.checked;" required>
                                             <label class="form-check-label small fw-semibold" for="ppdb-doc-check">
                                                 Saya menyatakan seluruh data dan berkas persyaratan PPDB sudah lengkap dan benar.
                                             </label>
                                         </div>
                                     </div>
-                                    <div class="col-12"><button type="submit" id="ppdb-submit-btn" class="btn btn-success fw-bold rounded-pill px-4" disabled>Kirim Pendaftaran PPDB</button></div>
+                                    <div class="col-12"><button type="submit" id="ppdb-submit-btn" class="btn btn-success fw-bold rounded-pill px-4 py-2" disabled><i class="bi bi-send-fill me-1"></i> Kirim Pendaftaran PPDB</button></div>
                                 </form>
                             </div>
                         </div>
