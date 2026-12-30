@@ -679,7 +679,10 @@
         function saveStateToStorage() {
             const payload = buildStatePayload();
             try {
-                localStorage.setItem(YB_STORAGE_KEY, JSON.stringify(payload));
+                // Simpan metadata ringan ke localStorage tanpa file besar ppdbInfo
+                // agar localStorage tidak pernah penuh/gagal simpan saat F5.
+                const lightPayload = { ...payload, ppdbInfo: { bannerImage: '', brochureFile: null, manualFormFile: null } };
+                localStorage.setItem(YB_STORAGE_KEY, JSON.stringify(lightPayload));
             } catch (err) {
                 console.warn('localStorage penuh, data tetap disimpan ke memori & disinkronkan ke Supabase:', err);
             }
@@ -776,12 +779,9 @@
                     }
                     state.ppdbInfo.bannerImage = dataUrl;
                     await savePPDBInfoToIDB('bannerImage', dataUrl);
-                    saveStateToStorage();
-                    if (typeof window.syncNowToCloud === 'function') {
-                        await window.syncNowToCloud(true);
-                    }
                     showToast('Banner syarat penerimaan PPDB berhasil tersimpan!');
                     navigateAdmin('ppdb_admin');
+                    if (typeof window.queueAutoSyncToCloud === 'function') window.queueAutoSyncToCloud();
                 });
                 return;
             }
@@ -798,12 +798,9 @@
                     };
                     state.ppdbInfo[field] = fileObj;
                     await savePPDBInfoToIDB(field, fileObj);
-                    saveStateToStorage();
-                    if (typeof window.syncNowToCloud === 'function') {
-                        await window.syncNowToCloud(true);
-                    }
                     showToast(`File "${file.name}" berhasil di-upload & tersimpan!`);
                     navigateAdmin('ppdb_admin');
+                    if (typeof window.queueAutoSyncToCloud === 'function') window.queueAutoSyncToCloud();
                 });
                 return;
             }
@@ -822,12 +819,9 @@
                 };
                 state.ppdbInfo[field] = fileObj;
                 await savePPDBInfoToIDB(field, fileObj);
-                saveStateToStorage();
-                if (typeof window.syncNowToCloud === 'function') {
-                    await window.syncNowToCloud(true);
-                }
                 showToast(`File "${file.name}" berhasil di-upload & tersimpan!`);
                 navigateAdmin('ppdb_admin');
+                if (typeof window.queueAutoSyncToCloud === 'function') window.queueAutoSyncToCloud();
             };
             reader.onerror = () => {
                 showToast('Terjadi kesalahan saat membaca file.', 'danger');
@@ -3158,10 +3152,17 @@ ON CONFLICT (id) DO NOTHING;</div>
 
         async function pullRemoteStateFallback(rerenderPublic = true) {
             try {
+                // Pertahankan file ppdbInfo lokal (IndexedDB/memori) agar tidak pernah tertimpa data kosong dari Cloud
+                const localPPDBBackup = { ...(state.ppdbInfo || {}) };
                 if (window.YB_SUPABASE_SYNC && typeof window.YB_SUPABASE_SYNC.pullRemoteState === 'function') {
                     const remote = await window.YB_SUPABASE_SYNC.pullRemoteState();
                     if (remote && remote.identity) {
                         loadStateFromStorage();
+                        state.ppdbInfo = {
+                            bannerImage: localPPDBBackup.bannerImage || state.ppdbInfo.bannerImage || '',
+                            brochureFile: localPPDBBackup.brochureFile || state.ppdbInfo.brochureFile || null,
+                            manualFormFile: localPPDBBackup.manualFormFile || state.ppdbInfo.manualFormFile || null
+                        };
                         syncIdentityUI();
                         if (rerenderPublic) navigatePublic(state.publicRoute || 'beranda');
                         return;
@@ -3178,21 +3179,14 @@ ON CONFLICT (id) DO NOTHING;</div>
                 const rows = await res.json();
                 const remotePayload = Array.isArray(rows) ? rows[0]?.payload : null;
                 if (remotePayload && remotePayload.identity) {
-                    const localRaw = localStorage.getItem(YB_STORAGE_KEY);
-                    if (localRaw) {
-                        try {
-                            const localData = JSON.parse(localRaw);
-                            if (localData && localData.ppdbInfo) {
-                                remotePayload.ppdbInfo = {
-                                    bannerImage: (remotePayload.ppdbInfo && remotePayload.ppdbInfo.bannerImage) || localData.ppdbInfo.bannerImage || '',
-                                    brochureFile: (remotePayload.ppdbInfo && remotePayload.ppdbInfo.brochureFile) || localData.ppdbInfo.brochureFile || null,
-                                    manualFormFile: (remotePayload.ppdbInfo && remotePayload.ppdbInfo.manualFormFile) || localData.ppdbInfo.manualFormFile || null
-                                };
-                            }
-                        } catch (e) {}
-                    }
-                    localStorage.setItem(YB_STORAGE_KEY, JSON.stringify(remotePayload));
+                    const mergedInfo = {
+                        bannerImage: localPPDBBackup.bannerImage || (remotePayload.ppdbInfo && remotePayload.ppdbInfo.bannerImage) || '',
+                        brochureFile: localPPDBBackup.brochureFile || (remotePayload.ppdbInfo && remotePayload.ppdbInfo.brochureFile) || null,
+                        manualFormFile: localPPDBBackup.manualFormFile || (remotePayload.ppdbInfo && remotePayload.ppdbInfo.manualFormFile) || null
+                    };
+                    localStorage.setItem(YB_STORAGE_KEY, JSON.stringify({ ...remotePayload, ppdbInfo: { bannerImage: '', brochureFile: null, manualFormFile: null } }));
                     loadStateFromStorage();
+                    state.ppdbInfo = mergedInfo;
                     syncIdentityUI();
                     if (rerenderPublic) navigatePublic(state.publicRoute || 'beranda');
                 }
