@@ -1308,32 +1308,43 @@
                                 <div id="ppdb-status-result"></div>
                             </div>
 
-                            ${(info.brochureFile || info.manualFormFile) ? `
-                                <div class="yb-card p-4 bg-white mb-4">
-                                    <h6 class="fw-bold text-success mb-3"><i class="bi bi-folder-down me-1"></i>Brosur &amp; Formulir PPDB</h6>
-                                    <div class="d-grid gap-2">
-                                        ${info.brochureFile ? `
-                                            <a href="${info.brochureFile.dataUrl}" download="${info.brochureFile.name}" class="btn btn-sm btn-outline-success rounded-pill px-3 text-start">
-                                                <i class="bi bi-file-earmark-pdf me-1"></i> Unduh Brosur PPDB
-                                            </a>
-                                        ` : ''}
-                                        ${info.manualFormFile ? `
-                                            <a href="${info.manualFormFile.dataUrl}" download="${info.manualFormFile.name}" class="btn btn-sm btn-outline-primary rounded-pill px-3 text-start">
-                                                <i class="bi bi-file-earmark-text me-1"></i> Unduh Formulir Manual PPDB
-                                            </a>
-                                        ` : ''}
-                                    </div>
+                            <div class="yb-card p-4 bg-white mb-4">
+                                <h6 class="fw-bold text-success mb-3"><i class="bi bi-folder-down me-1"></i>Brosur &amp; Formulir PPDB</h6>
+                                <div class="d-grid gap-2">
+                                    ${info.brochureFile ? `
+                                        <a href="${info.brochureFile.dataUrl}" download="${info.brochureFile.name}" class="btn btn-sm btn-outline-success rounded-pill px-3 text-start">
+                                            <i class="bi bi-file-earmark-pdf me-1"></i> Unduh Brosur PPDB (${info.brochureFile.name})
+                                        </a>
+                                    ` : `
+                                        <button type="button" onclick="navigatePublic('dokumen')" class="btn btn-sm btn-outline-success rounded-pill px-3 text-start">
+                                            <i class="bi bi-file-earmark-pdf me-1"></i> Brosur PPDB (Cek Dokumen)
+                                        </button>
+                                    `}
+                                    ${info.manualFormFile ? `
+                                        <a href="${info.manualFormFile.dataUrl}" download="${info.manualFormFile.name}" class="btn btn-sm btn-outline-primary rounded-pill px-3 text-start">
+                                            <i class="bi bi-file-earmark-text me-1"></i> Unduh Formulir Manual PPDB (${info.manualFormFile.name})
+                                        </a>
+                                    ` : `
+                                        <button type="button" onclick="navigatePublic('dokumen')" class="btn btn-sm btn-outline-primary rounded-pill px-3 text-start">
+                                            <i class="bi bi-file-earmark-text me-1"></i> Formulir Manual PPDB (Cek Dokumen)
+                                        </button>
+                                    `}
                                 </div>
-                            ` : ''}
+                            </div>
 
-                            ${info.bannerImage ? `
-                                <div class="yb-card p-3 bg-white">
-                                    <h6 class="fw-bold text-success mb-2"><i class="bi bi-image me-1"></i>Banner Info PPDB</h6>
+                            <div class="yb-card p-3 bg-white">
+                                <h6 class="fw-bold text-success mb-2"><i class="bi bi-image me-1"></i>Banner Info PPDB</h6>
+                                ${info.bannerImage ? `
                                     <div class="rounded-3 overflow-hidden border bg-light">
-                                        <img src="${info.bannerImage}" alt="Banner Syarat PPDB" class="img-fluid w-100" style="max-height:320px;object-fit:contain;">
+                                        <img src="${info.bannerImage}" alt="Banner Syarat PPDB" class="img-fluid w-100" style="height:auto;max-height:none;object-fit:contain;">
                                     </div>
-                                </div>
-                            ` : ''}
+                                ` : `
+                                    <div class="rounded-3 border bg-success bg-opacity-10 p-4 text-center small text-success fw-semibold">
+                                        Banner Syarat &amp; Jadwal PPDB 2027/2028<br>
+                                        <span class="text-muted fw-normal">Upload banner di Admin &rarr; Verifikasi PPDB</span>
+                                    </div>
+                                `}
+                            </div>
                         </div>
                     </div>
                 </div>
