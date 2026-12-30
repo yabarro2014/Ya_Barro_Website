@@ -177,25 +177,42 @@
         .bg-info { background-color: var(--yb-accent-light) !important; }
         .bg-primary-subtle { background-color: #d1fae5 !important; }
 
-        /* Hero Banner Gaya Ponpes + Running Text */
+        /* Hero Banner 2 Slot Gambar Elegan + Running Text */
         .yb-banner-ponpes {
             background: linear-gradient(125deg, #065f46 0%, #047857 42%, #f59e0b 42%, #fbbf24 100%);
             position: relative;
             overflow: hidden;
             color: #ffffff;
         }
-        .yb-banner-curve {
-            background: radial-gradient(circle at 50% 0%, #f97316 0%, #ea580c 100%);
-            border-radius: 0 0 180px 180px;
-            box-shadow: 0 16px 36px rgba(15, 23, 42, 0.25);
+        .yb-banner-slot {
+            border-radius: 1.25rem;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.14);
+            border: 3px solid rgba(255, 255, 255, 0.7);
+            box-shadow: 0 14px 32px rgba(2, 44, 34, 0.22);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+            position: relative;
         }
-        .yb-collage-circle {
-            width: 84px;
-            height: 84px;
+        .yb-banner-slot-left {
+            height: 250px;
+        }
+        .yb-banner-slot-right {
+            height: 210px;
+            background: rgba(2, 44, 34, 0.18);
+            border-color: #fef08a;
+        }
+        .yb-banner-slot img {
+            width: 100%;
+            height: 100%;
             object-fit: cover;
-            border-radius: 999px;
-            border: 4px solid #facc15;
-            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22);
+        }
+        .yb-banner-placeholder {
+            text-align: center;
+            padding: 1.25rem;
+            color: #ffffff;
         }
         .yb-marquee-bar {
             background-color: #022c22;
@@ -220,27 +237,12 @@
             0%   { transform: translateX(0); }
             100% { transform: translateX(-100%); }
         }
-        /* Tulisan berjalan (muncul & balik lagi) untuk Nama Yayasan sejajar logo */
-        .yb-header-marquee-wrap {
-            overflow: hidden;
-            white-space: nowrap;
-            max-width: min(46vw, 420px);
-            position: relative;
-        }
-        .yb-header-marquee-text {
-            display: inline-block;
-            animation: ybHeaderSlide 9s ease-in-out infinite alternate;
-        }
-        @keyframes ybHeaderSlide {
-            0%   { transform: translateX(0); }
-            100% { transform: translateX(-25%); }
-        }
         @media (max-width: 991.98px) {
             .yb-banner-ponpes {
                 background: linear-gradient(180deg, #065f46 0%, #047857 55%, #f59e0b 100%);
             }
-            .yb-banner-curve {
-                border-radius: 1.5rem;
+            .yb-banner-slot-left, .yb-banner-slot-right {
+                height: 200px;
             }
         }
     </style>
@@ -278,13 +280,13 @@
                     <div id="site-logo-wrapper" class="bg-primary text-white rounded-3 d-flex align-items-center justify-content-center fw-extrabold shadow-sm overflow-hidden" style="width:46px;height:46px;font-size:1.2rem;">
                         YB
                     </div>
-                    <div class="yb-header-marquee-wrap">
-                        <div class="fw-extrabold text-dark lh-sm fs-5 yb-header-marquee-text" id="site-title">YAYASAN YA-BARRO</div>
-                        <div class="text-muted small d-none sm-block" id="site-subtitle">TK • MTs • MA • Pondok Pesantren • Diniyah • LKSA • TPQ</div>
+                    <div>
+                        <div class="fw-extrabold text-dark lh-sm fs-5" id="site-title">YAYASAN YA-BARRO</div>
+                        <div class="text-muted small d-none d-sm-block" id="site-subtitle">TK • MTs • MA • Pondok Pesantren • Diniyah • LKSA • TPQ</div>
                     </div>
                 </div>
                 <div class="d-flex align-items-center gap-2">
-                    <form onsubmit="handleGlobalSearch(event)" class="d-none lg-block me-2">
+                    <form onsubmit="handleGlobalSearch(event)" class="d-none d-lg-block me-2">
                         <div class="input-group input-group-sm" style="width:220px;">
                             <input type="text" id="global-search-input" class="form-control rounded-start-pill" placeholder="Cari berita / info...">
                             <button class="btn btn-outline-primary rounded-end-pill" type="submit"><i class="bi bi-search"></i></button>
@@ -461,7 +463,9 @@
                 phone: '(0376) 292145',
                 address: 'Jl. Pendidikan No. 10, Bagik Papan, Lombok Timur, NTB',
                 logo: '',
-                heroBanner: ''
+                heroBanner: '',
+                bannerLeft: '',
+                bannerRight: ''
             },
             publicRoute: 'beranda',
             activeUnitCode: null,
@@ -746,43 +750,43 @@
                 : `<div class="bg-success text-white fw-extrabold rounded-4 d-flex align-items-center justify-content-center shadow mx-auto mx-lg-0" style="width:92px;height:92px;font-size:2rem;border:3px solid #facc15;">YB</div>`;
 
             el.innerHTML = `
-                <!-- 1. Hero Banner Gaya Ponpes (Hijau + Oranye Melengkung + Kuning Emas) -->
+                <!-- 1. Hero Banner dengan 2 Slot Gambar yang Bisa Di-Upload -->
                 <section class="yb-banner-ponpes py-4 py-lg-5" style="${heroBgStyle}">
                     <div class="container position-relative" style="z-index:2;">
                         <div class="row align-items-center g-4">
-                            <!-- Kiri: Logo & Identitas Singkat -->
+                            <!-- Kiri: Logo & Tulisan Awal Sebelum Diubah -->
                             <div class="col-lg-3 text-center text-lg-start">
                                 <div class="mb-3 d-inline-block">${logoHtml}</div>
                                 <div class="small fw-semibold text-white bg-dark bg-opacity-50 rounded-3 px-3 py-2">
-                                    <i class="bi bi-geo-alt-fill text-warning me-1"></i>${state.identity.address}
+                                    ${state.identity.subtitle}
                                 </div>
                             </div>
 
-                            <!-- Tengah: Lengkungan Oranye Judul Utama -->
+                            <!-- Tengah: Slot Gambar Banner Kiri (Lebih Lebar) -->
                             <div class="col-lg-5">
-                                <div class="yb-banner-curve px-4 py-4 py-lg-5 text-center">
-                                    <div class="badge bg-warning text-dark fw-bold rounded-pill px-3 py-1 mb-2">
-                                        PPDB 2027 / 2028
-                                    </div>
-                                    <h2 class="fw-extrabold text-white mb-2 lh-sm">PENERIMAAN<br>SANTRI &amp; SISWA BARU</h2>
-                                    <div class="fw-bold text-warning fs-5 text-uppercase">${state.identity.name}</div>
-                                    <div class="small text-white opacity-75 mt-1">${state.identity.subtitle}</div>
+                                <div class="yb-banner-slot yb-banner-slot-left">
+                                    ${state.identity.bannerLeft
+                                        ? `<img src="${state.identity.bannerLeft}" alt="Banner Kiri">`
+                                        : `<div class="yb-banner-placeholder">
+                                                <i class="bi bi-image fs-1 opacity-75"></i>
+                                                <div class="fw-bold small mt-1">Slot Gambar Kiri</div>
+                                                <div class="opacity-75" style="font-size:0.75rem;">Upload lewat Admin &rarr; Identitas Yayasan</div>
+                                           </div>`
+                                    }
                                 </div>
                             </div>
 
-                            <!-- Kanan: Kolase Foto Pengurus & Kegiatan Lingkaran Kuning -->
-                            <div class="col-lg-4 text-center">
-                                <div class="d-flex justify-content-center align-items-end gap-2 mb-3">
-                                    ${state.pengurus.slice(0, 3).map(p => `
-                                        <img src="${p.photo}" alt="${p.name}" title="${p.name} - ${p.role}"
-                                             class="bg-white rounded-4 shadow-sm"
-                                             style="width:82px;height:105px;object-fit:cover;border:3px solid #facc15;">
-                                    `).join('')}
-                                </div>
-                                <div class="d-flex justify-content-center gap-2">
-                                    ${state.galleries.slice(0, 3).map(g => `
-                                        <img src="${g.image}" alt="${g.title}" title="${g.title}" class="yb-collage-circle">
-                                    `).join('')}
+                            <!-- Kanan: Slot Gambar Banner Kanan (Agak Kecilan) -->
+                            <div class="col-lg-4">
+                                <div class="yb-banner-slot yb-banner-slot-right mx-auto" style="max-width:340px;">
+                                    ${state.identity.bannerRight
+                                        ? `<img src="${state.identity.bannerRight}" alt="Banner Kanan">`
+                                        : `<div class="yb-banner-placeholder">
+                                                <i class="bi bi-card-image fs-2 opacity-75"></i>
+                                                <div class="fw-bold small mt-1">Slot Gambar Kanan</div>
+                                                <div class="opacity-75" style="font-size:0.75rem;">Upload lewat Admin &rarr; Identitas Yayasan</div>
+                                           </div>`
+                                    }
                                 </div>
                             </div>
                         </div>
@@ -882,7 +886,7 @@
                     </div>
                 </section>
 
-                <!-- 6. Ringkasan Statistik Yayasan (Dipindah ke Paling Bawah) -->
+                <!-- 6. Ringkasan Statistik Yayasan -->
                 <section class="bg-primary text-white py-5">
                     <div class="container">
                         <div class="text-center mb-4">
@@ -949,7 +953,6 @@
                 </section>
 
                 <div class="container py-5">
-                    <!-- Visi & Misi -->
                     <div class="row g-4 mb-5">
                         <div class="col-md-6">
                             <div class="yb-card p-4 h-100 border-start border-4 border-primary">
@@ -965,7 +968,6 @@
                         </div>
                     </div>
 
-                    <!-- Berita Lembaga -->
                     <h4 class="fw-extrabold mb-3">Berita &amp; Informasi ${u.name}</h4>
                     <div class="row g-4 mb-5">
                         ${unitNews.length > 0 ? unitNews.map(n => `
@@ -980,7 +982,6 @@
                         `).join('') : `<div class="col-12"><div class="alert alert-light border">Belum ada berita khusus untuk ${u.name}. Tambahkan melalui Dashboard Admin &rarr; Kelola Berita.</div></div>`}
                     </div>
 
-                    <!-- Galeri Kegiatan Lembaga -->
                     <h4 class="fw-extrabold mb-3">Foto Kegiatan ${u.name}</h4>
                     <div class="row g-4">
                         ${unitGalleries.length > 0 ? unitGalleries.map(g => `
@@ -1375,7 +1376,7 @@
                     }
                 }, 60);
             } else if (route === 'identity') {
-                title.textContent = 'Identitas, Upload Logo & Gambar Tampilan Utama Yayasan';
+                title.textContent = 'Identitas, Upload Logo & Gambar Banner Yayasan';
                 el.innerHTML = `
                     <div class="yb-card p-4 bg-white">
                         <form onsubmit="saveIdentity(event)" class="row g-3">
@@ -1408,8 +1409,16 @@
                                 <input type="file" accept="image/*" class="form-control" onchange="handleFoundationImage(event, 'logo')">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label small fw-semibold">Upload Gambar Tampilan Utama (Hero Banner)</label>
+                                <label class="form-label small fw-semibold">Upload Background Hero Banner</label>
                                 <input type="file" accept="image/*" class="form-control" onchange="handleFoundationImage(event, 'heroBanner')">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Upload Gambar Banner Kiri (Kotak Lebar)</label>
+                                <input type="file" accept="image/*" class="form-control" onchange="handleFoundationImage(event, 'bannerLeft')">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Upload Gambar Banner Kanan (Kotak Lebih Kecil)</label>
+                                <input type="file" accept="image/*" class="form-control" onchange="handleFoundationImage(event, 'bannerRight')">
                             </div>
                             <div class="col-12">
                                 <button type="submit" class="btn btn-primary fw-bold rounded-pill px-4">Simpan Perubahan Identitas &amp; Gambar</button>
@@ -1630,9 +1639,15 @@
             const file = e.target.files[0];
             if (!file) return;
             const reader = new FileReader();
+            const labels = {
+                logo: 'Logo',
+                heroBanner: 'Background Hero Banner',
+                bannerLeft: 'Gambar Banner Kiri',
+                bannerRight: 'Gambar Banner Kanan'
+            };
             reader.onload = ev => {
                 state.identity[field] = ev.target.result;
-                showToast(`${field === 'logo' ? 'Logo' : 'Hero Banner'} yayasan siap disimpan.`);
+                showToast(`${labels[field] || 'Gambar'} yayasan siap disimpan.`);
             };
             reader.readAsDataURL(file);
         }
