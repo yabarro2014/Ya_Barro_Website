@@ -60,24 +60,6 @@
             -webkit-overflow-scrolling: touch;
             overscroll-behavior: contain;
         }
-        .yb-hero {
-            background: linear-gradient(135deg, #022c22 0%, #065f46 58%, #047857 100%);
-            background-size: cover;
-            background-position: center;
-            color: #ffffff;
-            position: relative;
-            overflow: hidden;
-        }
-        .yb-hero::after {
-            content: '';
-            position: absolute;
-            right: -120px;
-            top: -120px;
-            width: 380px;
-            height: 380px;
-            background: radial-gradient(circle, rgba(245, 158, 11, 0.28) 0%, transparent 70%);
-            pointer-events: none;
-        }
         .yb-card {
             background: var(--yb-surface);
             border: 1px solid var(--yb-border);
@@ -293,6 +275,8 @@
             .yb-banner-ponpes { min-height: 320px; }
             .yb-banner-bg-left { width: 100%; }
             .yb-banner-bg-right { width: 42%; opacity: 0.55; }
+            .yb-admin-wrapper { flex-direction: column; }
+            .yb-sidebar { width: 100%; height: auto; position: static; }
         }
     </style>
 </head>
@@ -495,6 +479,10 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
+        const YB_STORAGE_KEY = 'yabarro_state_v1';
+        const YB_ADMIN_SESSION_KEY = 'yabarro_admin_session_v1';
+        const YB_VIEW_STATE_KEY = 'yabarro_view_state_v1';
+
         const state = {
             identity: {
                 name: 'YAYASAN YA-BARRO',
@@ -548,11 +536,7 @@
                 { id: 2, title: 'Kalender Pendidikan Yayasan Semester Genap', type: 'PDF', size: '1.1 MB', downloads: 198 },
                 { id: 3, title: 'Formulir Surat Keterangan Sehat Santri Baru', type: 'DOCX', size: '450 KB', downloads: 276 }
             ],
-            teacherDocs: [
-                { id: 101, unit: 'MA', category: 'Jadwal / Edaran', visibility: 'public_guru', title: 'Jadwal Pelajaran Semester Genap MA', url: '', file: null, date: '30 Des 2026' },
-                { id: 102, unit: 'MA', category: 'Link Ujian Online', visibility: 'public_guru', title: 'Portal CBT / Ujian Online MA', url: 'https://forms.google.com', file: null, date: '30 Des 2026' },
-                { id: 103, unit: 'MA', category: 'SK Privat Guru', visibility: 'private_sk', title: 'SK Pengangkatan Guru Tetap 2027', teacherName: 'Contoh Guru MA', nuptk: '1234567890', pin: '112233', url: '', file: null, date: '30 Des 2026' }
-            ],
+            teacherDocs: [],
             ppdbList: [
                 { regNo: 'YB-2027-001', nim: '270001', pin: '482910', name: 'Ahmad Rizki Pratama', unit: 'MA', gender: 'L', path: 'Prestasi', status: 'Lulus seleksi', date: '2026-12-26', phone: '081234567890' },
                 { regNo: 'YB-2027-002', nim: '270002', pin: '739104', name: 'Siti Nurhaliza', unit: 'MTs', gender: 'P', path: 'Reguler', status: 'Menunggu verifikasi', date: '2026-12-27', phone: '085234567891' },
@@ -581,75 +565,22 @@
             ]
         };
 
-        function handlePPDBInfoUpload(e, field) {
-            const file = e.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = ev => {
-                if (field === 'bannerImage') {
-                    state.ppdbInfo.bannerImage = ev.target.result;
-                    showToast('Banner syarat penerimaan PPDB berhasil di-upload!');
-                } else {
-                    state.ppdbInfo[field] = { name: file.name, type: file.type, dataUrl: ev.target.result };
-                    showToast(`File "${file.name}" berhasil di-upload!`);
-                }
-                navigateAdmin('ppdb_admin');
-            };
-            reader.readAsDataURL(file);
+        function saveViewState() {
+            try {
+                const adminEl = document.getElementById('admin-app');
+                const isAdminVisible = !!(adminEl && !adminEl.classList.contains('d-none'));
+                localStorage.setItem(YB_VIEW_STATE_KEY, JSON.stringify({
+                    publicRoute: state.publicRoute,
+                    activeUnitCode: state.activeUnitCode,
+                    adminRoute: state.adminRoute,
+                    isAdminView: isAdminVisible
+                }));
+            } catch (err) {}
         }
-
-        function removePPDBInfoFile(field) {
-            state.ppdbInfo[field] = field === 'bannerImage' ? '' : null;
-            showToast('File info PPDB telah dihapus.', 'warning');
-            navigateAdmin('ppdb_admin');
-        }
-
-        function generateNextPPDBNumbers() {
-            const nextRegSeq = state.ppdbCounter + 1;
-            const nextNimSeq = state.nimLastSequence + 1;
-            const yearShort = String(state.nimEntryYear || '27').slice(-2);
-            const regNo = `YB-20${yearShort}-${String(nextRegSeq).padStart(3, '0')}`;
-            const nim = `${yearShort}${String(nextNimSeq).padStart(4, '0')}`;
-            return { nextRegSeq, nextNimSeq, regNo, nim };
-        }
-
-        function saveNimArchiveSetting(e) {
-            e.preventDefault();
-            const yr = String(document.getElementById('cfg-nim-year').value || '27').replace(/[^0-9]/g, '').slice(-2);
-            const lastSeq = parseInt(document.getElementById('cfg-nim-last-seq').value, 10);
-            if (!yr || yr.length !== 2) { showToast('Tahun masuk harus 2 digit angka (contoh: 27)!', 'danger'); return; }
-            if (isNaN(lastSeq) || lastSeq < 0) { showToast('Nomor urut terakhir tidak valid!', 'danger'); return; }
-            state.nimEntryYear = yr;
-            state.nimLastSequence = lastSeq;
-            const next = generateNextPPDBNumbers();
-            showToast(`Pengaturan NIM disimpan! Pendaftar baru berikutnya otomatis mendapat NIM: ${next.nim}`);
-            navigateAdmin('ppdb_admin');
-        }
-
-        function showToast(message, type = 'success') {
-            const container = document.getElementById('yb-toast-container');
-            const bg = type === 'success' ? 'bg-success' : type === 'warning' ? 'bg-warning text-dark' : 'bg-danger';
-            const id = 'toast-' + Date.now();
-            container.insertAdjacentHTML('beforeend', `
-                <div id="${id}" class="toast align-items-center text-white ${bg} border-0 show mb-2 shadow-lg rounded-3" role="alert">
-                    <div class="d-flex">
-                        <div class="toast-body fw-medium">${message}</div>
-                        <button type="button" class="btn-close btn-close-white me-2 m-auto" onclick="document.getElementById('${id}').remove()"></button>
-                    </div>
-                </div>
-            `);
-            setTimeout(() => {
-                const el = document.getElementById(id);
-                if (el) el.remove();
-            }, 3600);
-        }
-
-        const YB_STORAGE_KEY = 'yabarro_state_v1';
-        const YB_ADMIN_SESSION_KEY = 'yabarro_admin_session_v1';
 
         function saveStateToStorage() {
             try {
-                const snapshot = {
+                const payload = {
                     identity: state.identity,
                     pengurus: state.pengurus,
                     units: state.units,
@@ -663,9 +594,9 @@
                     nimEntryYear: state.nimEntryYear,
                     nimLastSequence: state.nimLastSequence
                 };
-                localStorage.setItem(YB_STORAGE_KEY, JSON.stringify(snapshot));
+                localStorage.setItem(YB_STORAGE_KEY, JSON.stringify(payload));
             } catch (err) {
-                console.warn('Gagal menyimpan ke localStorage (kemungkinan kuota gambar besar):', err);
+                console.warn('Gagal menyimpan ke localStorage (kemungkinan ukuran file melebihi kuota browser):', err);
             }
         }
 
@@ -674,7 +605,7 @@
                 const raw = localStorage.getItem(YB_STORAGE_KEY);
                 if (!raw) return;
                 const saved = JSON.parse(raw);
-                if (!saved || typeof saved !== 'object') return;
+                if (!saved) return;
                 if (saved.identity) state.identity = { ...state.identity, ...saved.identity };
                 if (Array.isArray(saved.pengurus)) state.pengurus = saved.pengurus;
                 if (Array.isArray(saved.units)) state.units = saved.units;
@@ -698,13 +629,86 @@
                     loggedIn: true,
                     adminRoute: route || state.adminRoute || 'dashboard'
                 }));
+                saveViewState();
             } catch (err) {}
         }
 
         function clearAdminSession() {
             try {
                 localStorage.removeItem(YB_ADMIN_SESSION_KEY);
+                saveViewState();
             } catch (err) {}
+        }
+
+        function handlePPDBInfoUpload(e, field) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                if (field === 'bannerImage') {
+                    state.ppdbInfo.bannerImage = ev.target.result;
+                    showToast('Banner syarat penerimaan PPDB berhasil di-upload!');
+                } else {
+                    state.ppdbInfo[field] = { name: file.name, type: file.type, dataUrl: ev.target.result };
+                    showToast(`File "${file.name}" berhasil di-upload!`);
+                }
+                saveStateToStorage();
+                navigateAdmin('ppdb_admin');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removePPDBInfoFile(field) {
+            state.ppdbInfo[field] = field === 'bannerImage' ? '' : null;
+            saveStateToStorage();
+            showToast('File info PPDB telah dihapus.', 'warning');
+            navigateAdmin('ppdb_admin');
+        }
+
+        function savePPDBInfoExplicit() {
+            saveStateToStorage();
+            showToast('Banner syarat, brosur, dan formulir manual PPDB berhasil disimpan!');
+        }
+
+        function generateNextPPDBNumbers() {
+            const nextRegSeq = state.ppdbCounter + 1;
+            const nextNimSeq = state.nimLastSequence + 1;
+            const yearShort = String(state.nimEntryYear || '27').slice(-2);
+            const regNo = `YB-20${yearShort}-${String(nextRegSeq).padStart(3, '0')}`;
+            const nim = `${yearShort}${String(nextNimSeq).padStart(4, '0')}`;
+            return { nextRegSeq, nextNimSeq, regNo, nim };
+        }
+
+        function saveNimArchiveSetting(e) {
+            e.preventDefault();
+            const yr = String(document.getElementById('cfg-nim-year').value || '27').replace(/[^0-9]/g, '').slice(-2);
+            const lastSeq = parseInt(document.getElementById('cfg-nim-last-seq').value, 10);
+            if (!yr || yr.length !== 2) { showToast('Tahun masuk harus 2 digit angka (contoh: 27)!', 'danger'); return; }
+            if (isNaN(lastSeq) || lastSeq < 0) { showToast('Nomor urut terakhir tidak valid!', 'danger'); return; }
+            state.nimEntryYear = yr;
+            state.nimLastSequence = lastSeq;
+            saveStateToStorage();
+            const next = generateNextPPDBNumbers();
+            showToast(`Pengaturan NIM disimpan! Pendaftar baru berikutnya otomatis mendapat NIM: ${next.nim}`);
+            navigateAdmin('ppdb_admin');
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('yb-toast-container');
+            const bg = type === 'success' ? 'bg-success' : type === 'warning' ? 'bg-warning text-dark' : 'bg-danger';
+            const id = 'toast-' + Date.now();
+            container.insertAdjacentHTML('beforeend', `
+                <div id="${id}" class="toast align-items-center text-white ${bg} border-0 show mb-2 shadow-lg rounded-3" role="alert">
+                    <div class="d-flex">
+                        <div class="toast-body fw-medium">${message}</div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" onclick="document.getElementById('${id}').remove()"></button>
+                    </div>
+                </div>
+            `);
+            setTimeout(() => {
+                const el = document.getElementById(id);
+                if (el) el.remove();
+            }, 3600);
         }
 
         function statusBadge(status) {
@@ -723,26 +727,6 @@
             const el = document.getElementById('mobileMenuDrawer');
             const instance = bootstrap.Offcanvas.getInstance(el);
             if (instance) instance.hide();
-        }
-
-        function removePPDBInfoFile(field) {
-            state.ppdbInfo[field] = field === 'bannerImage' ? '' : null;
-            saveStateToStorage();
-            showToast('File info PPDB telah dihapus.', 'warning');
-            navigateAdmin('ppdb_admin');
-        }
-        function saveNimArchiveSetting(e) {
-            e.preventDefault();
-            const yr = String(document.getElementById('cfg-nim-year').value || '27').replace(/[^0-9]/g, '').slice(-2);
-            const lastSeq = parseInt(document.getElementById('cfg-nim-last-seq').value, 10);
-            if (!yr || yr.length !== 2) { showToast('Tahun masuk harus 2 digit angka (contoh: 27)!', 'danger'); return; }
-            if (isNaN(lastSeq) || lastSeq < 0) { showToast('Nomor urut terakhir tidak valid!', 'danger'); return; }
-            state.nimEntryYear = yr;
-            state.nimLastSequence = lastSeq;
-            saveStateToStorage();
-            const next = generateNextPPDBNumbers();
-            showToast(`Pengaturan NIM disimpan! Pendaftar baru berikutnya otomatis mendapat NIM: ${next.nim}`);
-            navigateAdmin('ppdb_admin');
         }
 
         function syncSidebarLogoUI() {
@@ -866,6 +850,13 @@
         function navigatePublic(route) {
             state.publicRoute = route;
             if (route !== 'unit_detail') state.activeUnitCode = null;
+            const adminEl = document.getElementById('admin-app');
+            const publicEl = document.getElementById('public-app');
+            if (adminEl && publicEl && !adminEl.classList.contains('d-none')) {
+                adminEl.classList.add('d-none');
+                publicEl.classList.remove('d-none');
+            }
+            saveViewState();
             renderNavigation();
             const container = document.getElementById('public-content');
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1092,6 +1083,9 @@
             const u = state.units.find(item => item.code === code) || state.units[0];
             const unitNews = state.news.filter(n => n.unit === u.code);
             const unitGalleries = state.galleries.filter(g => g.unit === u.code);
+            const unitDocs = (state.teacherDocs || []).filter(d => d.unit === u.code);
+            const publicDocs = unitDocs.filter(d => d.visibility === 'public_guru');
+            const privateSKs = unitDocs.filter(d => d.visibility === 'private_sk');
             const leftBgStyle = u.banner ? `background-image: url('${u.banner}');` : '';
             const rightBgStyle = u.bannerRight ? `background-image: url('${u.bannerRight}');` : '';
 
@@ -1155,6 +1149,41 @@
                             </div>
                         ` : `<div class="alert alert-light border w-100">Belum ada struktur pengurus untuk ${u.name}. Silakan tambahkan melalui Dashboard Admin &rarr; Lembaga &amp; Visi Misi.</div>`}
                     </div>
+
+                    <div class="row g-4 mb-5">
+                        <div class="col-lg-7">
+                            <div class="yb-card p-4 h-100 border-start border-4 border-success">
+                                <h5 class="fw-bold text-success mb-3"><i class="bi bi-folder-check me-2"></i>Berkas &amp; Link Ujian Guru (${u.code})</h5>
+                                ${publicDocs.length > 0 ? `
+                                    <div class="list-group list-group-flush">
+                                        ${publicDocs.map(d => `
+                                            <div class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2">
+                                                <div>
+                                                    <div class="fw-bold small">${d.title}</div>
+                                                    <span class="badge bg-success-subtle text-success">${d.category}</span>
+                                                </div>
+                                                ${d.linkUrl ? `<a href="${d.linkUrl}" target="_blank" rel="noopener" class="btn btn-sm btn-primary rounded-pill px-3"><i class="bi bi-box-arrow-up-right me-1"></i>Buka Link</a>` : ''}
+                                                ${d.file ? `<a href="${d.file.dataUrl}" download="${d.file.name}" class="btn btn-sm btn-success rounded-pill px-3"><i class="bi bi-download me-1"></i>Unduh</a>` : ''}
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                ` : `<div class="small text-muted">Belum ada jadwal atau link ujian yang dibagikan untuk ${u.code}.</div>`}
+                            </div>
+                        </div>
+                        <div class="col-lg-5">
+                            <div class="yb-card p-4 h-100 border-start border-4 border-danger">
+                                <h5 class="fw-bold text-danger mb-2"><i class="bi bi-shield-lock-fill me-2"></i>Download SK Privat Guru</h5>
+                                <p class="small text-muted mb-3">Masukkan <strong>NUPTK</strong> dan <strong>PIN 6-digit</strong> untuk mengunduh SK pribadi Anda.</p>
+                                <form onsubmit="unlockTeacherSK(event, '${u.code}')" class="row g-2 mb-3">
+                                    <div class="col-6"><input type="text" id="sk-nuptk-${u.code}" class="form-control form-control-sm" placeholder="NUPTK" required></div>
+                                    <div class="col-6"><input type="password" id="sk-pin-${u.code}" class="form-control form-control-sm" maxlength="6" placeholder="PIN 6-digit" required></div>
+                                    <div class="col-12"><button type="submit" class="btn btn-danger btn-sm rounded-pill w-100 fw-semibold"><i class="bi bi-unlock me-1"></i>Verifikasi &amp; Tampilkan SK</button></div>
+                                </form>
+                                <div id="sk-result-${u.code}" class="small">${privateSKs.length === 0 ? '<span class="text-muted">Belum ada SK privat diunggah untuk unit ini.</span>' : ''}</div>
+                            </div>
+                        </div>
+                    </div>
+
                     <h4 class="fw-extrabold mb-3">Berita &amp; Informasi ${u.name}</h4>
                     <div class="row g-4 mb-5">
                         ${unitNews.length > 0 ? unitNews.map(n => `
@@ -1179,29 +1208,6 @@
                             </div>
                         `).join('') : `<div class="col-12"><div class="alert alert-light border">Belum ada foto galeri khusus untuk ${u.name}.</div></div>`}
                     </div>
-
-                    <div class="row g-4 mt-5">
-                        <div class="col-lg-6">
-                            <div class="yb-card p-4 border-top border-4 border-success h-100">
-                                <h5 class="fw-bold text-success mb-3"><i class="bi bi-folder2-open me-2"></i>Ruang Guru: Jadwal &amp; Link Ujian (${u.code})</h5>
-                                ${renderPublicTeacherDocsHTML(u.code)}
-                            </div>
-                        </div>
-                        <div class="col-lg-6">
-                            <div class="yb-card p-4 border-top border-4 border-warning h-100">
-                                <h5 class="fw-bold text-dark mb-2"><i class="bi bi-shield-lock-fill text-warning me-2"></i>Download SK Privat Guru</h5>
-                                <p class="small text-muted mb-3">SK bersifat rahasia. Masukkan <strong>NUPTK</strong> dan <strong>PIN 6-digit</strong> untuk membuka unduhan SK Anda.</p>
-                                <form onsubmit="verifyTeacherSKAccess(event, '${u.code}')" class="d-grid gap-2">
-                                    <input type="text" id="sk-nuptk-${u.code}" class="form-control form-control-sm" placeholder="NUPTK (contoh MA: 1234567890)" required>
-                                    <input type="text" id="sk-pin-${u.code}" class="form-control form-control-sm" placeholder="PIN 6-digit (contoh MA: 112233)" maxlength="6" required>
-                                    <button type="submit" class="btn btn-warning text-dark fw-bold btn-sm rounded-pill py-2">
-                                        <i class="bi bi-unlock-fill me-1"></i> Buka Akses SK Saya
-                                    </button>
-                                </form>
-                                <div id="sk-result-${u.code}" class="mt-3"></div>
-                            </div>
-                        </div>
-                    </div>
                 </div>
             `;
 
@@ -1211,6 +1217,26 @@
                     interval: 5000, ride: 'carousel', pause: 'hover', wrap: true
                 }).cycle();
             }
+        }
+
+        function unlockTeacherSK(e, unitCode) {
+            e.preventDefault();
+            const nuptk = document.getElementById(`sk-nuptk-${unitCode}`).value.trim();
+            const pin = document.getElementById(`sk-pin-${unitCode}`).value.trim();
+            const box = document.getElementById(`sk-result-${unitCode}`);
+            const matches = (state.teacherDocs || []).filter(d =>
+                d.unit === unitCode && d.visibility === 'private_sk' && d.nuptk === nuptk && d.pin === pin
+            );
+            if (!matches.length) {
+                box.innerHTML = `<div class="alert alert-danger py-2 px-3 mb-0">NUPTK atau PIN tidak cocok / SK belum tersedia.</div>`;
+                return;
+            }
+            box.innerHTML = matches.map(d => `
+                <div class="alert alert-success py-2 px-3 mb-2 d-flex justify-content-between align-items-center gap-2">
+                    <span class="fw-semibold">${d.title}</span>
+                    ${d.file ? `<a href="${d.file.dataUrl}" download="${d.file.name}" class="btn btn-sm btn-success rounded-pill px-3"><i class="bi bi-download me-1"></i>Unduh SK</a>` : ''}
+                </div>
+            `).join('');
         }
 
         function renderLembaga(el) {
@@ -1317,6 +1343,7 @@
             const doc = state.documents.find(d => d.id === id);
             if (!doc) return;
             doc.downloads++;
+            saveStateToStorage();
             const cell = document.getElementById('doc-dl-' + id);
             if (cell) cell.textContent = doc.downloads;
             showToast(`Mengunduh: ${doc.title} (${doc.type})`);
@@ -1637,6 +1664,7 @@
                 date: today
             });
             saveStateToStorage();
+
             document.getElementById('ppdb-result-box').innerHTML = `
                 <div class="alert alert-success rounded-3 border-0 shadow-sm mb-0">
                     <h6 class="fw-bold mb-1"><i class="bi bi-check-circle-fill me-1"></i>Pendaftaran Berhasil Dikirim!</h6>
@@ -1747,6 +1775,7 @@
             }
             document.getElementById('public-app').classList.add('d-none');
             document.getElementById('admin-app').classList.remove('d-none');
+            saveAdminSession(state.adminRoute);
             syncSidebarLogoUI();
             renderAdminMenu();
             navigateAdmin(state.adminRoute);
@@ -1758,7 +1787,7 @@
             const pass = document.getElementById('login-password').value;
             if (email === state.adminAuth.email && pass === state.adminAuth.password) {
                 state.isAdminLoggedIn = true;
-                saveAdminSession(state.adminRoute || 'dashboard');
+                saveAdminSession(state.adminRoute);
                 const modal = bootstrap.Modal.getInstance(document.getElementById('adminLoginModal'));
                 if (modal) modal.hide();
                 showToast('Login berhasil! Selamat datang di Dashboard Admin.');
@@ -1781,6 +1810,7 @@
         function closeAdminPortal() {
             document.getElementById('admin-app').classList.add('d-none');
             document.getElementById('public-app').classList.remove('d-none');
+            saveViewState();
             syncIdentityUI();
             navigatePublic(state.publicRoute);
         }
@@ -1791,10 +1821,10 @@
                 { id: 'identity', icon: 'bi-building-gear', label: 'Identitas & Banner Yayasan' },
                 { id: 'pengurus_admin', icon: 'bi-people-fill', label: 'Pengurus Yayasan' },
                 { id: 'units_admin', icon: 'bi-diagram-3', label: 'Lembaga & Visi Misi' },
+                { id: 'teacher_docs_admin', icon: 'bi-folder-lock', label: 'Berkas & SK Guru' },
                 { id: 'news_admin', icon: 'bi-newspaper', label: 'Kelola Berita' },
                 { id: 'gallery_admin', icon: 'bi-images', label: 'Kelola Galeri' },
                 { id: 'ppdb_admin', icon: 'bi-person-check', label: 'Verifikasi PPDB' },
-                { id: 'teacher_docs_admin', icon: 'bi-folder-symlink', label: 'Berkas & Link Guru' },
                 { id: 'schema_sql', icon: 'bi-database-fill-lock', label: 'Skema Database' }
             ];
             document.getElementById('admin-sidebar-menu').innerHTML = menu.map(m => `
@@ -1807,6 +1837,7 @@
         function navigateAdmin(route) {
             state.adminRoute = route;
             if (state.isAdminLoggedIn) saveAdminSession(route);
+            saveViewState();
             renderAdminMenu();
             const title = document.getElementById('admin-page-title');
             const el = document.getElementById('admin-content');
@@ -1832,7 +1863,7 @@
                     if (ctx) {
                         new Chart(ctx, {
                             type: 'bar',
-                            data: { labels: state.units.map(u => u.code), datasets: [{ label: 'Siswa', data: state.units.map(u => u.students), backgroundColor: '#065f46', borderRadius: 6 }] },
+                            data: { labels: state.units.map(u => u.code), datasets: [{ label: 'Siswa', data: state.units.map(u => Number(u.students) || 0), backgroundColor: '#065f46', borderRadius: 6 }] },
                             options: { responsive: true, plugins: { legend: { display: false } } }
                         });
                     }
@@ -1950,6 +1981,69 @@
                         `).join('')}
                     </div>
                 `;
+            } else if (route === 'teacher_docs_admin') {
+                title.textContent = 'Berkas, Link Ujian & SK Privat Guru (Per Lembaga)';
+                el.innerHTML = `
+                    <div class="yb-card p-4 bg-white mb-4">
+                        <h6 class="fw-bold text-success mb-3">Upload Berkas / Link Ujian / SK Privat</h6>
+                        <form onsubmit="saveTeacherDoc(event)" class="row g-3">
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold">Pilih Lembaga</label>
+                                <select id="td-unit" class="form-select form-select-sm" required>
+                                    ${state.units.map(u => `<option value="${u.code}">${u.name} (${u.code})</option>`).join('')}
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold">Jenis Akses</label>
+                                <select id="td-visibility" class="form-select form-select-sm" onchange="toggleTeacherSKFields()">
+                                    <option value="public_guru">Umum Guru (Jadwal / Link Ujian)</option>
+                                    <option value="private_sk">Privat SK Guru (NUPTK + PIN)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Judul Berkas / Ujian</label>
+                                <input type="text" id="td-title" class="form-control form-control-sm" placeholder="Contoh: Jadwal UTS / Link CBT / SK Mengajar" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Link Ujian Online (Opsional)</label>
+                                <input type="url" id="td-link" class="form-control form-control-sm" placeholder="https://...">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Upload File (PDF/DOCX/Gambar)</label>
+                                <input type="file" id="td-file" class="form-control form-control-sm">
+                            </div>
+                            <div class="col-md-6 d-none" id="td-sk-nuptk-wrap">
+                                <label class="form-label small fw-semibold">NUPTK Guru (Wajib untuk SK Privat)</label>
+                                <input type="text" id="td-nuptk" class="form-control form-control-sm" placeholder="Masukkan NUPTK">
+                            </div>
+                            <div class="col-md-6 d-none" id="td-sk-pin-wrap">
+                                <label class="form-label small fw-semibold">PIN 6-Digit SK (Wajib untuk SK Privat)</label>
+                                <input type="text" id="td-pin" class="form-control form-control-sm" maxlength="6" placeholder="Contoh: 123456">
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary btn-sm rounded-pill px-4 fw-semibold">Simpan Berkas</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="yb-card p-3 bg-white">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light"><tr><th>Lembaga</th><th>Judul</th><th>Akses</th><th>NUPTK / PIN</th><th class="text-end">Aksi</th></tr></thead>
+                                <tbody>
+                                    ${(state.teacherDocs || []).length > 0 ? state.teacherDocs.map(d => `
+                                        <tr>
+                                            <td><span class="badge bg-success">${d.unit}</span></td>
+                                            <td class="fw-semibold small">${d.title}</td>
+                                            <td>${d.visibility === 'private_sk' ? '<span class="badge bg-danger">SK Privat</span>' : '<span class="badge bg-primary">Umum Guru</span>'}</td>
+                                            <td class="small">${d.visibility === 'private_sk' ? `${d.nuptk || '-'} / ${d.pin || '-'}` : '-'}</td>
+                                            <td class="text-end"><button onclick="deleteTeacherDoc(${d.id})" class="btn btn-sm btn-outline-danger rounded-pill"><i class="bi bi-trash"></i></button></td>
+                                        </tr>
+                                    `).join('') : `<tr><td colspan="5" class="text-center text-muted small py-3">Belum ada berkas guru tersimpan.</td></tr>`}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
             } else if (route === 'news_admin') {
                 title.textContent = 'Kelola Berita (Tambah, Edit & Hapus)';
                 el.innerHTML = `
@@ -2050,7 +2144,12 @@
                     </div>
 
                     <div class="yb-card p-3 bg-white border-warning border-opacity-50 mb-3">
-                        <h6 class="fw-bold text-success small mb-2"><i class="bi bi-cloud-arrow-up-fill me-1"></i>Pengaturan Banner Syarat, Brosur &amp; Formulir Manual PPDB</h6>
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                            <h6 class="fw-bold text-success small mb-0"><i class="bi bi-cloud-arrow-up-fill me-1"></i>Pengaturan Banner Syarat, Brosur &amp; Formulir Manual PPDB</h6>
+                            <button type="button" onclick="savePPDBInfoExplicit()" class="btn btn-primary btn-sm rounded-pill px-3 fw-semibold">
+                                <i class="bi bi-check2-circle me-1"></i> Simpan Banner &amp; File PPDB
+                            </button>
+                        </div>
                         <div class="row g-3">
                             <div class="col-md-4">
                                 <label class="form-label small fw-semibold mb-1">Banner Syarat PPDB (JPG/PNG)</label>
@@ -2094,73 +2193,6 @@
                         </div>
                     </div>
                 `;
-            } else if (route === 'teacher_docs_admin') {
-                title.textContent = 'Berkas, Link Ujian & SK Privat Guru (Per Lembaga)';
-                el.innerHTML = `
-                    <div class="yb-card p-4 bg-white mb-4">
-                        <h6 class="fw-bold text-success mb-3"><i class="bi bi-cloud-upload me-2"></i>Upload Berkas / Link Ujian / SK Privat</h6>
-                        <form onsubmit="saveTeacherDoc(event)" class="row g-3">
-                            <div class="col-md-3">
-                                <label class="form-label small fw-semibold">Pilih Lembaga</label>
-                                <select id="td-unit" class="form-select form-select-sm" required>
-                                    ${state.units.map(u => `<option value="${u.code}">${u.name} (${u.code})</option>`).join('')}
-                                </select>
-                            </div>
-                            <div class="col-md-3">
-                                <label class="form-label small fw-semibold">Kategori</label>
-                                <select id="td-category" class="form-select form-select-sm" onchange="toggleTeacherDocPrivateFields()" required>
-                                    <option value="Jadwal / Edaran">Jadwal / Edaran (Publik Guru)</option>
-                                    <option value="Link Ujian Online">Link Ujian Online (Publik Guru)</option>
-                                    <option value="SK Privat Guru">SK Privat Guru (Terproteksi)</option>
-                                </select>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label small fw-semibold">Judul Berkas / Link</label>
-                                <input type="text" id="td-title" class="form-control form-control-sm" placeholder="Contoh: Jadwal UTS Genap / SK Mengajar 2027" required>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label small fw-semibold">Link Ujian Online (Opsional)</label>
-                                <input type="url" id="td-url" class="form-control form-control-sm" placeholder="https://...">
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label small fw-semibold">Upload File (PDF/DOCX/Gambar)</label>
-                                <input type="file" id="td-file" accept=".pdf,.doc,.docx,.xls,.xlsx,image/*" class="form-control form-control-sm">
-                            </div>
-                            <div id="td-private-fields" class="col-12 d-none">
-                                <div class="row g-2 p-3 rounded-3 bg-warning bg-opacity-10 border border-warning">
-                                    <div class="col-12 small fw-bold text-dark"><i class="bi bi-shield-lock me-1"></i>Pengaturan Akses Privat SK Guru</div>
-                                    <div class="col-md-4"><input type="text" id="td-teacher-name" class="form-control form-control-sm" placeholder="Nama Guru Pemilik SK"></div>
-                                    <div class="col-md-4"><input type="text" id="td-nuptk" class="form-control form-control-sm" placeholder="NUPTK Guru"></div>
-                                    <div class="col-md-4"><input type="text" id="td-pin" class="form-control form-control-sm" placeholder="PIN 6-digit (kosongkan = auto)" maxlength="6"></div>
-                                </div>
-                            </div>
-                            <div class="col-12">
-                                <button type="submit" class="btn btn-success btn-sm rounded-pill px-4 fw-bold">
-                                    <i class="bi bi-save me-1"></i> Simpan Berkas / Link
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                    <div class="yb-card p-3 bg-white">
-                        <div class="table-responsive">
-                            <table class="table table-hover align-middle mb-0">
-                                <thead class="table-light"><tr><th>Unit</th><th>Kategori</th><th>Judul</th><th>Akses / Kredensial</th><th>Tanggal</th><th class="text-end">Hapus</th></tr></thead>
-                                <tbody>
-                                    ${state.teacherDocs.map(d => `
-                                        <tr>
-                                            <td><span class="badge bg-success">${d.unit}</span></td>
-                                            <td class="small fw-semibold">${d.category}</td>
-                                            <td class="small">${d.title}</td>
-                                            <td class="small">${d.visibility === 'private_sk' ? `<span class="badge bg-warning text-dark">Privat</span> NUPTK: <code>${d.nuptk}</code> &bull; PIN: <code>${d.pin}</code>` : `<span class="badge bg-info text-dark">Umum Guru</span>`}</td>
-                                            <td class="small text-muted">${d.date}</td>
-                                            <td class="text-end"><button onclick="deleteTeacherDoc(${d.id})" class="btn btn-sm btn-outline-danger rounded-pill"><i class="bi bi-trash"></i></button></td>
-                                        </tr>
-                                    `).join('')}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                `;
             } else if (route === 'schema_sql') {
                 title.textContent = 'Arsitektur Supabase: 31 Tabel PostgreSQL + RLS';
                 el.innerHTML = `
@@ -2172,6 +2204,57 @@
             }
         }
 
+        function toggleTeacherSKFields() {
+            const vis = document.getElementById('td-visibility')?.value;
+            const nuptkWrap = document.getElementById('td-sk-nuptk-wrap');
+            const pinWrap = document.getElementById('td-sk-pin-wrap');
+            if (!nuptkWrap || !pinWrap) return;
+            if (vis === 'private_sk') {
+                nuptkWrap.classList.remove('d-none');
+                pinWrap.classList.remove('d-none');
+            } else {
+                nuptkWrap.classList.add('d-none');
+                pinWrap.classList.add('d-none');
+            }
+        }
+
+        async function saveTeacherDoc(e) {
+            e.preventDefault();
+            const unit = document.getElementById('td-unit').value;
+            const visibility = document.getElementById('td-visibility').value;
+            const title = document.getElementById('td-title').value.trim();
+            const linkUrl = document.getElementById('td-link').value.trim();
+            const nuptk = (document.getElementById('td-nuptk')?.value || '').trim();
+            const pin = (document.getElementById('td-pin')?.value || '').trim();
+            const fileObj = await readFileAsDataURL('td-file');
+
+            if (visibility === 'private_sk' && (!nuptk || pin.length !== 6)) {
+                showToast('SK Privat wajib mengisi NUPTK dan PIN 6-digit!', 'danger');
+                return;
+            }
+            state.teacherDocs.unshift({
+                id: Date.now(),
+                unit,
+                visibility,
+                category: visibility === 'private_sk' ? 'SK Privat' : 'Jadwal / Ujian',
+                title,
+                linkUrl,
+                nuptk,
+                pin,
+                file: fileObj
+            });
+            saveStateToStorage();
+            showToast('Berkas guru berhasil disimpan!');
+            navigateAdmin('teacher_docs_admin');
+        }
+
+        function deleteTeacherDoc(id) {
+            state.teacherDocs = (state.teacherDocs || []).filter(d => d.id !== id);
+            saveStateToStorage();
+            showToast('Berkas guru dihapus.', 'warning');
+            navigateAdmin('teacher_docs_admin');
+        }
+
         function handleFoundationImage(e, field) {
             const file = e.target.files[0];
             if (!file) return;
@@ -2179,9 +2262,9 @@
             const labels = { logo: 'Logo Utama', sidebarLogo: 'Logo/Gambar Sidebar Admin', heroBanner: 'Background Hero Banner', bannerLeft: 'Gambar Banner Kiri', bannerRight: 'Gambar Banner Kanan' };
             reader.onload = ev => {
                 state.identity[field] = ev.target.result;
-                if (field === 'sidebarLogo' || field === 'logo') syncSidebarLogoUI();
                 saveStateToStorage();
-                showToast(`${labels[field] || 'Gambar'} yayasan siap disimpan.`);
+                if (field === 'sidebarLogo' || field === 'logo') syncSidebarLogoUI();
+                showToast(`${labels[field] || 'Gambar'} yayasan sudah disimpan.`);
             };
             reader.readAsDataURL(file);
         }
@@ -2200,7 +2283,7 @@
             state.identity.goals = document.getElementById('edit-goals').value.trim();
             saveStateToStorage();
             syncIdentityUI();
-            showToast('Identitas, Visi Misi & gambar yayasan berhasil diperbarui!');
+            showToast('Identitas, Visi Misi & gambar yayasan berhasil disimpan!');
         }
 
         function savePengurus(e) {
@@ -2271,7 +2354,6 @@
         function deletePPDB(idx) {
             const p = state.ppdbList[idx];
             if (!p) return;
-            if (!confirm(`Hapus data pendaftar "${p.name}" (${p.regNo})?`)) return;
             state.ppdbList.splice(idx, 1);
             saveStateToStorage();
             const filterEl = document.getElementById('admin-ppdb-filter');
@@ -2340,9 +2422,9 @@
                             <tr><th class="bg-light">Tempat, Tanggal Lahir</th><td>${p.pob || '-'}, ${p.dob || '-'}</td></tr>
                             <tr><th class="bg-light">Jenis Kelamin / No. WA</th><td>${p.gender} / ${p.phone || '-'}</td></tr>
                             <tr><th class="bg-light">Alamat Lengkap</th><td>${p.address || '-'}</td></tr>
-                            <tr><th class="bg-light">Sekolah Asal / Tahun Lulus</th><td>${p.prevSchool || '-'} (${p.gradYear || '-'})</td></tr>
-                            <tr><th class="bg-light">Data Ayah Kandung</th><td>${p.fatherName || '-'} (${p.fatherJob || '-'} / ${p.fatherPhone || '-'})</td></tr>
-                            <tr><th class="bg-light">Data Ibu Kandung</th><td>${p.motherName || '-'} (${p.motherJob || '-'} / ${p.motherPhone || '-'})</td></tr>
+                            <tr><th class="bg-light">Sekolah Asal</th><td>${p.prevSchool || '-'}</td></tr>
+                            <tr><th class="bg-light">Nama Ayah Kandung</th><td>${p.fatherName || '-'}</td></tr>
+                            <tr><th class="bg-light">Nama Ibu Kandung</th><td>${p.motherName || '-'}</td></tr>
                             <tr><th class="bg-light">Penghasilan Orang Tua</th><td>${p.income || '-'}</td></tr>
                             <tr><th class="bg-light">Nama Wali</th><td>${p.guardianName || '-'}</td></tr>
                         </tbody>
@@ -2419,7 +2501,7 @@
             reader.onload = ev => {
                 state.units[idx][field] = ev.target.result;
                 saveStateToStorage();
-                showToast(`${labels[field] || 'Gambar'} ${state.units[idx].code} siap disimpan.`);
+                showToast(`${labels[field] || 'Gambar'} ${state.units[idx].code} sudah disimpan.`);
             };
             reader.readAsDataURL(file);
         }
@@ -2434,7 +2516,8 @@
             state.units[idx].vision = document.getElementById(`unit-vision-${idx}`).value.trim();
             state.units[idx].mission = document.getElementById(`unit-mission-${idx}`).value.trim();
             saveStateToStorage();
-            showToast(`Identitas, Akreditasi & Visi Misi ${state.units[idx].name} berhasil diperbarui!`);
+            syncIdentityUI();
+            showToast(`Identitas, Akreditasi, Banner & Visi Misi ${state.units[idx].name} berhasil disimpan!`);
         }
 
         function addUnitStructureMember(e, idx) {
@@ -2562,95 +2645,47 @@
             showToast('Foto galeri berhasil dihapus.', 'warning');
         }
 
-        function renderPublicTeacherDocsHTML(unitCode) {
-            const docs = (state.teacherDocs || []).filter(d => d.unit === unitCode && d.visibility === 'public_guru');
-            if (!docs.length) return `<div class="alert alert-light border small mb-0">Belum ada jadwal atau link ujian untuk ${unitCode}.</div>`;
-            return `<div class="list-group list-group-flush">${docs.map(d => `
-                <div class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2">
-                    <div>
-                        <span class="badge bg-success rounded-pill mb-1">${d.category}</span>
-                        <div class="fw-bold small">${d.title}</div>
-                        <div class="text-muted" style="font-size:0.75rem;">${d.date}</div>
-                    </div>
-                    ${d.url
-                        ? `<a href="${d.url}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary rounded-pill px-3 text-nowrap"><i class="bi bi-box-arrow-up-right me-1"></i>Buka</a>`
-                        : (d.file
-                            ? `<a href="${d.file.dataUrl}" download="${d.file.name}" class="btn btn-sm btn-success rounded-pill px-3 text-nowrap"><i class="bi bi-download me-1"></i>Unduh</a>`
-                            : `<span class="badge bg-light text-muted border">Contoh</span>`)
-                    }
-                </div>
-            `).join('')}</div>`;
-        }
-
-        function verifyTeacherSKAccess(e, unitCode) {
-            e.preventDefault();
-            const nuptk = document.getElementById(`sk-nuptk-${unitCode}`).value.trim();
-            const pin = document.getElementById(`sk-pin-${unitCode}`).value.trim();
-            const box = document.getElementById(`sk-result-${unitCode}`);
-            const found = (state.teacherDocs || []).filter(d => d.unit === unitCode && d.visibility === 'private_sk' && d.nuptk === nuptk && d.pin === pin);
-            if (!found.length) {
-                box.innerHTML = `<div class="alert alert-danger small mb-0 rounded-3">NUPTK atau PIN tidak cocok untuk unit ${unitCode}.</div>`;
-                return;
-            }
-            box.innerHTML = found.map(d => `
-                <div class="bg-success bg-opacity-10 border border-success rounded-3 p-3 mb-2">
-                    <div class="small fw-bold text-success">${d.title}</div>
-                    <div class="text-muted" style="font-size:0.75rem;">Guru: ${d.teacherName || '-'} &bull; NUPTK: ${d.nuptk}</div>
-                    ${d.file
-                        ? `<a href="${d.file.dataUrl}" download="${d.file.name}" class="btn btn-sm btn-success rounded-pill w-100 mt-2"><i class="bi bi-download me-1"></i>Download SK (${d.file.name})</a>`
-                        : `<div class="small text-muted mt-1">Dokumen SK contoh (belum ada file terlampir).</div>`
-                    }
-                </div>
-            `).join('');
-        }
-
-        function toggleTeacherDocPrivateFields() {
-            const cat = document.getElementById('td-category')?.value;
-            document.getElementById('td-private-fields')?.classList.toggle('d-none', cat !== 'SK Privat Guru');
-        }
-
-        async function saveTeacherDoc(e) {
-            e.preventDefault();
-            const unit = document.getElementById('td-unit').value;
-            const category = document.getElementById('td-category').value;
-            const isPrivate = category === 'SK Privat Guru';
-            const title = document.getElementById('td-title').value.trim();
-            const url = document.getElementById('td-url').value.trim();
-            const file = await readFileAsDataURL('td-file');
-            const teacherName = isPrivate ? (document.getElementById('td-teacher-name')?.value || '').trim() : '';
-            const nuptk = isPrivate ? (document.getElementById('td-nuptk')?.value || '').trim() : '';
-            const pin = isPrivate ? ((document.getElementById('td-pin')?.value || '').trim() || String(Math.floor(100000 + Math.random() * 900000))) : '';
-            state.teacherDocs.unshift({
-                id: Date.now(), unit, category, visibility: isPrivate ? 'private_sk' : 'public_guru',
-                title, url, file, teacherName, nuptk, pin, date: new Date().toISOString().slice(0, 10)
-            });
-            saveStateToStorage();
-            showToast(`Berkas/Link "${title}" untuk unit ${unit} berhasil disimpan!`);
-            navigateAdmin('teacher_docs_admin');
-        }
-
-        function deleteTeacherDoc(id) {
-            state.teacherDocs = state.teacherDocs.filter(d => d.id !== id);
-            saveStateToStorage();
-            showToast('Berkas/Link guru dihapus.', 'warning');
-            navigateAdmin('teacher_docs_admin');
-        }
-
         window.onload = function () {
             loadStateFromStorage();
             syncIdentityUI();
-            navigatePublic('beranda');
+            let savedView = null;
             try {
-                const rawSession = localStorage.getItem(YB_ADMIN_SESSION_KEY);
-                if (rawSession) {
-                    const sess = JSON.parse(rawSession);
-                    if (sess && sess.loggedIn) {
-                        state.isAdminLoggedIn = true;
-                        state.adminRoute = sess.adminRoute || 'dashboard';
-                        openAdminPortal();
-                    }
-                }
+                const rawView = localStorage.getItem(YB_VIEW_STATE_KEY);
+                if (rawView) savedView = JSON.parse(rawView);
             } catch (err) {}
+
+            const wantsAdmin = !!(savedView && savedView.isAdminView);
+            if (wantsAdmin) {
+                let hasSession = false;
+                try {
+                    const rawSession = localStorage.getItem(YB_ADMIN_SESSION_KEY);
+                    if (rawSession) {
+                        const sess = JSON.parse(rawSession);
+                        if (sess && sess.loggedIn) {
+                            state.isAdminLoggedIn = true;
+                            state.adminRoute = savedView.adminRoute || sess.adminRoute || 'dashboard';
+                            hasSession = true;
+                        }
+                    }
+                } catch (err) {}
+
+                if (hasSession) {
+                    document.getElementById('public-app').classList.add('d-none');
+                    document.getElementById('admin-app').classList.remove('d-none');
+                    syncSidebarLogoUI();
+                    renderAdminMenu();
+                    navigateAdmin(state.adminRoute);
+                    return;
+                }
+            }
+
+            if (savedView && savedView.publicRoute) {
+                state.publicRoute = savedView.publicRoute;
+                state.activeUnitCode = savedView.activeUnitCode || null;
+            }
+            document.getElementById('admin-app').classList.add('d-none');
+            document.getElementById('public-app').classList.remove('d-none');
+            navigatePublic(state.publicRoute);
         };
     </script>
 </body>
