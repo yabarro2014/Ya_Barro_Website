@@ -497,6 +497,68 @@
         const YB_STORAGE_KEY = 'yabarro_state_v1';
         const YB_ADMIN_SESSION_KEY = 'yabarro_admin_session_v1';
         const YB_VIEW_STATE_KEY = 'yabarro_view_state_v1';
+        const YB_PPDB_IDB_NAME = 'yabarro_ppdb_files_db';
+        const YB_PPDB_IDB_STORE = 'ppdb_files';
+
+        function openPPDBFilesDB() {
+            return new Promise((resolve, reject) => {
+                if (!window.indexedDB) return reject(new Error('IndexedDB tidak didukung'));
+                const req = indexedDB.open(YB_PPDB_IDB_NAME, 1);
+                req.onupgradeneeded = () => {
+                    const db = req.result;
+                    if (!db.objectStoreNames.contains(YB_PPDB_IDB_STORE)) {
+                        db.createObjectStore(YB_PPDB_IDB_STORE);
+                    }
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function savePPDBInfoToIDB(field, value) {
+            try {
+                const db = await openPPDBFilesDB();
+                await new Promise((resolve, reject) => {
+                    const tx = db.transaction(YB_PPDB_IDB_STORE, 'readwrite');
+                    const store = tx.objectStore(YB_PPDB_IDB_STORE);
+                    if (value) store.put(value, field);
+                    else store.delete(field);
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = () => reject(tx.error);
+                });
+            } catch (err) {
+                console.warn('[YB-IDB-SAVE]', err);
+            }
+        }
+
+        async function restorePPDBInfoFromIDB() {
+            try {
+                const db = await openPPDBFilesDB();
+                const fields = ['bannerImage', 'brochureFile', 'manualFormFile'];
+                let changed = false;
+                for (const field of fields) {
+                    const val = await new Promise((resolve) => {
+                        const tx = db.transaction(YB_PPDB_IDB_STORE, 'readonly');
+                        const req = tx.objectStore(YB_PPDB_IDB_STORE).get(field);
+                        req.onsuccess = () => resolve(req.result || null);
+                        req.onerror = () => resolve(null);
+                    });
+                    if (val) {
+                        state.ppdbInfo[field] = val;
+                        changed = true;
+                    }
+                }
+                if (changed && state.publicRoute === 'ppdb') {
+                    const container = document.getElementById('public-content');
+                    if (container) renderPPDBPublic(container);
+                }
+                if (changed && state.isAdminLoggedIn && state.adminRoute === 'ppdb_admin') {
+                    navigateAdmin('ppdb_admin');
+                }
+            } catch (err) {
+                console.warn('[YB-IDB-RESTORE]', err);
+            }
+        }
 
         const state = {
             identity: {
@@ -713,6 +775,7 @@
                         return;
                     }
                     state.ppdbInfo.bannerImage = dataUrl;
+                    await savePPDBInfoToIDB('bannerImage', dataUrl);
                     saveStateToStorage();
                     if (typeof window.syncNowToCloud === 'function') {
                         await window.syncNowToCloud(true);
@@ -728,11 +791,13 @@
                         showToast('Gagal memproses gambar.', 'danger');
                         return;
                     }
-                    state.ppdbInfo[field] = {
+                    const fileObj = {
                         name: file.name,
                         type: 'image/jpeg',
                         dataUrl: dataUrl
                     };
+                    state.ppdbInfo[field] = fileObj;
+                    await savePPDBInfoToIDB(field, fileObj);
                     saveStateToStorage();
                     if (typeof window.syncNowToCloud === 'function') {
                         await window.syncNowToCloud(true);
@@ -750,11 +815,13 @@
                     return;
                 }
                 const detectedMime = file.type || (rawResult.match(/^data:([^;]+);/)?.[1]) || 'application/octet-stream';
-                state.ppdbInfo[field] = {
+                const fileObj = {
                     name: file.name,
                     type: detectedMime,
                     dataUrl: rawResult
                 };
+                state.ppdbInfo[field] = fileObj;
+                await savePPDBInfoToIDB(field, fileObj);
                 saveStateToStorage();
                 if (typeof window.syncNowToCloud === 'function') {
                     await window.syncNowToCloud(true);
@@ -850,26 +917,47 @@
 
             document.getElementById('ppdbPreviewTitle').textContent = title;
             const body = document.getElementById('ppdbPreviewBody');
+            const dlBtn = document.getElementById('ppdbPreviewDownloadBtn');
+            const isBanner = (field === 'bannerImage');
+
+            if (dlBtn) {
+                dlBtn.classList.toggle('d-none', isBanner);
+            }
+
             if (isImage) {
-                body.innerHTML = `<img src="${blobUrl}" alt="${title}" class="img-fluid rounded shadow-sm" style="max-height:78vh;object-fit:contain;">`;
+                let zoomLevel = 1;
+                body.innerHTML = `
+                    <div class="d-flex justify-content-center gap-2 mb-2 sticky-top bg-light py-1" style="z-index:2;">
+                        <button type="button" class="btn btn-sm btn-outline-dark rounded-pill px-3" id="ppdbZoomOutBtn"><i class="bi bi-zoom-out"></i> Perkecil</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" id="ppdbZoomResetBtn">100%</button>
+                        <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3" id="ppdbZoomInBtn"><i class="bi bi-zoom-in"></i> Perbesar</button>
+                    </div>
+                    <div style="overflow:auto; max-height:76vh; -webkit-overflow-scrolling:touch;">
+                        <img id="ppdbPreviewImgEl" src="${blobUrl}" alt="${title}" class="rounded shadow-sm" style="width:100%; max-width:none; height:auto; transform-origin:top center; transition:transform 0.2s ease;">
+                    </div>
+                `;
+                const imgEl = document.getElementById('ppdbPreviewImgEl');
+                const resetBtn = document.getElementById('ppdbZoomResetBtn');
+                const applyZoom = (val) => {
+                    zoomLevel = Math.max(0.5, Math.min(3, Number(val.toFixed(2))));
+                    if (imgEl) {
+                        imgEl.style.transform = `scale(${zoomLevel})`;
+                        imgEl.style.marginBottom = zoomLevel > 1 ? `${Math.round((zoomLevel - 1) * 55)}%` : '0';
+                    }
+                    if (resetBtn) resetBtn.textContent = `${Math.round(zoomLevel * 100)}%`;
+                };
+                document.getElementById('ppdbZoomOutBtn').onclick = () => applyZoom(zoomLevel - 0.25);
+                document.getElementById('ppdbZoomInBtn').onclick = () => applyZoom(zoomLevel + 0.25);
+                document.getElementById('ppdbZoomResetBtn').onclick = () => applyZoom(1);
             } else if (isPdf) {
                 body.innerHTML = `<iframe src="${blobUrl}" class="w-100 rounded border bg-white" style="height:75vh;"></iframe>`;
             } else {
                 body.innerHTML = `<div class="p-4 text-muted small">Format file (<strong>${fileName}</strong>) tidak dapat dipratinjau langsung di browser.<br>Silakan klik tombol <strong>Download File</strong> di bawah.</div>`;
             }
 
-            document.getElementById('ppdbPreviewDownloadBtn').onclick = () => {
-                if (field === 'bannerImage') {
-                    const a = document.createElement('a');
-                    a.href = blobUrl;
-                    a.download = fileName;
-                    document.body.appendChild(a);
-                    a.click();
-                    a.remove();
-                } else {
-                    downloadPPDBInfoFile(field);
-                }
-            };
+            if (dlBtn && !isBanner) {
+                dlBtn.onclick = () => downloadPPDBInfoFile(field);
+            }
 
             bootstrap.Modal.getOrCreateInstance(modalEl).show();
         }
@@ -904,6 +992,7 @@
 
         function removePPDBInfoFile(field) {
             state.ppdbInfo[field] = field === 'bannerImage' ? '' : null;
+            savePPDBInfoToIDB(field, null);
             saveStateToStorage();
             showToast('File info PPDB telah dihapus.', 'warning');
             navigateAdmin('ppdb_admin');
@@ -1509,7 +1598,7 @@
                                     <div class="rounded-3 overflow-hidden border bg-light" style="cursor:pointer;" onclick="previewPPDBInfoFile('bannerImage')" title="Klik untuk memperbesar & melihat penuh">
                                         <img src="${info.bannerImage}" alt="Banner Syarat PPDB" class="img-fluid w-100 d-block" style="width:100%;height:auto;max-height:none;object-fit:contain;">
                                     </div>
-                                    <div class="small text-muted text-center mt-1"><i class="bi bi-zoom-in me-1"></i>Klik banner untuk memperbesar / download</div>
+                                    <div class="small text-muted text-center mt-1"><i class="bi bi-zoom-in me-1"></i>Klik banner untuk melihat &amp; memperbesar</div>
                                 ` : `
                                     <div class="rounded-3 border bg-success bg-opacity-10 p-4 text-center small text-success fw-semibold">
                                         Banner Syarat &amp; Jadwal PPDB 2027/2028<br>
@@ -3024,6 +3113,7 @@ ON CONFLICT (id) DO NOTHING;</div>
 
         window.onload = function () {
             loadStateFromStorage();
+            restorePPDBInfoFromIDB();
             syncIdentityUI();
             let savedView = null;
             try {
