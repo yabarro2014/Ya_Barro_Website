@@ -1018,12 +1018,12 @@
                 <section class="yb-section-green py-5">
                     <div class="container">
                         <h2 class="fw-extrabold text-center mb-4">Pimpinan &amp; Pengurus Yayasan</h2>
-                        <div id="pengurusCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="4000">
+                        <div id="pengurusCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="4000" data-bs-pause="false">
                             <div class="carousel-inner">
                                 ${(state.pengurus || []).map((p, i) => `
                                     <div class="carousel-item ${i === 0 ? 'active' : ''}">
                                         <div class="d-flex justify-content-center">
-                                            <div class="yb-pengurus-card p-4 text-center">
+                                            <div class="yb-pengurus-card p-4 text-center mx-auto">
                                                 <img src="${p.photo}" alt="${p.name}" class="pengurus-photo mb-3 mx-auto d-block">
                                                 <h5 class="fw-bold mb-1">${p.name}</h5>
                                                 <div class="text-warning small fw-semibold mb-2">${p.role}</div>
@@ -1034,27 +1034,6 @@
                                 `).join('')}
                             </div>
                         </div>
-                    </div>
-                </section>
-
-                <section class="container py-5">
-                    <div class="d-flex justify-content-between align-items-center mb-4">
-                        <h2 class="fw-extrabold mb-0">7 Unit Lembaga Pendidikan</h2>
-                        <button onclick="navigatePublic('lembaga')" class="btn btn-sm btn-outline-success rounded-pill px-3">Lihat Semua</button>
-                    </div>
-                    <div class="row g-3">
-                        ${state.units.map(u => `
-                            <div class="col-6 col-md-4 col-lg-3">
-                                <div class="yb-card p-4 h-100 text-center bg-white" style="cursor:pointer;" onclick="openUnitSite('${u.code}')">
-                                    ${u.logo
-                                        ? `<img src="${u.logo}" alt="${u.name}" class="mb-2 mx-auto d-block rounded-3 border" style="width:52px;height:52px;object-fit:cover;">`
-                                        : `<span class="badge ${u.color} rounded-pill mb-2">${u.code}</span>`
-                                    }
-                                    <h6 class="fw-bold mb-1">${u.name}</h6>
-                                    <div class="small text-muted">${u.students || 0} Siswa &bull; ${u.teachers || 0} Guru</div>
-                                </div>
-                            </div>
-                        `).join('')}
                     </div>
                 </section>
 
@@ -1116,289 +1095,10 @@
                     </div>
                 </section>
             `;
-        }
-
-        function renderProfilYayasan(el) {
-            el.innerHTML = `
-                <div class="container py-5">
-                    <h2 class="fw-extrabold mb-4">Profil, Visi &amp; Misi ${state.identity.name}</h2>
-                    <div class="row g-4">
-                        <div class="col-12">
-                            <div class="yb-card p-4 bg-white">
-                                <h5 class="fw-bold text-success">Sejarah Singkat</h5>
-                                <p class="text-muted mb-0" style="white-space:pre-line;">${state.identity.history}</p>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="yb-card p-4 bg-white h-100">
-                                <h5 class="fw-bold text-success">Visi</h5>
-                                <p class="text-muted mb-0" style="white-space:pre-line;">${state.identity.vision}</p>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="yb-card p-4 bg-white h-100">
-                                <h5 class="fw-bold text-success">Misi</h5>
-                                <p class="text-muted mb-0" style="white-space:pre-line;">${state.identity.mission}</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `;
-        }
-
-        function renderLembaga(el) {
-            el.innerHTML = `
-                <div class="container py-5">
-                    <h2 class="fw-extrabold mb-2">7 Unit Lembaga Naungan</h2>
-                    <p class="text-muted mb-4">Klik salah satu lembaga untuk membuka mini-web khusus lembaga tersebut.</p>
-                    <div class="row g-4">
-                        ${state.units.map(u => `
-                            <div class="col-md-4 col-sm-6">
-                                <div class="yb-card p-4 bg-white h-100 d-flex flex-column justify-content-between" style="cursor:pointer;" onclick="openUnitSite('${u.code}')">
-                                    <div>
-                                        <span class="badge ${u.color} rounded-pill mb-2">${u.code}</span>
-                                        <h5 class="fw-bold mb-1">${u.name}</h5>
-                                        <div class="small text-muted mb-3">Kepala: ${u.head || '-'} &bull; Akreditasi: ${u.accreditation || '-'}</div>
-                                    </div>
-                                    <div class="d-flex justify-content-between align-items-center pt-2 border-top small">
-                                        <span class="text-muted">${u.students || 0} Siswa &bull; ${u.teachers || 0} Guru</span>
-                                        <span class="text-success fw-bold">Buka Mini-Web &rarr;</span>
-                                    </div>
-                                </div>
-                            </div>
-                        `).join('')}
-                    </div>
-                </div>
-            `;
-        }
-
-        function renderUnitMiniWeb(el, code) {
-            const u = state.units.find(item => item.code === code) || state.units[0];
-            if (!u) return renderLembaga(el);
-            const unitNews = (state.news || []).filter(n => n.unit === u.code);
-            const unitGal = (state.galleries || []).filter(g => g.unit === u.code);
-            const unitStruct = u.structure || [];
-            el.innerHTML = `
-                <section class="yb-banner-ponpes">
-                    <div class="yb-banner-bg-left" ${u.banner ? `style="background-image:url('${u.banner}');"` : ''}></div>
-                    <div class="yb-banner-bg-right" ${u.bannerRight ? `style="background-image:url('${u.bannerRight}');"` : ''}></div>
-                    <div class="container position-relative py-5 d-flex align-items-center" style="z-index:3;">
-                        <div class="col-lg-8">
-                            <button onclick="navigatePublic('lembaga')" class="btn btn-sm btn-outline-light rounded-pill mb-3">&larr; Kembali ke Semua Lembaga</button>
-                            <div class="d-flex align-items-center gap-3 mb-3">
-                                ${u.logo
-                                    ? `<img src="${u.logo}" alt="${u.name}" style="width:72px;height:72px;object-fit:cover;border-radius:1rem;" class="border border-warning border-2 bg-white shadow">`
-                                    : `<div class="rounded-4 fw-extrabold d-flex align-items-center justify-content-center ${u.color}" style="width:72px;height:72px;">${u.code}</div>`
-                                }
-                                <div>
-                                    <span class="badge bg-warning text-dark fw-bold rounded-pill mb-1">${u.code}</span>
-                                    <h1 class="fw-extrabold yb-hero-text-shadow mb-0">${u.name}</h1>
-                                </div>
-                            </div>
-                            <p class="yb-hero-text-shadow mb-0 small">Kepala Lembaga: <strong>${u.head || '-'}</strong> &bull; Akreditasi: <strong>${u.accreditation || '-'}</strong> &bull; <strong>${u.students || 0}</strong> Siswa &bull; <strong>${u.teachers || 0}</strong> Guru</p>
-                        </div>
-                    </div>
-                </section>
-
-                <div class="container py-5">
-                    <div class="row g-4 mb-5">
-                        <div class="col-md-6"><div class="yb-card p-4 bg-white h-100"><h5 class="fw-bold text-success"><i class="bi bi-bullseye me-2"></i>Visi ${u.code}</h5><p class="text-muted mb-0" style="white-space:pre-line;">${u.vision || 'Belum diisi.'}</p></div></div>
-                        <div class="col-md-6"><div class="yb-card p-4 bg-white h-100"><h5 class="fw-bold text-success"><i class="bi bi-list-check me-2"></i>Misi ${u.code}</h5><p class="text-muted mb-0" style="white-space:pre-line;">${u.mission || 'Belum diisi.'}</p></div></div>
-                    </div>
-
-                    ${unitStruct.length > 0 ? `
-                        <h4 class="fw-bold text-success mb-3"><i class="bi bi-people-fill me-2"></i>Struktur Pengurus ${u.name}</h4>
-                        <div class="row g-3 mb-5">
-                            ${unitStruct.map(s => `
-                                <div class="col-6 col-md-4 col-lg-3">
-                                    <div class="yb-card p-3 bg-white text-center h-100">
-                                        <img src="${s.photo}" alt="${s.name}" class="rounded-3 border mb-2 mx-auto d-block" style="width:90px;height:102px;object-fit:cover;object-position:top center;">
-                                        <div class="fw-bold small">${s.name}</div>
-                                        <div class="text-success small fw-semibold">${s.role}</div>
-                                        ${s.quote ? `<div class="small text-muted fst-italic mt-1">"${s.quote}"</div>` : ''}
-                                    </div>
-                                </div>
-                            `).join('')}
-                        </div>
-                    ` : ''}
-
-                    <h4 class="fw-bold text-success mb-3"><i class="bi bi-newspaper me-2"></i>Berita ${u.name}</h4>
-                    <div class="row g-3 mb-5">
-                        ${unitNews.length > 0 ? unitNews.map(n => `
-                            <div class="col-md-4">
-                                <div class="yb-card p-4 bg-white h-100 d-flex flex-column justify-content-between">
-                                    <div>
-                                        <span class="badge bg-success-subtle text-success mb-2">${n.category}</span>
-                                        <div class="fw-bold small mb-2">${n.title}</div>
-                                        <div class="small text-muted">${n.summary}</div>
-                                    </div>
-                                    <div class="small text-secondary pt-2 mt-2 border-top">${n.date}</div>
-                                </div>
-                            </div>
-                        `).join('') : `<div class="col-12 text-muted small">Belum ada berita untuk ${u.name}.</div>`}
-                    </div>
-
-                    <h4 class="fw-bold text-success mb-3"><i class="bi bi-images me-2"></i>Galeri ${u.name}</h4>
-                    <div class="row g-3">
-                        ${unitGal.length > 0 ? unitGal.map(g => `
-                            <div class="col-md-4">
-                                <div class="yb-card overflow-hidden bg-white h-100">
-                                    <img src="${g.image}" alt="${g.title}" class="gallery-thumb">
-                                    <div class="p-3 small fw-semibold">${g.title}</div>
-                                </div>
-                            </div>
-                        `).join('') : `<div class="col-12 text-muted small">Belum ada foto galeri untuk ${u.name}.</div>`}
-                    </div>
-                </div>
-            `;
-        }
-
-        function renderBerita(el) {
-            el.innerHTML = `
-                <div class="container py-5">
-                    <h2 class="fw-extrabold mb-4">Berita &amp; Pengumuman</h2>
-                    <div class="row g-4">
-                        ${(state.news || []).map(n => `
-                            <div class="col-md-4">
-                                <div class="yb-card p-4 bg-white h-100 d-flex flex-column justify-content-between">
-                                    <div>
-                                        <span class="badge bg-success-subtle text-success mb-2">${n.unit} &bull; ${n.category}</span>
-                                        <h6 class="fw-bold mb-2">${n.title}</h6>
-                                        <p class="small text-muted">${n.summary}</p>
-                                    </div>
-                                    <div class="small text-secondary pt-2 border-top">${n.date}</div>
-                                </div>
-                            </div>
-                        `).join('')}
-                    </div>
-                </div>
-            `;
-        }
-
-        function renderGaleriPublic(el) {
-            el.innerHTML = `
-                <div class="container py-5">
-                    <h2 class="fw-extrabold mb-4">Galeri Foto Kegiatan</h2>
-                    <div class="row g-4">
-                        ${(state.galleries || []).map(g => `
-                            <div class="col-md-4">
-                                <div class="yb-card overflow-hidden bg-white h-100">
-                                    <img src="${g.image}" alt="${g.title}" class="gallery-thumb">
-                                    <div class="p-3">
-                                        <div class="fw-bold small mb-1">${g.title}</div>
-                                        <span class="badge bg-success-subtle text-success">${g.unit}</span>
-                                        <span class="small text-muted ms-2">${g.date || ''}</span>
-                                    </div>
-                                </div>
-                            </div>
-                        `).join('')}
-                    </div>
-                </div>
-            `;
-        }
-
-        function renderDokumen(el) {
-            el.innerHTML = `
-                <div class="container py-5">
-                    <h2 class="fw-extrabold mb-4">Dokumen &amp; Unduhan Publik</h2>
-                    <div class="yb-card p-3 bg-white">
-                        <div class="table-responsive">
-                            <table class="table table-hover align-middle mb-0">
-                                <thead class="table-success"><tr><th>Nama Dokumen</th><th>Tipe</th><th>Ukuran</th><th>Diunduh</th><th class="text-end">Aksi</th></tr></thead>
-                                <tbody>
-                                    ${(state.documents || []).map(d => `
-                                        <tr>
-                                            <td class="fw-semibold small">${d.title}</td>
-                                            <td><span class="badge bg-primary-subtle text-primary">${d.type}</span></td>
-                                            <td class="small text-muted">${d.size}</td>
-                                            <td class="small" id="doc-dl-${d.id}">${d.downloads}</td>
-                                            <td class="text-end"><button onclick="downloadMockDoc(${d.id})" class="btn btn-sm btn-success rounded-pill px-3"><i class="bi bi-download me-1"></i>Unduh</button></td>
-                                        </tr>
-                                    `).join('')}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            `;
-        }
-
-        function renderGuruPublic(el, filterUnit = 'ALL') {
-            const list = (state.teachers || []).filter(t => filterUnit === 'ALL' || t.unit === filterUnit);
-            el.innerHTML = `
-                <div class="container py-5">
-                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-                        <div>
-                            <h2 class="fw-extrabold mb-1">Data Guru &amp; Tenaga Kependidikan</h2>
-                            <p class="text-muted small mb-0">Tenaga pendidik &amp; kependidikan di seluruh unit lembaga ${state.identity.name}.</p>
-                        </div>
-                        <div class="d-flex flex-wrap gap-2">
-                            <button onclick="renderGuruPublic(document.getElementById('public-content'), 'ALL')" class="btn btn-sm ${filterUnit === 'ALL' ? 'btn-success' : 'btn-outline-success'} rounded-pill px-3">Semua</button>
-                            ${state.units.map(u => `
-                                <button onclick="renderGuruPublic(document.getElementById('public-content'), '${u.code}')" class="btn btn-sm ${filterUnit === u.code ? 'btn-success' : 'btn-outline-success'} rounded-pill px-3">${u.code}</button>
-                            `).join('')}
-                        </div>
-                    </div>
-                    <div class="yb-card p-3 bg-white">
-                        <div class="table-responsive">
-                            <table class="table table-hover table-striped align-middle mb-0">
-                                <thead class="table-success">
-                                    <tr>
-                                        <th style="width:60px;" class="text-center">No</th>
-                                        <th>Nama</th>
-                                        <th>NUPTK</th>
-                                        <th>Jabatan / Mapel</th>
-                                        <th style="width:90px;" class="text-center">Foto</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    ${list.length > 0 ? list.map((t, idx) => `
-                                        <tr>
-                                            <td class="text-center fw-semibold">${idx + 1}</td>
-                                            <td>
-                                                <div class="fw-bold text-dark">${t.name}</div>
-                                                <span class="badge bg-success-subtle text-success rounded-pill" style="font-size:0.7rem;">${t.unit}</span>
-                                            </td>
-                                            <td class="small text-muted">${t.nuptk || '-'}</td>
-                                            <td class="small fw-medium">${t.role}</td>
-                                            <td class="text-center">
-                                                <img src="${t.photo || 'https://placehold.co/80x96/065f46/ffffff?text=G'}" alt="${t.name}" class="rounded-3 border" style="width:52px;height:62px;object-fit:cover;object-position:top center;">
-                                            </td>
-                                        </tr>
-                                    `).join('') : `<tr><td colspan="5" class="text-center text-muted py-4">Belum ada data guru &amp; tendik${filterUnit !== 'ALL' ? ` untuk unit ${filterUnit}` : ''}. Silakan tambahkan melalui Dashboard Admin &rarr; Kelola Guru &amp; Tendik.</td></tr>`}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            `;
-        }
-
-        function downloadMockDoc(id) {
-            const doc = state.documents.find(d => d.id === id);
-            if (!doc) return;
-            doc.downloads++;
-            saveStateToStorage();
-            const cell = document.getElementById('doc-dl-' + id);
-            if (cell) cell.textContent = doc.downloads;
-            showToast(`Mengunduh: ${doc.title} (${doc.type})`);
-        }
-
-        function renderStatistikPublic(el) {
-            el.innerHTML = `
-                <div class="container py-5">
-                    <h2 class="fw-extrabold mb-4">Data Statistik Santri &amp; Siswa</h2>
-                    <div class="yb-card p-4"><canvas id="publicUnitChart" style="max-height: 360px;"></canvas></div>
-                </div>
-            `;
             setTimeout(() => {
-                const ctx = document.getElementById('publicUnitChart');
-                if (ctx) {
-                    new Chart(ctx, {
-                        type: 'bar',
-                        data: { labels: state.units.map(u => u.code), datasets: [{ label: 'Jumlah Santri / Siswa', data: state.units.map(u => Number(u.students) || 0), backgroundColor: '#065f46', borderRadius: 8 }] },
-                        options: { responsive: true, plugins: { legend: { display: false } } }
-                    });
+                const pgEl = document.getElementById('pengurusCarousel');
+                if (pgEl && typeof bootstrap !== 'undefined') {
+                    new bootstrap.Carousel(pgEl, { interval: 4000, ride: 'carousel', pause: false, wrap: true });
                 }
             }, 60);
         }
@@ -1407,34 +1107,25 @@
             const nextInfo = generateNextPPDBNumbers();
             el.innerHTML = `
                 <div class="container py-5">
-                    <div class="text-center max-w-2xl mx-auto mb-4">
-                        <span class="badge bg-warning text-dark fw-bold rounded-pill px-3 py-2 mb-2">PPDB ONLINE 2027/2028</span>
-                        <h2 class="fw-extrabold">Penerimaan Peserta Didik &amp; Santri Baru</h2>
-                        <p class="text-muted">Lengkapi seluruh data pendaftaran di bawah ini dengan benar atau cek status seleksi menggunakan Nomor Pendaftaran &amp; PIN 6-digit.</p>
-                    </div>
                     <div class="row g-4">
                         <div class="col-lg-8">
-                            <div class="yb-card p-4">
+                            <div class="yb-card p-4 bg-white">
                                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                                    <h5 class="fw-bold text-success mb-0"><i class="bi bi-pencil-square text-warning me-2"></i>Formulir Pendaftaran Baru Lengkap</h5>
-                                    <span class="badge bg-success-subtle text-success border border-success px-3 py-2 rounded-pill">
-                                        NIM Otomatis: <strong id="preview-nim-badge">${nextInfo.nim}</strong>
-                                    </span>
+                                    <div>
+                                        <h4 class="fw-extrabold text-success mb-0"><i class="bi bi-pencil-square me-2"></i>Formulir PPDB Online 2027/2028</h4>
+                                        <div class="small text-muted">Isi data dengan benar. Nomor Registrasi &amp; NIM dibuat otomatis.</div>
+                                    </div>
+                                    <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2">Calon NIM: <strong id="preview-nim-badge">${nextInfo.nim}</strong></span>
                                 </div>
                                 <form onsubmit="submitPPDBForm(event)" class="row g-3">
-                                    <div class="col-12"><h6 class="fw-bold text-success border-bottom pb-1 mb-1">1. Data Pilihan Pendaftaran &amp; NIM</h6></div>
-                                    <div class="col-md-4">
-                                        <label class="form-label small fw-semibold">NIM Baru Otomatis (THN+Urut)</label>
-                                        <input type="text" id="ppdb-nim" class="form-control form-control-sm bg-light fw-bold text-success" value="${nextInfo.nim}" readonly>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <label class="form-label small fw-semibold">Sudah Punya NIM Arsip Sebelumnya?</label>
-                                        <input type="text" inputmode="numeric" id="ppdb-prev-nim" class="form-control form-control-sm" placeholder="Kosongkan jika siswa baru" oninput="enforceNumericOnly(this, 10, 'err-ppdb-prev-nim')">
-                                        <div id="err-ppdb-prev-nim" class="text-danger small d-none">Hanya boleh diisi angka!</div>
-                                    </div>
-                                    <div class="col-md-4">
+                                    <div class="col-12"><h6 class="fw-bold text-success border-bottom pb-1 mb-1">1. Pilihan Lembaga &amp; Jalur</h6></div>
+                                    <div class="col-md-6">
                                         <label class="form-label small fw-semibold">No. Pendaftaran (Otomatis)</label>
-                                        <input type="text" id="ppdb-reg-preview" class="form-control form-control-sm bg-light fw-bold text-muted" value="${nextInfo.regNo}" readonly>
+                                        <input type="text" id="ppdb-reg-preview" class="form-control form-control-sm bg-light fw-bold" value="${nextInfo.regNo}" readonly>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold">NIM Baru (Otomatis)</label>
+                                        <input type="text" id="ppdb-nim" class="form-control form-control-sm bg-light fw-bold text-success" value="${nextInfo.nim}" readonly>
                                     </div>
                                     <div class="col-md-6">
                                         <label class="form-label small fw-semibold">Unit Lembaga Tujuan *</label>
@@ -2021,13 +1712,12 @@
                         <p class="text-muted small mb-3">Klik salah satu kotak lembaga di bawah ini untuk membuka form edit identitas, banner, visi misi, dan struktur pengurus.</p>
                         <div class="row g-3">
                             ${state.units.map((u, idx) => `
-                                <div class="col-md-4 col-sm-6">
-                                    <div class="yb-card p-4 bg-white h-100 d-flex flex-column justify-content-between" style="cursor:pointer;" onclick="state.selectedAdminUnitIdx=${idx}; navigateAdmin('units_admin');">
+                                <div class="col-md-4 col-lg-3">
+                                    <div class="yb-card p-3 bg-white h-100 d-flex flex-column justify-content-between" style="cursor:pointer;" onclick="state.selectedAdminUnitIdx=${idx}; navigateAdmin('units_admin');">
                                         <div class="d-flex align-items-center gap-3 mb-3">
-                                            ${u.logo
-                                                ? `<img src="${u.logo}" alt="Logo ${u.name}" style="width:52px;height:52px;object-fit:cover;border-radius:0.75rem;" class="border shadow-sm">`
-                                                : `<div class="rounded-3 fw-extrabold d-flex align-items-center justify-content-center ${u.color}" style="width:52px;height:52px;font-size:0.95rem;">${u.code}</div>`
-                                            }
+                                            <div class="rounded-3 border bg-light d-flex align-items-center justify-content-center overflow-hidden flex-shrink-0" style="width:48px;height:48px;">
+                                                ${u.logo ? `<img src="${u.logo}" alt="${u.code}" style="width:100%;height:100%;object-fit:contain;">` : `<span class="fw-extrabold small text-success">${u.code}</span>`}
+                                            </div>
                                             <div>
                                                 <h6 class="fw-bold mb-1">${u.name}</h6>
                                                 <span class="badge ${u.color} rounded-pill" style="font-size:0.7rem;">${u.code}</span>
