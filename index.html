@@ -554,6 +554,11 @@
                 { regNo: 'YB-2027-003', nim: '270003', pin: '192837', name: 'Lalu Muhammad Iqbal', unit: 'PONPES', gender: 'L', path: 'Tahfidz', status: 'Terverifikasi', date: '2026-12-28', phone: '087834567892' },
                 { regNo: 'YB-2027-004', nim: '270004', pin: '554012', name: 'Baiq Aulia Rahma', unit: 'TK', gender: 'P', path: 'Reguler', status: 'Perlu perbaikan dokumen', date: '2026-12-29', phone: '081934567893' }
             ],
+            ppdbInfo: {
+                bannerImage: '',
+                brochureFile: null,
+                manualFormFile: null
+            },
             ppdbCounter: 4,
             nimEntryYear: '27', // 2 digit tahun masuk (misal '27' untuk 2027)
             nimLastSequence: 4, // Nomor urut terakhir dari arsip madrasah
@@ -570,6 +575,29 @@
                 { label: 'Kontak', route: 'kontak' }
             ]
         };
+
+        function handlePPDBInfoUpload(e, field) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                if (field === 'bannerImage') {
+                    state.ppdbInfo.bannerImage = ev.target.result;
+                    showToast('Banner syarat penerimaan PPDB berhasil di-upload!');
+                } else {
+                    state.ppdbInfo[field] = { name: file.name, type: file.type, dataUrl: ev.target.result };
+                    showToast(`File "${file.name}" berhasil di-upload!`);
+                }
+                navigateAdmin('ppdb_admin');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removePPDBInfoFile(field) {
+            state.ppdbInfo[field] = field === 'bannerImage' ? '' : null;
+            showToast('File info PPDB telah dihapus.', 'warning');
+            navigateAdmin('ppdb_admin');
+        }
 
         function generateNextPPDBNumbers() {
             const nextRegSeq = state.ppdbCounter + 1;
@@ -1380,7 +1408,7 @@
                             </div>
                         </div>
 
-                        <div class="col-lg-4">
+                        <div class="col-lg-4 d-flex flex-column gap-4">
                             <div class="yb-card p-4 border-top border-4 border-warning">
                                 <h5 class="fw-bold text-success mb-2"><i class="bi bi-search me-2"></i>Cek Status Pendaftaran</h5>
                                 <p class="small text-muted mb-3">Masukkan Nomor Pendaftaran dan PIN 6-digit untuk melihat status verifikasi.</p>
@@ -1390,6 +1418,28 @@
                                     <button type="submit" class="btn btn-warning text-dark fw-bold btn-sm rounded-pill py-2">Cek Status</button>
                                 </form>
                                 <div id="ppdb-status-result" class="mt-3"></div>
+                            </div>
+
+                            <div class="yb-card p-3 border-top border-4 border-success">
+                                <h6 class="fw-bold text-success mb-2"><i class="bi bi-image me-2"></i>Banner &amp; Syarat Penerimaan PPDB</h6>
+                                ${state.ppdbInfo.bannerImage
+                                    ? `<img src="${state.ppdbInfo.bannerImage}" alt="Banner Syarat PPDB" style="width:100%;height:auto;display:block;border-radius:0.75rem;" class="border shadow-sm">`
+                                    : `<div class="bg-light border rounded-3 p-4 text-center small text-muted"><i class="bi bi-card-image fs-2 d-block mb-2 text-secondary"></i>Banner syarat penerimaan PPDB belum di-upload oleh Admin.</div>`
+                                }
+                            </div>
+
+                            <div class="yb-card p-4 border-top border-4 border-warning">
+                                <h6 class="fw-bold text-success mb-3"><i class="bi bi-download me-2"></i>Download Brosur &amp; Formulir Manual</h6>
+                                <div class="d-grid gap-2">
+                                    ${state.ppdbInfo.brochureFile
+                                        ? `<a href="${state.ppdbInfo.brochureFile.dataUrl}" download="${state.ppdbInfo.brochureFile.name}" class="btn btn-success btn-sm fw-bold rounded-pill py-2"><i class="bi bi-file-earmark-arrow-down me-1"></i> Download Brosur PPDB</a>`
+                                        : `<button type="button" class="btn btn-outline-secondary btn-sm rounded-pill py-2" disabled><i class="bi bi-file-earmark-x me-1"></i> Brosur Belum Tersedia</button>`
+                                    }
+                                    ${state.ppdbInfo.manualFormFile
+                                        ? `<a href="${state.ppdbInfo.manualFormFile.dataUrl}" download="${state.ppdbInfo.manualFormFile.name}" class="btn btn-warning text-dark btn-sm fw-bold rounded-pill py-2"><i class="bi bi-file-earmark-text me-1"></i> Download Formulir Manual</a>`
+                                        : `<button type="button" class="btn btn-outline-secondary btn-sm rounded-pill py-2" disabled><i class="bi bi-file-earmark-x me-1"></i> Formulir Manual Belum Tersedia</button>`
+                                    }
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -1876,6 +1926,28 @@
                             </div>
                         </form>
                     </div>
+
+                    <div class="yb-card p-3 bg-white border-warning border-opacity-50 mb-3">
+                        <h6 class="fw-bold text-success small mb-2"><i class="bi bi-cloud-arrow-up-fill me-1"></i>Pengaturan Banner Syarat, Brosur &amp; Formulir Manual PPDB</h6>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold mb-1">Banner Syarat PPDB (JPG/PNG)</label>
+                                <input type="file" accept="image/*" class="form-control form-control-sm" onchange="handlePPDBInfoUpload(event, 'bannerImage')">
+                                ${state.ppdbInfo.bannerImage ? `<div class="d-flex justify-content-between align-items-center mt-1"><span class="badge bg-success-subtle text-success">Sudah di-upload</span><button type="button" onclick="removePPDBInfoFile('bannerImage')" class="btn btn-link btn-sm text-danger p-0">Hapus</button></div>` : `<div class="small text-muted mt-1">Belum ada banner.</div>`}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold mb-1">File Brosur PPDB (PDF/Gambar)</label>
+                                <input type="file" accept=".pdf,image/*" class="form-control form-control-sm" onchange="handlePPDBInfoUpload(event, 'brochureFile')">
+                                ${state.ppdbInfo.brochureFile ? `<div class="d-flex justify-content-between align-items-center mt-1"><span class="badge bg-success-subtle text-success text-truncate" style="max-width:160px;">${state.ppdbInfo.brochureFile.name}</span><button type="button" onclick="removePPDBInfoFile('brochureFile')" class="btn btn-link btn-sm text-danger p-0">Hapus</button></div>` : `<div class="small text-muted mt-1">Belum ada brosur.</div>`}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold mb-1">File Formulir Manual (PDF/DOCX)</label>
+                                <input type="file" accept=".pdf,.doc,.docx" class="form-control form-control-sm" onchange="handlePPDBInfoUpload(event, 'manualFormFile')">
+                                ${state.ppdbInfo.manualFormFile ? `<div class="d-flex justify-content-between align-items-center mt-1"><span class="badge bg-success-subtle text-success text-truncate" style="max-width:160px;">${state.ppdbInfo.manualFormFile.name}</span><button type="button" onclick="removePPDBInfoFile('manualFormFile')" class="btn btn-link btn-sm text-danger p-0">Hapus</button></div>` : `<div class="small text-muted mt-1">Belum ada formulir manual.</div>`}
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="yb-card p-3 bg-white">
                         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                             <div class="d-flex align-items-center gap-2">
