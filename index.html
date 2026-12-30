@@ -15,10 +15,11 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
     <style>
         :root {
-            --yb-primary: #1d4ed8;
-            --yb-primary-dark: #1e40af;
-            --yb-accent: #38bdf8;
-            --yb-dark: #0f172a;
+            --yb-primary: #065f46;
+            --yb-primary-dark: #064e3b;
+            --yb-accent: #f59e0b;
+            --yb-accent-light: #fbbf24;
+            --yb-dark: #022c22;
             --yb-surface: #ffffff;
             --yb-bg: #f8fafc;
             --yb-border: #e2e8f0;
@@ -31,17 +32,17 @@
         }
         .yb-topbar {
             background-color: var(--yb-dark);
-            color: #cbd5e1;
+            color: #d1fae5;
             font-size: 0.78rem;
         }
-        .yb-topbar a { color: #e2e8f0; text-decoration: none; }
-        .yb-topbar a:hover { color: var(--yb-accent); }
+        .yb-topbar a { color: #fef3c7; text-decoration: none; }
+        .yb-topbar a:hover { color: var(--yb-accent-light); }
         .yb-navbar-main {
-            background-color: var(--yb-primary);
-            box-shadow: 0 4px 14px rgba(29, 78, 216, 0.15);
+            background: linear-gradient(90deg, #064e3b 0%, #047857 100%);
+            box-shadow: 0 4px 14px rgba(6, 78, 59, 0.22);
         }
         .yb-nav-link {
-            color: rgba(255, 255, 255, 0.92) !important;
+            color: rgba(255, 255, 255, 0.94) !important;
             font-weight: 500;
             font-size: 0.9rem;
             padding: 0.65rem 0.95rem !important;
@@ -50,8 +51,8 @@
             transition: background 0.2s;
         }
         .yb-nav-link:hover, .yb-nav-link.active {
-            background-color: rgba(255, 255, 255, 0.16);
-            color: #ffffff !important;
+            background-color: rgba(251, 191, 36, 0.22);
+            color: #fef3c7 !important;
         }
         .offcanvas.yb-offcanvas {
             z-index: 1055;
@@ -60,7 +61,7 @@
             overscroll-behavior: contain;
         }
         .yb-hero {
-            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%);
+            background: linear-gradient(135deg, #022c22 0%, #065f46 58%, #047857 100%);
             background-size: cover;
             background-position: center;
             color: #ffffff;
@@ -74,7 +75,7 @@
             top: -120px;
             width: 380px;
             height: 380px;
-            background: radial-gradient(circle, rgba(56, 189, 248, 0.28) 0%, transparent 70%);
+            background: radial-gradient(circle, rgba(245, 158, 11, 0.28) 0%, transparent 70%);
             pointer-events: none;
         }
         .yb-card {
@@ -164,8 +165,17 @@
             height: 110px;
             object-fit: cover;
             border-radius: 999px;
-            border: 4px solid #38bdf8;
+            border: 4px solid #f59e0b;
         }
+        .text-primary { color: var(--yb-primary) !important; }
+        .bg-primary { background-color: var(--yb-primary) !important; }
+        .btn-primary { background-color: var(--yb-primary); border-color: var(--yb-primary); }
+        .btn-primary:hover { background-color: var(--yb-primary-dark); border-color: var(--yb-primary-dark); }
+        .btn-outline-primary { color: var(--yb-primary); border-color: var(--yb-primary); }
+        .btn-outline-primary:hover { background-color: var(--yb-primary); border-color: var(--yb-primary); color: #fff; }
+        .text-info { color: var(--yb-accent-light) !important; }
+        .bg-info { background-color: var(--yb-accent-light) !important; }
+        .bg-primary-subtle { background-color: #d1fae5 !important; }
     </style>
 </head>
 <body>
@@ -475,7 +485,7 @@
             navItems: [
                 { label: 'Beranda', route: 'beranda' },
                 { label: 'Profil & Visi Misi', route: 'profil' },
-                { label: '7 Unit Lembaga', route: 'lembaga' },
+                { label: 'Lembaga', route: 'lembaga', isDropdown: true },
                 { label: 'Guru & Tendik', route: 'guru' },
                 { label: 'Statistik', route: 'statistik' },
                 { label: 'Berita', route: 'berita' },
@@ -533,14 +543,39 @@
             const primaryItems = state.navItems.slice(0, maxVisible);
             const overflowItems = state.navItems.slice(maxVisible);
 
-            let desktopHTML = primaryItems.map(item => `
-                <li class="nav-item">
-                    <a href="javascript:void(0)" onclick="navigatePublic('${item.route}')"
-                       class="nav-link yb-nav-link ${state.publicRoute === item.route ? 'active' : ''}">
-                       ${item.label}
-                    </a>
-                </li>
-            `).join('');
+            let desktopHTML = primaryItems.map(item => {
+                if (item.isDropdown) {
+                    return `
+                        <li class="nav-item dropdown">
+                            <a class="nav-link yb-nav-link dropdown-toggle ${state.publicRoute === 'lembaga' || state.publicRoute === 'unit_detail' ? 'active' : ''}"
+                               href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                ${item.label}
+                            </a>
+                            <ul class="dropdown-menu shadow border-0 rounded-3">
+                                <li><a class="dropdown-item py-2 fw-bold text-primary" href="javascript:void(0)" onclick="navigatePublic('lembaga')">Semua Lembaga</a></li>
+                                <li><hr class="dropdown-divider my-1"></li>
+                                ${state.units.map(u => `
+                                    <li>
+                                        <a class="dropdown-item py-2 d-flex align-items-center justify-content-between gap-3"
+                                           href="javascript:void(0)" onclick="openUnitSite('${u.code}')">
+                                            <span>${u.name}</span>
+                                            <span class="badge ${u.color} rounded-pill" style="font-size:0.65rem;">${u.code}</span>
+                                        </a>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </li>
+                    `;
+                }
+                return `
+                    <li class="nav-item">
+                        <a href="javascript:void(0)" onclick="navigatePublic('${item.route}')"
+                           class="nav-link yb-nav-link ${state.publicRoute === item.route ? 'active' : ''}">
+                           ${item.label}
+                        </a>
+                    </li>
+                `;
+            }).join('');
 
             if (overflowItems.length > 0) {
                 desktopHTML += `
@@ -556,6 +591,36 @@
                     </li>
                 `;
             }
+            desktopMenu.innerHTML = desktopHTML;
+
+            mobileList.innerHTML = state.navItems.map(item => {
+                if (item.isDropdown) {
+                    return `
+                        <div class="mb-1">
+                            <a class="list-group-item list-group-item-action border-0 rounded-3 d-flex justify-content-between align-items-center fw-semibold"
+                               data-bs-toggle="collapse" href="#mobileLembagaCollapse" role="button">
+                                <span>${item.label}</span>
+                                <i class="bi bi-chevron-down small"></i>
+                            </a>
+                            <div class="collapse ps-3 mt-1" id="mobileLembagaCollapse">
+                                ${state.units.map(u => `
+                                    <a href="javascript:void(0)" onclick="openUnitSite('${u.code}'); closeMobileDrawer();"
+                                       class="list-group-item list-group-item-action border-0 rounded-3 py-2 small">
+                                        &bull; ${u.name}
+                                    </a>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+                return `
+                    <a href="javascript:void(0)" onclick="navigatePublic('${item.route}'); closeMobileDrawer();"
+                       class="list-group-item list-group-item-action border-0 rounded-3 mb-1 ${state.publicRoute === item.route ? 'active bg-primary text-white' : ''}">
+                       ${item.label}
+                    </a>
+                `;
+            }).join('');
+        }
             desktopMenu.innerHTML = desktopHTML;
 
             mobileList.innerHTML = state.navItems.map(item => `
@@ -616,7 +681,7 @@
             const totalStudents = state.units.reduce((a, b) => a + b.students, 0);
             const totalTeachers = state.units.reduce((a, b) => a + b.teachers, 0);
             const heroBgStyle = state.identity.heroBanner
-                ? `background-image: linear-gradient(rgba(15,23,42,0.72), rgba(29,78,216,0.72)), url('${state.identity.heroBanner}');`
+                ? `background-image: linear-gradient(rgba(2,44,34,0.78), rgba(6,95,70,0.78)), url('${state.identity.heroBanner}');`
                 : '';
 
             el.innerHTML = `
@@ -630,14 +695,14 @@
                                 </span>
                                 <h1 class="display-5 fw-extrabold mb-3 lh-sm">Mencetak Generasi Qur'ani, Cerdas &amp; Berwawasan Global</h1>
                                 <p class="lead text-light opacity-75 mb-4">
-                                    Portal resmi <strong>${state.identity.name}</strong> yang mengintegrasikan 7 lembaga pendidikan: TK, MTs, MA, Pondok Pesantren, Diniyah, LKSA, dan TPQ.
+                                    Portal resmi <strong>${state.identity.name}</strong> — menaungi lembaga pendidikan dan sosial terpadu.
                                 </p>
                                 <div class="d-flex flex-wrap gap-2">
                                     <button onclick="navigatePublic('ppdb')" class="btn btn-warning btn-lg fw-bold rounded-pill px-4 text-dark">
                                         <i class="bi bi-pencil-square me-2"></i>Daftar PPDB Online
                                     </button>
                                     <button onclick="navigatePublic('lembaga')" class="btn btn-outline-light btn-lg rounded-pill px-4">
-                                        Jelajahi 7 Lembaga
+                                        Lihat Daftar Lembaga
                                     </button>
                                 </div>
                             </div>
@@ -660,7 +725,7 @@
                                         <div class="col-6">
                                             <div class="bg-dark bg-opacity-50 rounded-3 p-3">
                                                 <div class="fs-2 fw-extrabold text-white">7</div>
-                                                <div class="small text-info">Unit Lembaga</div>
+                                                <div class="small text-info">Lembaga</div>
                                             </div>
                                         </div>
                                         <div class="col-6">
@@ -704,37 +769,6 @@
                     </div>
                 </section>
 
-                <!-- 7 Unit Lembaga (Klik untuk masuk Mini-Web) -->
-                <section class="container pb-5">
-                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4">
-                        <div>
-                            <span class="text-primary fw-bold small text-uppercase">Ekosistem Pendidikan</span>
-                            <h2 class="fw-extrabold mb-0">7 Lembaga — Klik untuk Masuk Mini-Web</h2>
-                        </div>
-                        <button onclick="navigatePublic('lembaga')" class="btn btn-outline-primary btn-sm rounded-pill mt-2 mt-md-0">Lihat Semua Profil &rarr;</button>
-                    </div>
-                    <div class="row g-3">
-                        ${state.units.map(u => `
-                            <div class="col-md-6 col-lg-3">
-                                <div class="yb-card p-3 h-100 d-flex flex-column justify-content-between" style="cursor:pointer;" onclick="openUnitSite('${u.code}')">
-                                    <div>
-                                        <div class="d-flex justify-content-between align-items-center mb-2">
-                                            <span class="yb-unit-badge ${u.color}">${u.code}</span>
-                                            <span class="small text-primary fw-semibold">Buka Web &rarr;</span>
-                                        </div>
-                                        <h6 class="fw-bold mb-1">${u.name}</h6>
-                                        <p class="text-muted small mb-2">${u.desc}</p>
-                                    </div>
-                                    <div class="pt-2 border-top d-flex justify-content-between small fw-semibold text-secondary">
-                                        <span><i class="bi bi-people me-1 text-primary"></i>${u.students} Siswa</span>
-                                        <span><i class="bi bi-person-badge me-1 text-primary"></i>${u.teachers} Guru</span>
-                                    </div>
-                                </div>
-                            </div>
-                        `).join('')}
-                    </div>
-                </section>
-
                 <!-- Berita Terbaru -->
                 <section class="bg-white border-top border-bottom py-5">
                     <div class="container">
@@ -765,6 +799,30 @@
                                 </div>
                             `).join('')}
                         </div>
+                    </div>
+                </section>
+
+                <!-- Galeri Foto Kegiatan -->
+                <section class="container py-5">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2 class="fw-extrabold mb-0">Galeri Foto Kegiatan</h2>
+                        <button onclick="navigatePublic('galeri')" class="btn btn-outline-primary btn-sm rounded-pill px-3">Lihat Semua Galeri</button>
+                    </div>
+                    <div class="row g-4">
+                        ${state.galleries.map(g => `
+                            <div class="col-md-4">
+                                <div class="yb-card overflow-hidden h-100">
+                                    <img src="${g.image}" alt="${g.title}" class="gallery-thumb">
+                                    <div class="p-3">
+                                        <div class="d-flex justify-content-between small text-muted mb-1">
+                                            <span class="badge bg-primary-subtle text-primary rounded-pill">${g.unit}</span>
+                                            <span>${g.date}</span>
+                                        </div>
+                                        <h6 class="fw-bold mb-0">${g.title}</h6>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
                     </div>
                 </section>
             `;
