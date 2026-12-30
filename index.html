@@ -768,3 +768,66 @@
                 el.innerHTML = `<div class="yb-card p-4 bg-white"><div class="sql-code-box">-- Lihat file supabase/schema_postgresql.sql (31 Tabel + RLS)</div></div>`;
             }
         }
+
+        function uploadIdentityImg(e, field) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { state.identity[field] = ev.target.result; syncIdentityUI(); showToast('Gambar yayasan disimpan.'); }; r.readAsDataURL(f); }
+        function saveIdentity(e) { e.preventDefault(); state.identity.name = document.getElementById('edit-name').value.trim(); state.identity.accreditation = document.getElementById('edit-akreditasi').value.trim(); syncIdentityUI(); showToast('Identitas disimpan.'); }
+        function savePengurus(e) {
+            e.preventDefault();
+            const editId = document.getElementById('pg-edit-id').value;
+            const name = document.getElementById('pg-name').value.trim();
+            const role = document.getElementById('pg-role').value.trim();
+            const quote = document.getElementById('pg-quote').value.trim();
+            const f = document.getElementById('pg-file').files?.[0];
+            const done = photo => {
+                if (editId) { const i = state.pengurus.findIndex(x => x.id == editId); if (i !== -1) state.pengurus[i] = { ...state.pengurus[i], name, role, quote, photo: photo || state.pengurus[i].photo }; }
+                else state.pengurus.push({ id: Date.now(), name, role, quote, photo: photo || 'https://placehold.co/200x200/065f46/ffffff?text=Pengurus' });
+                navigateAdmin('pengurus_admin');
+            };
+            if (f) { const r = new FileReader(); r.onload = ev => done(ev.target.result); r.readAsDataURL(f); } else done(null);
+        }
+        function editPengurus(id) { const p = state.pengurus.find(x => x.id === id); if (!p) return; document.getElementById('pg-edit-id').value = p.id; document.getElementById('pg-name').value = p.name; document.getElementById('pg-role').value = p.role; document.getElementById('pg-quote').value = p.quote; }
+        function deletePengurus(id) { state.pengurus = state.pengurus.filter(x => x.id !== id); navigateAdmin('pengurus_admin'); }
+        function uploadUnitImg(e, idx, field) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { state.units[idx][field] = ev.target.result; showToast('Gambar unit disimpan.'); }; r.readAsDataURL(f); }
+        function saveUnit(e, idx) { e.preventDefault(); const u = state.units[idx]; u.name = document.getElementById(`u-name-${idx}`).value.trim(); u.accreditation = document.getElementById(`u-acc-${idx}`).value.trim(); u.students = Number(document.getElementById(`u-stu-${idx}`).value || 0); u.teachers = Number(document.getElementById(`u-tea-${idx}`).value || 0); u.vision = document.getElementById(`u-vis-${idx}`).value.trim(); u.mission = document.getElementById(`u-mis-${idx}`).value.trim(); showToast(`${u.code} disimpan.`); }
+        function addUnitStructure(e, idx) {
+            e.preventDefault();
+            const name = document.getElementById(`st-name-${idx}`).value.trim();
+            const role = document.getElementById(`st-role-${idx}`).value.trim();
+            const quote = document.getElementById(`st-quote-${idx}`).value.trim();
+            const f = document.getElementById(`st-file-${idx}`).files?.[0];
+            const done = photo => { state.units[idx].structure.push({ name, role, quote, photo: photo || 'https://placehold.co/200x200/065f46/ffffff?text=Pengurus' }); showToast(`Pengurus ditambahkan ke ${state.units[idx].code}.`); };
+            if (f) { const r = new FileReader(); r.onload = ev => done(ev.target.result); r.readAsDataURL(f); } else done(null);
+        }
+        function saveNews(e) { e.preventDefault(); state.news.unshift({ id: Date.now(), title: document.getElementById('n-title').value.trim(), unit: document.getElementById('n-unit').value, category: document.getElementById('n-cat').value, summary: document.getElementById('n-sum').value.trim(), date: '30 Des 2026', views: 0 }); showToast('Berita disimpan.'); navigateAdmin('news_admin'); }
+        function deleteNews(id) { state.news = state.news.filter(n => n.id !== id); navigateAdmin('news_admin'); }
+        function saveGallery(e) {
+            e.preventDefault();
+            const title = document.getElementById('g-title').value.trim();
+            const unit = document.getElementById('g-unit').value;
+            const f = document.getElementById('g-file').files?.[0];
+            const done = img => { state.galleries.unshift({ id: Date.now(), title, unit, date: '30 Des 2026', image: img || 'https://placehold.co/600x400/065f46/ffffff?text=Galeri' }); showToast('Foto disimpan.'); navigateAdmin('gallery_admin'); };
+            if (f) { const r = new FileReader(); r.onload = ev => done(ev.target.result); r.readAsDataURL(f); } else done(null);
+        }
+        function deleteGallery(id) { state.galleries = state.galleries.filter(g => g.id !== id); navigateAdmin('gallery_admin'); }
+        function saveNimArchiveSetting(e) { e.preventDefault(); state.nimEntryYear = document.getElementById('cfg-nim-year').value.trim().slice(-2) || '27'; state.nimLastSequence = parseInt(document.getElementById('cfg-nim-last-seq').value, 10) || 0; showToast('Urutan NIM disimpan.'); navigateAdmin('ppdb_admin'); }
+        function uploadPPDBInfo(e, field) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { state.ppdbInfo[field] = field === 'bannerImage' ? ev.target.result : { name: f.name, dataUrl: ev.target.result }; showToast('File PPDB disimpan.'); }; r.readAsDataURL(f); }
+        function openPPDBDetailModal(i) { const p = state.ppdbList[i]; if (!p) return; document.getElementById('ppdb-detail-modal-body').innerHTML = `<table class="table table-bordered table-sm"><tr><th>NIM</th><td>${p.nim}</td></tr><tr><th>No. Reg</th><td>${p.regNo}</td></tr><tr><th>Nama</th><td>${p.name}</td></tr><tr><th>NIK</th><td>${p.nik}</td></tr><tr><th>KK</th><td>${p.kk}</td></tr><tr><th>HP</th><td>${p.phone}</td></tr></table>`; bootstrap.Modal.getOrCreateInstance(document.getElementById('ppdbDetailModal')).show(); }
+        function deletePPDB(i) { state.ppdbList.splice(i, 1); navigateAdmin('ppdb_admin'); }
+        function exportPPDBCSV() { const csv = '\uFEFFNo_Reg;NIM;Nama;Unit;NIK;KK;HP\n' + state.ppdbList.map(p => `${p.regNo};${p.nim};${p.name};${p.unit};${p.nik};${p.kk};${p.phone}`).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = 'rekap-ppdb.csv'; a.click(); }
+        function exportPPDBPDF() { const w = window.open('', '_blank'); w.document.write(`<h3>Rekap PPDB</h3><table border="1" cellpadding="6"><tr><th>No. Reg</th><th>NIM</th><th>Nama</th><th>Unit</th></tr>${state.ppdbList.map(p => `<tr><td>${p.regNo}</td><td>${p.nim}</td><td>${p.name}</td><td>${p.unit}</td></tr>`).join('')}</table><script>window.print();<\/script>`); w.document.close(); }
+        function toggleTeacherDocPrivateFields() { document.getElementById('td-private-fields')?.classList.toggle('d-none', document.getElementById('td-category')?.value !== 'SK Privat Guru'); }
+        async function saveTeacherDoc(e) {
+            e.preventDefault();
+            const category = document.getElementById('td-category').value;
+            const isPrivate = category === 'SK Privat Guru';
+            const pin = isPrivate ? (document.getElementById('td-pin').value.trim() || String(Math.floor(100000 + Math.random() * 900000))) : '';
+            state.teacherDocs.unshift({ id: Date.now(), unit: document.getElementById('td-unit').value, category, visibility: isPrivate ? 'private_sk' : 'public_guru', title: document.getElementById('td-title').value.trim(), url: document.getElementById('td-url').value.trim(), file: await readFileAsDataURL('td-file'), teacherName: isPrivate ? document.getElementById('td-teacher-name').value.trim() : '', nuptk: isPrivate ? document.getElementById('td-nuptk').value.trim() : '', pin, date: new Date().toISOString().slice(0, 10) });
+            showToast('Berkas/Link guru disimpan.');
+            navigateAdmin('teacher_docs_admin');
+        }
+        function deleteTeacherDoc(id) { state.teacherDocs = state.teacherDocs.filter(d => d.id !== id); navigateAdmin('teacher_docs_admin'); }
+
+        window.onload = function () { syncIdentityUI(); navigatePublic('beranda'); };
+    </script>
+</body>
+</html>
