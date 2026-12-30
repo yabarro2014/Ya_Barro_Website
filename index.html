@@ -406,9 +406,9 @@
                 password: 'yabarro2026'
             },
             pengurus: [
-                { id: 1, name: 'TGH. Lalu Abdul Qadir', role: 'Ketua Yayasan & Pengasuh Ponpes', quote: 'Membangun peradaban melalui ilmu, akhlak mulia, dan Al-Qur\'an.', photo: 'https://placehold.co/200x200/1d4ed8/ffffff?text=Ketua' },
-                { id: 2, name: 'H. Muhammad Fauzi, M.Pd.', role: 'Sekretaris Yayasan & Kepala MTs', quote: 'Sinergi seluruh unit lembaga demi mutu pendidikan terbaik.', photo: 'https://placehold.co/200x200/0f172a/38bdf8?text=Sekretaris' },
-                { id: 3, name: 'Dr. Ahmad Zainuddin, M.Ag.', role: 'Bendahara & Kepala MA Ya-Barro', quote: 'Transparansi dan amanah adalah pondasi keberkahan yayasan.', photo: 'https://placehold.co/200x200/1e3a8a/ffffff?text=Bendahara' }
+                { id: 1, name: 'TGH. Lalu Abdul Qadir', role: 'Ketua Yayasan & Pengasuh Ponpes', quote: 'Membangun peradaban melalui ilmu, akhlak mulia, dan Al-Qur\'an.', photo: 'https://placehold.co/200x200/065f46/ffffff?text=Ketua' },
+                { id: 2, name: 'H. Muhammad Fauzi, M.Pd.', role: 'Sekretaris Yayasan & Kepala MTs', quote: 'Sinergi seluruh unit lembaga demi mutu pendidikan terbaik.', photo: 'https://placehold.co/200x200/022c22/fbbf24?text=Sekretaris' },
+                { id: 3, name: 'Dr. Ahmad Zainuddin, M.Ag.', role: 'Bendahara & Kepala MA Ya-Barro', quote: 'Transparansi dan amanah adalah pondasi keberkahan yayasan.', photo: 'https://placehold.co/200x200/047857/ffffff?text=Bendahara' }
             ],
             units: [
                 {
@@ -462,9 +462,9 @@
                 }
             ],
             galleries: [
-                { id: 1, title: 'Kegiatan Khotmil Qur\'an Akbar 2026', unit: 'PONPES', date: '20 Des 2026', image: 'https://placehold.co/600x400/1d4ed8/ffffff?text=Khotmil+Quran' },
-                { id: 2, title: 'Juara 1 Kompetisi Sains Madrasah', unit: 'MA', date: '28 Des 2026', image: 'https://placehold.co/600x400/0f172a/38bdf8?text=Prestasi+KSM' },
-                { id: 3, title: 'Pentas Seni & Kreasi Anak TK', unit: 'TK', date: '15 Des 2026', image: 'https://placehold.co/600x400/f59e0b/0f172a?text=Pentas+TK' }
+                { id: 1, title: 'Kegiatan Khotmil Qur\'an Akbar 2026', unit: 'PONPES', date: '20 Des 2026', image: 'https://placehold.co/600x400/065f46/ffffff?text=Khotmil+Quran' },
+                { id: 2, title: 'Juara 1 Kompetisi Sains Madrasah', unit: 'MA', date: '28 Des 2026', image: 'https://placehold.co/600x400/022c22/fbbf24?text=Prestasi+KSM' },
+                { id: 3, title: 'Pentas Seni & Kreasi Anak TK', unit: 'TK', date: '15 Des 2026', image: 'https://placehold.co/600x400/f59e0b/022c22?text=Pentas+TK' }
             ],
             news: [
                 { id: 1, title: 'Santri MA Ya-Barro Raih Juara 1 Kompetisi Sains Madrasah Tingkat Provinsi', unit: 'MA', date: '28 Des 2026', category: 'Prestasi', views: 412, summary: 'Prestasi gemilang kembali ditorehkan oleh santri Ya-Barro dalam ajang KSM NTB 2026 cabang Biologi Terintegrasi.' },
@@ -620,15 +620,6 @@
                     </a>
                 `;
             }).join('');
-        }
-            desktopMenu.innerHTML = desktopHTML;
-
-            mobileList.innerHTML = state.navItems.map(item => `
-                <a href="javascript:void(0)" onclick="navigatePublic('${item.route}'); closeMobileDrawer();"
-                   class="list-group-item list-group-item-action border-0 rounded-3 mb-1 ${state.publicRoute === item.route ? 'active bg-primary text-white' : ''}">
-                   ${item.label}
-                </a>
-            `).join('');
         }
 
         function syncIdentityUI() {
@@ -833,7 +824,7 @@
             const unitNews = state.news.filter(n => n.unit === u.code);
             const unitGalleries = state.galleries.filter(g => g.unit === u.code);
             const bannerBg = u.banner
-                ? `background-image: linear-gradient(rgba(15,23,42,0.72), rgba(29,78,216,0.72)), url('${u.banner}'); background-size: cover; background-position: center;`
+                ? `background-image: linear-gradient(rgba(2,44,34,0.75), rgba(6,95,70,0.75)), url('${u.banner}'); background-size: cover; background-position: center;`
                 : '';
 
             el.innerHTML = `
@@ -866,8 +857,8 @@
                             </div>
                         </div>
                         <div class="col-md-6">
-                            <div class="yb-card p-4 h-100 border-start border-4 border-info">
-                                <h5 class="fw-bold text-info mb-2"><i class="bi bi-bullseye me-2"></i>Misi ${u.name}</h5>
+                            <div class="yb-card p-4 h-100 border-start border-4 border-warning">
+                                <h5 class="fw-bold text-warning mb-2"><i class="bi bi-bullseye me-2"></i>Misi ${u.name}</h5>
                                 <p class="mb-0 text-muted">${u.mission}</p>
                             </div>
                         </div>
@@ -910,7 +901,7 @@
         function renderLembaga(el) {
             el.innerHTML = `
                 <div class="container py-5">
-                    <h2 class="fw-extrabold mb-2">Profil 7 Unit Lembaga Yayasan</h2>
+                    <h2 class="fw-extrabold mb-2">Profil Lembaga Yayasan</h2>
                     <p class="text-muted mb-4">Klik kartu lembaga mana saja untuk membuka halaman <strong>Mini-Web Lembaga</strong> lengkap dengan Visi Misi, Berita, dan Galeri khusus.</p>
                     <div class="row g-4">
                         ${state.units.map(u => `
@@ -1046,7 +1037,7 @@
                             datasets: [{
                                 label: 'Jumlah Santri / Siswa',
                                 data: state.units.map(u => u.students),
-                                backgroundColor: '#1d4ed8',
+                                backgroundColor: '#065f46',
                                 borderRadius: 8
                             }]
                         },
@@ -1237,7 +1228,7 @@
                 { id: 'dashboard', icon: 'bi-speedometer2', label: '1. Dashboard KPI' },
                 { id: 'identity', icon: 'bi-building-gear', label: '2. Identitas & Banner Yayasan' },
                 { id: 'pengurus_admin', icon: 'bi-people-fill', label: 'Pengurus Yayasan (Slider)' },
-                { id: 'units_admin', icon: 'bi-diagram-3', label: '3. 7 Lembaga (Logo & Banner)' },
+                { id: 'units_admin', icon: 'bi-diagram-3', label: '3. Lembaga (Logo & Banner)' },
                 { id: 'news_admin', icon: 'bi-newspaper', label: '7. Kelola Berita (CRUD)' },
                 { id: 'gallery_admin', icon: 'bi-images', label: '18. Kelola Galeri (CRUD)' },
                 { id: 'ppdb_admin', icon: 'bi-person-check', label: '21. Verifikasi PPDB' },
@@ -1277,7 +1268,7 @@
                     if (ctx) {
                         new Chart(ctx, {
                             type: 'bar',
-                            data: { labels: state.units.map(u => u.code), datasets: [{ label: 'Siswa', data: state.units.map(u => u.students), backgroundColor: '#1d4ed8', borderRadius: 6 }] },
+                            data: { labels: state.units.map(u => u.code), datasets: [{ label: 'Siswa', data: state.units.map(u => u.students), backgroundColor: '#065f46', borderRadius: 6 }] },
                             options: { responsive: true, plugins: { legend: { display: false } } }
                         });
                     }
@@ -1352,7 +1343,7 @@
                     </div>
                 `;
             } else if (route === 'units_admin') {
-                title.textContent = 'Identitas 7 Lembaga (Upload Logo, Banner & Visi Misi)';
+                title.textContent = 'Identitas Lembaga (Upload Logo, Banner & Visi Misi)';
                 el.innerHTML = `
                     <div class="row g-3">
                         ${state.units.map((u, idx) => `
@@ -1564,7 +1555,7 @@
             const quote = document.getElementById('pg-quote').value.trim();
             const fileInput = document.getElementById('pg-file');
             const finish = (photo) => {
-                state.pengurus.push({ id: Date.now(), name, role, quote, photo: photo || 'https://placehold.co/200x200/1d4ed8/ffffff?text=Pengurus' });
+                state.pengurus.push({ id: Date.now(), name, role, quote, photo: photo || 'https://placehold.co/200x200/065f46/ffffff?text=Pengurus' });
                 showToast('Pengurus baru ditambahkan ke slider Beranda!');
                 navigateAdmin('pengurus_admin');
             };
@@ -1669,7 +1660,7 @@
                 } else {
                     state.galleries.unshift({
                         id: Date.now(), title, unit, date: '30 Des 2026',
-                        image: imgSrc || 'https://placehold.co/600x400/1d4ed8/ffffff?text=Galeri+Ya-Barro'
+                        image: imgSrc || 'https://placehold.co/600x400/065f46/ffffff?text=Galeri+Ya-Barro'
                     });
                     showToast('Foto galeri baru berhasil ditambahkan!');
                 }
