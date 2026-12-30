@@ -967,20 +967,19 @@
                 : '';
 
             el.innerHTML = `
-                <section class="yb-banner-ponpes py-4">
+                <section class="yb-banner-ponpes py-3 py-lg-4">
                     <div class="yb-banner-bg-left" style="${leftBgStyle}"></div>
                     <div class="yb-banner-bg-right" style="${rightBgStyle}"></div>
-                    <div class="container py-3 position-relative" style="z-index:3;">
+                    <div class="container-fluid px-3 px-lg-4 py-2 position-relative d-flex flex-column justify-content-between align-items-start" style="z-index:3;">
                         <button onclick="navigatePublic('beranda')" class="btn btn-sm btn-outline-light rounded-pill mb-3">&larr; Kembali ke Portal Induk Yayasan</button>
-                        <div class="d-flex flex-wrap align-items-center gap-3">
+                        <div class="d-flex flex-column align-items-start gap-2">
                             ${u.logo
                                 ? `<img src="${u.logo}" alt="Logo ${u.name}" style="width:82px;height:82px;object-fit:cover;border-radius:1rem;border:3px solid #facc15;" class="bg-white shadow">`
                                 : `<div class="bg-success text-white fw-extrabold rounded-4 d-flex align-items-center justify-content-center shadow" style="width:82px;height:82px;font-size:1.6rem;border:3px solid #facc15;">${u.code}</div>`
                             }
-                            <div class="yb-hero-text-shadow">
-                                <span class="badge ${u.color} rounded-pill mb-1">MINI-WEB LEMBAGA</span>
-                                <h1 class="fw-extrabold mb-1 text-white">${u.name}</h1>
-                                <p class="mb-0 text-light">Akreditasi: <strong class="text-warning">${u.accreditation || '-'}</strong> &bull; ${u.students || 0} Siswa &bull; ${u.teachers || 0} Pengajar</p>
+                            <div class="yb-hero-text-shadow mt-1">
+                                <h2 class="fs-3 fw-extrabold mb-1 text-white">${u.name}</h2>
+                                <p class="mb-0 small text-light">Akreditasi: <strong class="text-warning">${u.accreditation || '-'}</strong> &bull; ${u.students || 0} Siswa &bull; ${u.teachers || 0} Pengajar</p>
                             </div>
                         </div>
                     </div>
