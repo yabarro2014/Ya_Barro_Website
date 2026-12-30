@@ -548,6 +548,11 @@
                 { id: 2, title: 'Kalender Pendidikan Yayasan Semester Genap', type: 'PDF', size: '1.1 MB', downloads: 198 },
                 { id: 3, title: 'Formulir Surat Keterangan Sehat Santri Baru', type: 'DOCX', size: '450 KB', downloads: 276 }
             ],
+            teacherDocs: [
+                { id: 101, unit: 'MA', category: 'Jadwal / Edaran', visibility: 'public_guru', title: 'Jadwal Pelajaran Semester Genap MA', url: '', file: null, date: '30 Des 2026' },
+                { id: 102, unit: 'MA', category: 'Link Ujian Online', visibility: 'public_guru', title: 'Portal CBT / Ujian Online MA', url: 'https://forms.google.com', file: null, date: '30 Des 2026' },
+                { id: 103, unit: 'MA', category: 'SK Privat Guru', visibility: 'private_sk', title: 'SK Pengangkatan Guru Tetap 2027', teacherName: 'Contoh Guru MA', nuptk: '1234567890', pin: '112233', url: '', file: null, date: '30 Des 2026' }
+            ],
             ppdbList: [
                 { regNo: 'YB-2027-001', nim: '270001', pin: '482910', name: 'Ahmad Rizki Pratama', unit: 'MA', gender: 'L', path: 'Prestasi', status: 'Lulus seleksi', date: '2026-12-26', phone: '081234567890' },
                 { regNo: 'YB-2027-002', nim: '270002', pin: '739104', name: 'Siti Nurhaliza', unit: 'MTs', gender: 'P', path: 'Reguler', status: 'Menunggu verifikasi', date: '2026-12-27', phone: '085234567891' },
@@ -560,8 +565,8 @@
                 manualFormFile: null
             },
             ppdbCounter: 4,
-            nimEntryYear: '27', // 2 digit tahun masuk (misal '27' untuk 2027)
-            nimLastSequence: 4, // Nomor urut terakhir dari arsip madrasah
+            nimEntryYear: '27',
+            nimLastSequence: 4,
             navItems: [
                 { label: 'Beranda', route: 'beranda' },
                 { label: 'Profil & Visi Misi', route: 'profil' },
@@ -1004,12 +1009,8 @@
             const u = state.units.find(item => item.code === code) || state.units[0];
             const unitNews = state.news.filter(n => n.unit === u.code);
             const unitGalleries = state.galleries.filter(g => g.unit === u.code);
-            const leftBgStyle = u.banner
-                ? `background-image: url('${u.banner}');`
-                : '';
-            const rightBgStyle = u.bannerRight
-                ? `background-image: url('${u.bannerRight}');`
-                : '';
+            const leftBgStyle = u.banner ? `background-image: url('${u.banner}');` : '';
+            const rightBgStyle = u.bannerRight ? `background-image: url('${u.bannerRight}');` : '';
 
             el.innerHTML = `
                 <section class="yb-banner-ponpes py-3 py-lg-4">
@@ -1094,6 +1095,29 @@
                                 </div>
                             </div>
                         `).join('') : `<div class="col-12"><div class="alert alert-light border">Belum ada foto galeri khusus untuk ${u.name}.</div></div>`}
+                    </div>
+
+                    <div class="row g-4 mt-5">
+                        <div class="col-lg-6">
+                            <div class="yb-card p-4 border-top border-4 border-success h-100">
+                                <h5 class="fw-bold text-success mb-3"><i class="bi bi-folder2-open me-2"></i>Ruang Guru: Jadwal &amp; Link Ujian (${u.code})</h5>
+                                ${renderPublicTeacherDocsHTML(u.code)}
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="yb-card p-4 border-top border-4 border-warning h-100">
+                                <h5 class="fw-bold text-dark mb-2"><i class="bi bi-shield-lock-fill text-warning me-2"></i>Download SK Privat Guru</h5>
+                                <p class="small text-muted mb-3">SK bersifat rahasia. Masukkan <strong>NUPTK</strong> dan <strong>PIN 6-digit</strong> untuk membuka unduhan SK Anda.</p>
+                                <form onsubmit="verifyTeacherSKAccess(event, '${u.code}')" class="d-grid gap-2">
+                                    <input type="text" id="sk-nuptk-${u.code}" class="form-control form-control-sm" placeholder="NUPTK (contoh MA: 1234567890)" required>
+                                    <input type="text" id="sk-pin-${u.code}" class="form-control form-control-sm" placeholder="PIN 6-digit (contoh MA: 112233)" maxlength="6" required>
+                                    <button type="submit" class="btn btn-warning text-dark fw-bold btn-sm rounded-pill py-2">
+                                        <i class="bi bi-unlock-fill me-1"></i> Buka Akses SK Saya
+                                    </button>
+                                </form>
+                                <div id="sk-result-${u.code}" class="mt-3"></div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             `;
@@ -1685,6 +1709,7 @@
                 { id: 'news_admin', icon: 'bi-newspaper', label: 'Kelola Berita' },
                 { id: 'gallery_admin', icon: 'bi-images', label: 'Kelola Galeri' },
                 { id: 'ppdb_admin', icon: 'bi-person-check', label: 'Verifikasi PPDB' },
+                { id: 'teacher_docs_admin', icon: 'bi-folder-symlink', label: 'Berkas & Link Guru' },
                 { id: 'schema_sql', icon: 'bi-database-fill-lock', label: 'Skema Database' }
             ];
             document.getElementById('admin-sidebar-menu').innerHTML = menu.map(m => `
@@ -1979,6 +2004,73 @@
                                     <tr><th>No. Reg / NIM</th><th>Nama &amp; WA</th><th>Unit / Jalur</th><th>Status</th><th>Detail</th><th>Catatan Verifikasi</th><th>Ubah Status</th><th class="text-center">Hapus</th></tr>
                                 </thead>
                                 <tbody id="admin-ppdb-tbody">${renderPPDBAdminRows('ALL')}</tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            } else if (route === 'teacher_docs_admin') {
+                title.textContent = 'Berkas, Link Ujian & SK Privat Guru (Per Lembaga)';
+                el.innerHTML = `
+                    <div class="yb-card p-4 bg-white mb-4">
+                        <h6 class="fw-bold text-success mb-3"><i class="bi bi-cloud-upload me-2"></i>Upload Berkas / Link Ujian / SK Privat</h6>
+                        <form onsubmit="saveTeacherDoc(event)" class="row g-3">
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold">Pilih Lembaga</label>
+                                <select id="td-unit" class="form-select form-select-sm" required>
+                                    ${state.units.map(u => `<option value="${u.code}">${u.name} (${u.code})</option>`).join('')}
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold">Kategori</label>
+                                <select id="td-category" class="form-select form-select-sm" onchange="toggleTeacherDocPrivateFields()" required>
+                                    <option value="Jadwal / Edaran">Jadwal / Edaran (Publik Guru)</option>
+                                    <option value="Link Ujian Online">Link Ujian Online (Publik Guru)</option>
+                                    <option value="SK Privat Guru">SK Privat Guru (Terproteksi)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Judul Berkas / Link</label>
+                                <input type="text" id="td-title" class="form-control form-control-sm" placeholder="Contoh: Jadwal UTS Genap / SK Mengajar 2027" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Link Ujian Online (Opsional)</label>
+                                <input type="url" id="td-url" class="form-control form-control-sm" placeholder="https://...">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Upload File (PDF/DOCX/Gambar)</label>
+                                <input type="file" id="td-file" accept=".pdf,.doc,.docx,.xls,.xlsx,image/*" class="form-control form-control-sm">
+                            </div>
+                            <div id="td-private-fields" class="col-12 d-none">
+                                <div class="row g-2 p-3 rounded-3 bg-warning bg-opacity-10 border border-warning">
+                                    <div class="col-12 small fw-bold text-dark"><i class="bi bi-shield-lock me-1"></i>Pengaturan Akses Privat SK Guru</div>
+                                    <div class="col-md-4"><input type="text" id="td-teacher-name" class="form-control form-control-sm" placeholder="Nama Guru Pemilik SK"></div>
+                                    <div class="col-md-4"><input type="text" id="td-nuptk" class="form-control form-control-sm" placeholder="NUPTK Guru"></div>
+                                    <div class="col-md-4"><input type="text" id="td-pin" class="form-control form-control-sm" placeholder="PIN 6-digit (kosongkan = auto)" maxlength="6"></div>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-success btn-sm rounded-pill px-4 fw-bold">
+                                    <i class="bi bi-save me-1"></i> Simpan Berkas / Link
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="yb-card p-3 bg-white">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light"><tr><th>Unit</th><th>Kategori</th><th>Judul</th><th>Akses / Kredensial</th><th>Tanggal</th><th class="text-end">Hapus</th></tr></thead>
+                                <tbody>
+                                    ${state.teacherDocs.map(d => `
+                                        <tr>
+                                            <td><span class="badge bg-success">${d.unit}</span></td>
+                                            <td class="small fw-semibold">${d.category}</td>
+                                            <td class="small">${d.title}</td>
+                                            <td class="small">${d.visibility === 'private_sk' ? `<span class="badge bg-warning text-dark">Privat</span> NUPTK: <code>${d.nuptk}</code> &bull; PIN: <code>${d.pin}</code>` : `<span class="badge bg-info text-dark">Umum Guru</span>`}</td>
+                                            <td class="small text-muted">${d.date}</td>
+                                            <td class="text-end"><button onclick="deleteTeacherDoc(${d.id})" class="btn btn-sm btn-outline-danger rounded-pill"><i class="bi bi-trash"></i></button></td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
                             </table>
                         </div>
                     </div>
@@ -2367,6 +2459,78 @@
             state.galleries = state.galleries.filter(g => g.id !== id);
             navigateAdmin('gallery_admin');
             showToast('Foto galeri berhasil dihapus.', 'warning');
+        }
+
+        function renderPublicTeacherDocsHTML(unitCode) {
+            const docs = (state.teacherDocs || []).filter(d => d.unit === unitCode && d.visibility === 'public_guru');
+            if (!docs.length) return `<div class="alert alert-light border small mb-0">Belum ada jadwal atau link ujian untuk ${unitCode}.</div>`;
+            return `<div class="list-group list-group-flush">${docs.map(d => `
+                <div class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2">
+                    <div>
+                        <span class="badge bg-success rounded-pill mb-1">${d.category}</span>
+                        <div class="fw-bold small">${d.title}</div>
+                        <div class="text-muted" style="font-size:0.75rem;">${d.date}</div>
+                    </div>
+                    ${d.url
+                        ? `<a href="${d.url}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary rounded-pill px-3 text-nowrap"><i class="bi bi-box-arrow-up-right me-1"></i>Buka</a>`
+                        : (d.file
+                            ? `<a href="${d.file.dataUrl}" download="${d.file.name}" class="btn btn-sm btn-success rounded-pill px-3 text-nowrap"><i class="bi bi-download me-1"></i>Unduh</a>`
+                            : `<span class="badge bg-light text-muted border">Contoh</span>`)
+                    }
+                </div>
+            `).join('')}</div>`;
+        }
+
+        function verifyTeacherSKAccess(e, unitCode) {
+            e.preventDefault();
+            const nuptk = document.getElementById(`sk-nuptk-${unitCode}`).value.trim();
+            const pin = document.getElementById(`sk-pin-${unitCode}`).value.trim();
+            const box = document.getElementById(`sk-result-${unitCode}`);
+            const found = (state.teacherDocs || []).filter(d => d.unit === unitCode && d.visibility === 'private_sk' && d.nuptk === nuptk && d.pin === pin);
+            if (!found.length) {
+                box.innerHTML = `<div class="alert alert-danger small mb-0 rounded-3">NUPTK atau PIN tidak cocok untuk unit ${unitCode}.</div>`;
+                return;
+            }
+            box.innerHTML = found.map(d => `
+                <div class="bg-success bg-opacity-10 border border-success rounded-3 p-3 mb-2">
+                    <div class="small fw-bold text-success">${d.title}</div>
+                    <div class="text-muted" style="font-size:0.75rem;">Guru: ${d.teacherName || '-'} &bull; NUPTK: ${d.nuptk}</div>
+                    ${d.file
+                        ? `<a href="${d.file.dataUrl}" download="${d.file.name}" class="btn btn-sm btn-success rounded-pill w-100 mt-2"><i class="bi bi-download me-1"></i>Download SK (${d.file.name})</a>`
+                        : `<div class="small text-muted mt-1">Dokumen SK contoh (belum ada file terlampir).</div>`
+                    }
+                </div>
+            `).join('');
+        }
+
+        function toggleTeacherDocPrivateFields() {
+            const cat = document.getElementById('td-category')?.value;
+            document.getElementById('td-private-fields')?.classList.toggle('d-none', cat !== 'SK Privat Guru');
+        }
+
+        async function saveTeacherDoc(e) {
+            e.preventDefault();
+            const unit = document.getElementById('td-unit').value;
+            const category = document.getElementById('td-category').value;
+            const isPrivate = category === 'SK Privat Guru';
+            const title = document.getElementById('td-title').value.trim();
+            const url = document.getElementById('td-url').value.trim();
+            const file = await readFileAsDataURL('td-file');
+            const teacherName = isPrivate ? (document.getElementById('td-teacher-name')?.value || '').trim() : '';
+            const nuptk = isPrivate ? (document.getElementById('td-nuptk')?.value || '').trim() : '';
+            const pin = isPrivate ? ((document.getElementById('td-pin')?.value || '').trim() || String(Math.floor(100000 + Math.random() * 900000))) : '';
+            state.teacherDocs.unshift({
+                id: Date.now(), unit, category, visibility: isPrivate ? 'private_sk' : 'public_guru',
+                title, url, file, teacherName, nuptk, pin, date: new Date().toISOString().slice(0, 10)
+            });
+            showToast(`Berkas/Link "${title}" untuk unit ${unit} berhasil disimpan!`);
+            navigateAdmin('teacher_docs_admin');
+        }
+
+        function deleteTeacherDoc(id) {
+            state.teacherDocs = state.teacherDocs.filter(d => d.id !== id);
+            showToast('Berkas/Link guru dihapus.', 'warning');
+            navigateAdmin('teacher_docs_admin');
         }
 
         window.onload = function () {
