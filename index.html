@@ -549,11 +549,12 @@
                 { id: 3, title: 'Formulir Surat Keterangan Sehat Santri Baru', type: 'DOCX', size: '450 KB', downloads: 276 }
             ],
             ppdbList: [
-                { regNo: 'YB-2027-001', pin: '482910', name: 'Ahmad Rizki Pratama', unit: 'MA', gender: 'L', path: 'Prestasi', status: 'Lulus seleksi', date: '2026-12-26', phone: '081234567890' },
-                { regNo: 'YB-2027-002', pin: '739104', name: 'Siti Nurhaliza', unit: 'MTs', gender: 'P', path: 'Reguler', status: 'Menunggu verifikasi', date: '2026-12-27', phone: '085234567891' },
-                { regNo: 'YB-2027-003', pin: '192837', name: 'Lalu Muhammad Iqbal', unit: 'PONPES', gender: 'L', path: 'Tahfidz', status: 'Terverifikasi', date: '2026-12-28', phone: '087834567892' },
-                { regNo: 'YB-2027-004', pin: '554012', name: 'Baiq Aulia Rahma', unit: 'TK', gender: 'P', path: 'Reguler', status: 'Perlu perbaikan dokumen', date: '2026-12-29', phone: '081934567893' }
+                { regNo: 'YB-2027-001', nim: '2027-0001', pin: '482910', name: 'Ahmad Rizki Pratama', unit: 'MA', gender: 'L', path: 'Prestasi', status: 'Lulus seleksi', date: '2026-12-26', phone: '081234567890' },
+                { regNo: 'YB-2027-002', nim: '2027-0002', pin: '739104', name: 'Siti Nurhaliza', unit: 'MTs', gender: 'P', path: 'Reguler', status: 'Menunggu verifikasi', date: '2026-12-27', phone: '085234567891' },
+                { regNo: 'YB-2027-003', nim: '2027-0003', pin: '192837', name: 'Lalu Muhammad Iqbal', unit: 'PONPES', gender: 'L', path: 'Tahfidz', status: 'Terverifikasi', date: '2026-12-28', phone: '087834567892' },
+                { regNo: 'YB-2027-004', nim: '2027-0004', pin: '554012', name: 'Baiq Aulia Rahma', unit: 'TK', gender: 'P', path: 'Reguler', status: 'Perlu perbaikan dokumen', date: '2026-12-29', phone: '081934567893' }
             ],
+            ppdbCounter: 4,
             navItems: [
                 { label: 'Beranda', route: 'beranda' },
                 { label: 'Profil & Visi Misi', route: 'profil' },
@@ -567,6 +568,13 @@
                 { label: 'Kontak', route: 'kontak' }
             ]
         };
+
+        function generateNextPPDBNumbers() {
+            const nextSeq = state.ppdbCounter + 1;
+            const regNo = `YB-2027-${String(nextSeq).padStart(3, '0')}`;
+            const nim = `2027-${String(nextSeq).padStart(4, '0')}`;
+            return { nextSeq, regNo, nim };
+        }
 
         function showToast(message, type = 'success') {
             const container = document.getElementById('yb-toast-container');
@@ -1144,6 +1152,7 @@
         }
 
         function renderPPDBPublic(el) {
+            const nextInfo = generateNextPPDBNumbers();
             el.innerHTML = `
                 <div class="container py-5">
                     <div class="text-center max-w-2xl mx-auto mb-4">
@@ -1154,9 +1163,22 @@
                     <div class="row g-4">
                         <div class="col-lg-8">
                             <div class="yb-card p-4">
-                                <h5 class="fw-bold text-success mb-3"><i class="bi bi-pencil-square text-warning me-2"></i>Formulir Pendaftaran Baru Lengkap</h5>
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                                    <h5 class="fw-bold text-success mb-0"><i class="bi bi-pencil-square text-warning me-2"></i>Formulir Pendaftaran Baru Lengkap</h5>
+                                    <span class="badge bg-success-subtle text-success border border-success px-3 py-2 rounded-pill">
+                                        NIM Otomatis: <strong id="preview-nim-badge">${nextInfo.nim}</strong>
+                                    </span>
+                                </div>
                                 <form onsubmit="submitPPDBForm(event)" class="row g-3">
-                                    <div class="col-12"><h6 class="fw-bold text-success border-bottom pb-1 mb-1">1. Data Pilihan Pendaftaran</h6></div>
+                                    <div class="col-12"><h6 class="fw-bold text-success border-bottom pb-1 mb-1">1. Data Pilihan Pendaftaran &amp; NIM Otomatis</h6></div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold">NIM / Nomor Induk Madrasah (Otomatis)</label>
+                                        <input type="text" id="ppdb-nim" class="form-control form-control-sm bg-light fw-bold text-success" value="${nextInfo.nim}" readonly>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold">No. Pendaftaran (Otomatis)</label>
+                                        <input type="text" id="ppdb-reg-preview" class="form-control form-control-sm bg-light fw-bold text-muted" value="${nextInfo.regNo}" readonly>
+                                    </div>
                                     <div class="col-md-6">
                                         <label class="form-label small fw-semibold">Unit Lembaga Tujuan *</label>
                                         <select id="ppdb-unit" class="form-select form-select-sm" required>
@@ -1420,13 +1442,15 @@
                 readFileAsDataURL('ppdb-file-extra')
             ]);
 
-            const num = String(state.ppdbList.length + 1).padStart(3, '0');
-            const regNo = `YB-2027-${num}`;
+            const gen = generateNextPPDBNumbers();
+            state.ppdbCounter = gen.nextSeq;
+            const regNo = gen.regNo;
+            const nim = gen.nim;
             const pin = String(Math.floor(100000 + Math.random() * 900000));
             const today = new Date().toISOString().slice(0, 10);
 
             state.ppdbList.unshift({
-                regNo, pin, name, unit, gender, path, regType, program,
+                regNo, nim, pin, name, unit, gender, path, regType, program,
                 nik, nisn, kk, pob, dob, childOrder, siblings, phone, address,
                 prevSchool, prevNpsn, gradYear,
                 fatherName, fatherJob, fatherPhone, motherName, motherJob, motherPhone,
@@ -1442,6 +1466,7 @@
                     <h6 class="fw-bold mb-1"><i class="bi bi-check-circle-fill me-1"></i>Pendaftaran Berhasil Dikirim!</h6>
                     <div class="small mb-2">
                         Nama: <strong>${name}</strong> &bull; Unit: <strong>${unit} (${path})</strong><br>
+                        NIM (No. Induk Madrasah): <strong class="fs-6 text-success">${nim}</strong><br>
                         Nomor Pendaftaran: <strong class="fs-6">${regNo}</strong> &bull; PIN: <strong class="fs-6">${pin}</strong>
                     </div>
                     <button type="button" onclick="printPPDBCard('${regNo}')" class="btn btn-sm btn-warning text-dark fw-bold rounded-pill px-3">
@@ -1450,7 +1475,14 @@
                 </div>
             `;
             e.target.reset();
-            showToast(`Pendaftaran ${name} berhasil dengan nomor ${regNo}`);
+            const after = generateNextPPDBNumbers();
+            const nimInput = document.getElementById('ppdb-nim');
+            const regPreview = document.getElementById('ppdb-reg-preview');
+            const badge = document.getElementById('preview-nim-badge');
+            if (nimInput) nimInput.value = after.nim;
+            if (regPreview) regPreview.value = after.regNo;
+            if (badge) badge.textContent = after.nim;
+            showToast(`Pendaftaran ${name} berhasil! NIM: ${nim}`);
         }
 
         function printPPDBCard(regNo) {
@@ -1473,6 +1505,7 @@
                         <div style="font-size:12px;color:#475569;">${state.identity.address}</div>
                         <h4 style="margin:8px 0 0 0;">BUKTI PENDAFTARAN PPDB ONLINE 2027/2028</h4>
                     </div>
+                    <div class="row"><span><strong>NIM (No. Induk Madrasah)</strong></span><span style="color:#065f46;font-weight:bold;">${p.nim || '-'}</span></div>
                     <div class="row"><span><strong>No. Pendaftaran</strong></span><span>${p.regNo}</span></div>
                     <div class="row"><span><strong>Nama Lengkap</strong></span><span>${p.name}</span></div>
                     <div class="row"><span><strong>Unit / Jalur</strong></span><span>${p.unit} / ${p.path}</span></div>
@@ -1504,7 +1537,8 @@
             box.innerHTML = `
                 <div class="bg-light rounded-3 p-3 border">
                     <div class="fw-bold">${found.name}</div>
-                    <div class="small text-muted mb-2">${found.regNo} &bull; Unit ${found.unit} (${found.path})</div>
+                    <div class="small text-muted mb-1">${found.regNo} &bull; NIM: <strong class="text-success">${found.nim || '-'}</strong></div>
+                    <div class="small text-muted mb-2">Unit ${found.unit} (${found.path})</div>
                     <div class="mb-2">Status: ${statusBadge(found.status)}</div>
                     ${found.notes ? `<div class="alert alert-warning small py-1 px-2 mb-2"><strong>Catatan Panitia:</strong> ${found.notes}</div>` : ''}
                     <button type="button" onclick="printPPDBCard('${found.regNo}')" class="btn btn-sm btn-outline-success rounded-pill w-100">
@@ -1802,7 +1836,7 @@
                         <div class="table-responsive">
                             <table class="table table-hover align-middle mb-0">
                                 <thead class="table-light">
-                                    <tr><th>No. Reg</th><th>Nama &amp; WA</th><th>Unit / Jalur</th><th>Status</th><th>Berkas &amp; Detail</th><th>Catatan Verifikasi</th><th>Ubah Status</th></tr>
+                                    <tr><th>No. Reg / NIM</th><th>Nama &amp; WA</th><th>Unit / Jalur</th><th>Status</th><th>Detail</th><th>Catatan Verifikasi</th><th>Ubah Status</th><th class="text-center">Hapus</th></tr>
                                 </thead>
                                 <tbody id="admin-ppdb-tbody">${renderPPDBAdminRows('ALL')}</tbody>
                             </table>
@@ -1885,21 +1919,34 @@
             showToast(`Catatan verifikasi ${state.ppdbList[idx].regNo} disimpan.`);
         }
 
+        function deletePPDB(idx) {
+            const p = state.ppdbList[idx];
+            if (!p) return;
+            if (!confirm(`Hapus data pendaftar "${p.name}" (${p.regNo})?`)) return;
+            state.ppdbList.splice(idx, 1);
+            const filterEl = document.getElementById('admin-ppdb-filter');
+            filterAdminPPDB(filterEl ? filterEl.value : 'ALL');
+            showToast(`Data pendaftar ${p.name} (${p.regNo}) telah dihapus.`, 'warning');
+        }
+
         function renderPPDBAdminRows(unitFilter) {
             return state.ppdbList.map((p, idx) => {
                 if (unitFilter !== 'ALL' && p.unit !== unitFilter) return '';
                 return `
                     <tr>
-                        <td class="fw-bold small">${p.regNo}<div class="text-muted fw-normal">PIN: ${p.pin}</div></td>
+                        <td class="fw-bold small">${p.regNo}<div class="text-success fw-semibold">NIM: ${p.nim || '-'}</div><div class="text-muted fw-normal">PIN: ${p.pin}</div></td>
                         <td><div class="fw-semibold small">${p.name}</div><div class="text-muted" style="font-size:0.75rem;">${p.phone || '-'} &bull; ${p.regType || 'Siswa Baru'}</div></td>
                         <td><span class="badge bg-success-subtle text-success">${p.unit}</span> <div class="small text-muted">${p.path}</div></td>
                         <td>${statusBadge(p.status)}</td>
-                        <td><button type="button" onclick="openPPDBDetailModal(${idx})" class="btn btn-sm btn-outline-success rounded-pill px-3 text-nowrap"><i class="bi bi-eye me-1"></i> Tinjau Detail</button></td>
-                        <td style="min-width:170px;"><input type="text" class="form-control form-control-sm" value="${p.notes || ''}" placeholder="Tulis catatan..." onchange="updatePPDBNotes(${idx}, this.value)"></td>
-                        <td style="min-width:165px;">
+                        <td><button type="button" onclick="openPPDBDetailModal(${idx})" class="btn btn-sm btn-outline-success rounded-pill px-3 text-nowrap"><i class="bi bi-eye me-1"></i> Tinjau</button></td>
+                        <td style="min-width:160px;"><input type="text" class="form-control form-control-sm" value="${p.notes || ''}" placeholder="Tulis catatan..." onchange="updatePPDBNotes(${idx}, this.value)"></td>
+                        <td style="min-width:160px;">
                             <select class="form-select form-select-sm" onchange="updatePPDBStatus(${idx}, this.value)">
                                 ${['Menunggu verifikasi','Perlu perbaikan dokumen','Terverifikasi','Lulus seleksi','Tidak lulus','Daftar ulang'].map(s => `<option value="${s}" ${p.status === s ? 'selected' : ''}>${s}</option>`).join('')}
                             </select>
+                        </td>
+                        <td class="text-center">
+                            <button type="button" onclick="deletePPDB(${idx})" class="btn btn-sm btn-outline-danger rounded-pill" title="Hapus Pendaftar"><i class="bi bi-trash"></i></button>
                         </td>
                     </tr>
                 `;
@@ -1924,27 +1971,35 @@
             };
             const files = p.files || {};
             document.getElementById('ppdb-detail-modal-body').innerHTML = `
-                <div class="row g-3 small">
-                    <div class="col-12">
-                        <div class="p-3 bg-success bg-opacity-10 rounded-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
-                            <div><h6 class="fw-bold text-success mb-0">${p.name}</h6><span class="text-muted">${p.regNo} &bull; PIN: ${p.pin} &bull; Daftar: ${p.date}</span></div>
-                            ${statusBadge(p.status)}
-                        </div>
+                <div class="p-3 bg-success bg-opacity-10 rounded-3 d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <div>
+                        <h6 class="fw-bold text-success mb-0">${p.name}</h6>
+                        <span class="small text-muted">${p.regNo} &bull; NIM: <strong class="text-success">${p.nim || '-'}</strong> &bull; PIN: ${p.pin} &bull; Daftar: ${p.date}</span>
                     </div>
-                    <div class="col-md-6"><strong>Unit / Jalur:</strong> ${p.unit} / ${p.path}</div>
-                    <div class="col-md-6"><strong>Jenis / Program:</strong> ${p.regType || 'Siswa Baru'} / ${p.program || 'Non-Mukim'}</div>
-                    <div class="col-md-4"><strong>NIK:</strong> ${p.nik || '-'}</div>
-                    <div class="col-md-4"><strong>NISN:</strong> ${p.nisn || '-'}</div>
-                    <div class="col-md-4"><strong>No. KK:</strong> ${p.kk || '-'}</div>
-                    <div class="col-md-6"><strong>TTL:</strong> ${p.pob || '-'}, ${p.dob || '-'}</div>
-                    <div class="col-md-6"><strong>JK / WA:</strong> ${p.gender} / ${p.phone || '-'}</div>
-                    <div class="col-12"><strong>Alamat:</strong> ${p.address || '-'}</div>
-                    <div class="col-md-6"><strong>Sekolah Asal:</strong> ${p.prevSchool || '-'} (${p.gradYear || '-'})</div>
-                    <div class="col-md-6"><strong>Penghasilan Ortu:</strong> ${p.income || '-'}</div>
-                    <div class="col-md-6"><strong>Ayah:</strong> ${p.fatherName || '-'} (${p.fatherJob || '-'} / ${p.fatherPhone || '-'})</div>
-                    <div class="col-md-6"><strong>Ibu:</strong> ${p.motherName || '-'} (${p.motherJob || '-'} / ${p.motherPhone || '-'})</div>
-                    ${p.guardianName ? `<div class="col-12"><strong>Wali:</strong> ${p.guardianName}</div>` : ''}
-                    <div class="col-12 mt-3"><h6 class="fw-bold text-success border-bottom pb-1 mb-2">Berkas Persyaratan yang Di-upload</h6></div>
+                    ${statusBadge(p.status)}
+                </div>
+                <div class="table-responsive mb-3">
+                    <table class="table table-bordered table-striped table-sm align-middle small mb-0">
+                        <tbody>
+                            <tr><th class="bg-light" style="width:28%;">NIM / No. Induk Madrasah</th><td class="fw-bold text-success">${p.nim || '-'}</td></tr>
+                            <tr><th class="bg-light">No. Pendaftaran / PIN</th><td>${p.regNo} / ${p.pin}</td></tr>
+                            <tr><th class="bg-light">Unit / Jalur Pendaftaran</th><td>${p.unit} / ${p.path}</td></tr>
+                            <tr><th class="bg-light">Jenis / Program Asrama</th><td>${p.regType || 'Siswa Baru'} / ${p.program || 'Non-Mukim'}</td></tr>
+                            <tr><th class="bg-light">NIK / NISN</th><td>${p.nik || '-'} / ${p.nisn || '-'}</td></tr>
+                            <tr><th class="bg-light">No. Kartu Keluarga (KK)</th><td>${p.kk || '-'}</td></tr>
+                            <tr><th class="bg-light">Tempat, Tanggal Lahir</th><td>${p.pob || '-'}, ${p.dob || '-'}</td></tr>
+                            <tr><th class="bg-light">Jenis Kelamin / No. WA</th><td>${p.gender} / ${p.phone || '-'}</td></tr>
+                            <tr><th class="bg-light">Alamat Lengkap</th><td>${p.address || '-'}</td></tr>
+                            <tr><th class="bg-light">Sekolah Asal / Tahun Lulus</th><td>${p.prevSchool || '-'} (${p.gradYear || '-'})</td></tr>
+                            <tr><th class="bg-light">Data Ayah Kandung</th><td>${p.fatherName || '-'} (${p.fatherJob || '-'} / ${p.fatherPhone || '-'})</td></tr>
+                            <tr><th class="bg-light">Data Ibu Kandung</th><td>${p.motherName || '-'} (${p.motherJob || '-'} / ${p.motherPhone || '-'})</td></tr>
+                            <tr><th class="bg-light">Penghasilan Orang Tua</th><td>${p.income || '-'}</td></tr>
+                            <tr><th class="bg-light">Nama Wali</th><td>${p.guardianName || '-'}</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <h6 class="fw-bold text-success border-bottom pb-1 mb-2">Berkas Persyaratan yang Di-upload</h6>
+                <div class="row g-3">
                     ${renderDocPreview('Pas Foto Terbaru', files.photo)}
                     ${renderDocPreview('Kartu Keluarga (KK)', files.kk)}
                     ${renderDocPreview('Akta Kelahiran', files.akta)}
@@ -1961,9 +2016,9 @@
         }
 
         function exportPPDBCSV() {
-            const header = ['No_Reg', 'PIN', 'Nama_Lengkap', 'NIK', 'NISN', 'No_KK', 'Unit', 'Jalur', 'Jenis', 'Program', 'JK', 'No_WA', 'Alamat', 'Asal_Sekolah', 'Nama_Ayah', 'Nama_Ibu', 'Penghasilan', 'Status', 'Catatan_Panitia', 'Tanggal'];
+            const header = ['No_Reg', 'NIM', 'PIN', 'Nama_Lengkap', 'NIK', 'NISN', 'No_KK', 'Unit', 'Jalur', 'Jenis', 'Program', 'JK', 'No_WA', 'Alamat', 'Asal_Sekolah', 'Nama_Ayah', 'Nama_Ibu', 'Penghasilan', 'Status', 'Catatan_Panitia', 'Tanggal'];
             const rows = state.ppdbList.map(p => [
-                p.regNo, p.pin, p.name, p.nik || '', p.nisn || '', p.kk || '', p.unit, p.path,
+                p.regNo, p.nim || '', p.pin, p.name, p.nik || '', p.nisn || '', p.kk || '', p.unit, p.path,
                 p.regType || 'Siswa Baru', p.program || 'Non-Mukim', p.gender, p.phone || '',
                 p.address || '', p.prevSchool || '', p.fatherName || '', p.motherName || '',
                 p.income || '', p.status, p.notes || '', p.date
@@ -1983,7 +2038,7 @@
             const win = window.open('', '_blank', 'width=1000,height=700');
             if (!win) { showToast('Izinkan popup browser untuk mencetak / menyimpan PDF.', 'warning'); return; }
             const rows = state.ppdbList.map((p, i) => `
-                <tr><td>${i + 1}</td><td>${p.regNo}</td><td>${p.name}</td><td>${p.nik || '-'}</td><td>${p.unit}</td><td>${p.path}</td><td>${p.phone || '-'}</td><td>${p.status}</td><td>${p.date}</td></tr>
+                <tr><td>${i + 1}</td><td>${p.regNo}</td><td>${p.nim || '-'}</td><td>${p.name}</td><td>${p.nik || '-'}</td><td>${p.unit}</td><td>${p.path}</td><td>${p.phone || '-'}</td><td>${p.status}</td><td>${p.date}</td></tr>
             `).join('');
             win.document.write(`
                 <!DOCTYPE html><html><head><title>Rekap PPDB ${state.identity.name}</title>
@@ -1997,7 +2052,7 @@
                 <h2>REKAP PENDAFTAR PPDB ONLINE — ${state.identity.name}</h2>
                 <p>${state.identity.address}</p>
                 <table>
-                    <thead><tr><th>No</th><th>No. Reg</th><th>Nama Lengkap</th><th>NIK</th><th>Unit</th><th>Jalur</th><th>No. WA</th><th>Status</th><th>Tanggal</th></tr></thead>
+                    <thead><tr><th>No</th><th>No. Reg</th><th>NIM</th><th>Nama Lengkap</th><th>NIK</th><th>Unit</th><th>Jalur</th><th>No. WA</th><th>Status</th><th>Tanggal</th></tr></thead>
                     <tbody>${rows}</tbody>
                 </table>
                 <script>window.onload = function() { window.print(); };<\/script>
