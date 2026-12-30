@@ -2697,6 +2697,11 @@
         window.saveStateToStorage = saveStateToStorage;
         window.syncIdentityUI = syncIdentityUI;
         window.navigatePublic = navigatePublic;
+        // Opsional: isi jika ingin fallback langsung di index.html (tetap utamakan js/config.js)
+        window.YB_SUPABASE_CONFIG = {
+            SUPABASE_URL: 'https://qkpxrlglfetlqgyxlzfg.supabase.co',
+            SUPABASE_ANON_KEY: 'sb_publishable_kpjcBDvYMQQLHhiArkISiA_vSXeYhPY'
+        };
         window.syncNowToCloud = async function () {
             saveStateToStorage();
             if (window.YB_SUPABASE_SYNC && typeof window.YB_SUPABASE_SYNC.pushLocalState === 'function') {
