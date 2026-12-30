@@ -160,13 +160,22 @@
             object-fit: cover;
             border-radius: 0.75rem 0.75rem 0 0;
         }
-        /* Hero Banner 2 Sisi Background Melengkung (Kiri Lebar, Kanan Lebih Kecil) */
+        /* Ukuran Foto Pengurus Yayasan (Proporsional & Profesional) */
+        .pengurus-photo {
+            width: 118px;
+            height: 118px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 4px solid var(--yb-accent);
+            background-color: #f8fafc;
+        }
+        /* Hero Banner 2 Sisi Background Melengkung (Menyesuaikan Penuh / Anti-Terpotong) */
         .yb-banner-ponpes {
             background: #022c22;
             position: relative;
             overflow: hidden;
             color: #ffffff;
-            min-height: 290px;
+            min-height: 300px;
             display: flex;
             align-items: center;
         }
@@ -174,30 +183,32 @@
             position: absolute;
             top: 0;
             left: 0;
-            width: 72%;
+            width: 68%;
             height: 100%;
             background: linear-gradient(135deg, #064e3b 0%, #047857 100%);
-            background-size: cover;
+            background-size: 100% 100%;
             background-position: center;
+            background-repeat: no-repeat;
             z-index: 1;
         }
         .yb-banner-bg-left::after {
             content: '';
             position: absolute;
             inset: 0;
-            background: linear-gradient(90deg, rgba(2, 44, 34, 0.72) 0%, rgba(6, 95, 70, 0.25) 100%);
+            background: linear-gradient(90deg, rgba(2, 44, 34, 0.58) 0%, rgba(6, 95, 70, 0.14) 100%);
         }
         .yb-banner-bg-right {
             position: absolute;
             top: 0;
             right: 0;
-            width: 38%;
+            width: 36%;
             height: 100%;
             background: linear-gradient(135deg, #d97706 0%, #fbbf24 100%);
-            background-size: cover;
+            background-size: 100% 100%;
             background-position: center;
-            border-top-left-radius: 55% 100%;
-            border-bottom-left-radius: 25% 100%;
+            background-repeat: no-repeat;
+            border-top-left-radius: 42% 100%;
+            border-bottom-left-radius: 18% 100%;
             border-left: 6px solid #f59e0b;
             box-shadow: -12px 0 32px rgba(2, 44, 34, 0.35);
             z-index: 2;
@@ -206,9 +217,9 @@
             content: '';
             position: absolute;
             inset: 0;
-            background: linear-gradient(180deg, rgba(245, 158, 11, 0.25) 0%, rgba(2, 44, 34, 0.22) 100%);
-            border-top-left-radius: 55% 100%;
-            border-bottom-left-radius: 25% 100%;
+            background: linear-gradient(180deg, rgba(245, 158, 11, 0.16) 0%, rgba(2, 44, 34, 0.14) 100%);
+            border-top-left-radius: 42% 100%;
+            border-bottom-left-radius: 18% 100%;
         }
         .yb-marquee-bar {
             background-color: #022c22;
@@ -241,7 +252,7 @@
                 width: 100%;
             }
             .yb-banner-bg-right {
-                width: 44%;
+                width: 42%;
                 opacity: 0.55;
             }
         }
@@ -753,7 +764,7 @@
                 : `<div class="bg-success text-white fw-extrabold rounded-4 d-flex align-items-center justify-content-center shadow mx-auto mx-lg-0" style="width:92px;height:92px;font-size:2rem;border:3px solid #facc15;">YB</div>`;
 
             el.innerHTML = `
-                <!-- 1. Hero Banner: 2 Background Sisi Melengkung (Kiri Lebar, Kanan Lebih Kecil) -->
+                <!-- 1. Hero Banner: 2 Background Sisi Melengkung (Menyesuaikan Penuh / Anti-Terpotong) -->
                 <section class="yb-banner-ponpes py-4 py-lg-5">
                     <div class="yb-banner-bg-left" style="${leftBgStyle}"></div>
                     <div class="yb-banner-bg-right" style="${rightBgStyle}"></div>
@@ -785,11 +796,11 @@
                         <span class="text-primary fw-bold small text-uppercase">Pimpinan &amp; Pengurus</span>
                         <h2 class="fw-extrabold mb-0">Pengurus ${state.identity.name}</h2>
                     </div>
-                    <div id="pengurusCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="4000">
+                    <div id="pengurusCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="3500" data-bs-pause="hover">
                         <div class="carousel-inner">
                             ${state.pengurus.map((p, idx) => `
                                 <div class="carousel-item ${idx === 0 ? 'active' : ''}">
-                                    <div class="yb-card p-4 p-md-5 text-center mx-auto" style="max-width:720px;">
+                                    <div class="yb-card p-4 p-md-5 text-center mx-auto" style="max-width:680px;">
                                         <img src="${p.photo}" alt="${p.name}" class="pengurus-photo mb-3 shadow-sm">
                                         <h5 class="fw-bold mb-1">${p.name}</h5>
                                         <div class="badge bg-primary-subtle text-primary rounded-pill px-3 py-1 mb-3">${p.role}</div>
@@ -900,6 +911,17 @@
                     </div>
                 </section>
             `;
+
+            // Inisialisasi eksplisit Carousel Pengurus agar otomatis berganti setiap 3.5 detik
+            const carouselEl = document.getElementById('pengurusCarousel');
+            if (carouselEl && typeof bootstrap !== 'undefined') {
+                bootstrap.Carousel.getOrCreateInstance(carouselEl, {
+                    interval: 3500,
+                    ride: 'carousel',
+                    pause: 'hover',
+                    wrap: true
+                }).cycle();
+            }
         }
 
         function renderUnitMiniWeb(el, code) {
@@ -1391,7 +1413,7 @@
                                 <input type="file" accept="image/*" class="form-control" onchange="handleFoundationImage(event, 'heroBanner')">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label small fw-semibold">Upload Background Hero Kiri (Lebar)</label>
+                                <label class="form-label small fw-semibold">Upload Background Hero Kiri (Lebar, Menyesuaikan Kotak)</label>
                                 <input type="file" accept="image/*" class="form-control" onchange="handleFoundationImage(event, 'bannerLeft')">
                             </div>
                             <div class="col-md-6">
