@@ -707,7 +707,7 @@
                 return;
             }
             if (field === 'bannerImage') {
-                compressImageFile(file, 800, 0.65).then(async dataUrl => {
+                compressImageFile(file, 900, 0.72).then(async dataUrl => {
                     if (!dataUrl) {
                         showToast('Gagal memproses banner PPDB.', 'danger');
                         return;
@@ -717,7 +717,27 @@
                     if (typeof window.syncNowToCloud === 'function') {
                         await window.syncNowToCloud(true);
                     }
-                    showToast('Banner syarat penerimaan PPDB berhasil dikompres & tersimpan ke Cloud!');
+                    showToast('Banner syarat penerimaan PPDB berhasil tersimpan!');
+                    navigateAdmin('ppdb_admin');
+                });
+                return;
+            }
+            if (file.type && file.type.startsWith('image/')) {
+                compressImageFile(file, 1200, 0.78).then(async dataUrl => {
+                    if (!dataUrl) {
+                        showToast('Gagal memproses gambar.', 'danger');
+                        return;
+                    }
+                    state.ppdbInfo[field] = {
+                        name: file.name,
+                        type: 'image/jpeg',
+                        dataUrl: dataUrl
+                    };
+                    saveStateToStorage();
+                    if (typeof window.syncNowToCloud === 'function') {
+                        await window.syncNowToCloud(true);
+                    }
+                    showToast(`File "${file.name}" berhasil di-upload & tersimpan!`);
                     navigateAdmin('ppdb_admin');
                 });
                 return;
@@ -739,13 +759,119 @@
                 if (typeof window.syncNowToCloud === 'function') {
                     await window.syncNowToCloud(true);
                 }
-                showToast(`File "${file.name}" berhasil di-upload & tersimpan ke Cloud!`);
+                showToast(`File "${file.name}" berhasil di-upload & tersimpan!`);
                 navigateAdmin('ppdb_admin');
             };
             reader.onerror = () => {
                 showToast('Terjadi kesalahan saat membaca file.', 'danger');
             };
             reader.readAsDataURL(file);
+        }
+
+        function dataUrlToBlob(dataUrl, fallbackType = 'application/octet-stream') {
+            const parts = String(dataUrl).split(',');
+            if (parts.length < 2) return null;
+            const header = parts[0];
+            const base64 = parts[1].replace(/\s+/g, '');
+            const mimeMatch = header.match(/data:([^;]+)/);
+            const mime = (fallbackType && fallbackType !== 'application/octet-stream')
+                ? fallbackType
+                : (mimeMatch ? mimeMatch[1] : 'application/octet-stream');
+            const isBase64 = /;base64/i.test(header);
+            if (isBase64) {
+                const binaryStr = atob(base64);
+                const bytes = new Uint8Array(binaryStr.length);
+                for (let i = 0; i < binaryStr.length; i++) bytes[i] = binaryStr.charCodeAt(i);
+                return new Blob([bytes], { type: mime });
+            }
+            return new Blob([decodeURIComponent(base64)], { type: mime });
+        }
+
+        function previewPPDBInfoFile(field) {
+            const info = state.ppdbInfo || {};
+            let title = 'Pratinjau Dokumen PPDB';
+            let dataUrl = '';
+            let mime = 'application/octet-stream';
+            let fileName = 'Dokumen-PPDB';
+
+            if (field === 'bannerImage') {
+                if (!info.bannerImage) {
+                    showToast('Banner PPDB belum tersedia.', 'warning');
+                    return;
+                }
+                title = 'Banner Info PPDB 2027/2028';
+                dataUrl = info.bannerImage;
+                mime = 'image/jpeg';
+                fileName = 'Banner-PPDB-2027.jpg';
+            } else {
+                const fileObj = info[field];
+                if (!fileObj || !fileObj.dataUrl) {
+                    showToast('File belum tersedia di server/Admin.', 'warning');
+                    return;
+                }
+                title = fileObj.name || (field === 'brochureFile' ? 'Brosur PPDB' : 'Formulir Manual PPDB');
+                dataUrl = fileObj.dataUrl;
+                mime = fileObj.type || (dataUrl.match(/^data:([^;]+);/)?.[1]) || 'application/octet-stream';
+                fileName = title;
+            }
+
+            const blob = dataUrlToBlob(dataUrl, mime);
+            if (!blob) {
+                showToast('Format file tidak valid.', 'danger');
+                return;
+            }
+            const blobUrl = URL.createObjectURL(blob);
+            const isImage = mime.startsWith('image/');
+            const isPdf = mime.includes('pdf') || fileName.toLowerCase().endsWith('.pdf');
+
+            let modalEl = document.getElementById('ppdbFilePreviewModal');
+            if (!modalEl) {
+                document.body.insertAdjacentHTML('beforeend', `
+                    <div class="modal fade" id="ppdbFilePreviewModal" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+                            <div class="modal-content border-0 shadow-lg rounded-4">
+                                <div class="modal-header bg-success text-white border-0 rounded-top-4">
+                                    <h6 class="modal-title fw-bold text-truncate" id="ppdbPreviewTitle">Pratinjau</h6>
+                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body p-2 p-md-3 text-center bg-light" id="ppdbPreviewBody"></div>
+                                <div class="modal-footer border-0 bg-white rounded-bottom-4 d-flex justify-content-between">
+                                    <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">Tutup</button>
+                                    <button type="button" class="btn btn-success btn-sm rounded-pill px-4 fw-semibold" id="ppdbPreviewDownloadBtn">
+                                        <i class="bi bi-download me-1"></i> Download File
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `);
+                modalEl = document.getElementById('ppdbFilePreviewModal');
+            }
+
+            document.getElementById('ppdbPreviewTitle').textContent = title;
+            const body = document.getElementById('ppdbPreviewBody');
+            if (isImage) {
+                body.innerHTML = `<img src="${blobUrl}" alt="${title}" class="img-fluid rounded shadow-sm" style="max-height:78vh;object-fit:contain;">`;
+            } else if (isPdf) {
+                body.innerHTML = `<iframe src="${blobUrl}" class="w-100 rounded border bg-white" style="height:75vh;"></iframe>`;
+            } else {
+                body.innerHTML = `<div class="p-4 text-muted small">Format file (<strong>${fileName}</strong>) tidak dapat dipratinjau langsung di browser.<br>Silakan klik tombol <strong>Download File</strong> di bawah.</div>`;
+            }
+
+            document.getElementById('ppdbPreviewDownloadBtn').onclick = () => {
+                if (field === 'bannerImage') {
+                    const a = document.createElement('a');
+                    a.href = blobUrl;
+                    a.download = fileName;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                } else {
+                    downloadPPDBInfoFile(field);
+                }
+            };
+
+            bootstrap.Modal.getOrCreateInstance(modalEl).show();
         }
 
         function downloadPPDBInfoFile(field) {
@@ -756,34 +882,11 @@
                 return;
             }
             try {
-                const dataUrl = String(fileObj.dataUrl);
-                const parts = dataUrl.split(',');
-                if (parts.length < 2) {
+                const blob = dataUrlToBlob(fileObj.dataUrl, fileObj.type || 'application/octet-stream');
+                if (!blob) {
                     showToast('Format file tidak valid.', 'danger');
                     return;
                 }
-                const header = parts[0];
-                const base64 = parts[1].replace(/\s+/g, '');
-                const mimeMatch = header.match(/data:([^;]+)/);
-                const mime = (fileObj.type && fileObj.type !== 'application/octet-stream')
-                    ? fileObj.type
-                    : (mimeMatch ? mimeMatch[1] : 'application/octet-stream');
-                const isBase64 = /;base64/i.test(header);
-
-                let blob;
-                if (isBase64) {
-                    const binaryStr = atob(base64);
-                    const len = binaryStr.length;
-                    const bytes = new Uint8Array(len);
-                    for (let i = 0; i < len; i++) {
-                        bytes[i] = binaryStr.charCodeAt(i);
-                    }
-                    blob = new Blob([bytes], { type: mime });
-                } else {
-                    const decoded = decodeURIComponent(base64);
-                    blob = new Blob([decoded], { type: mime });
-                }
-
                 const safeName = (fileObj.name || (field === 'brochureFile' ? 'Brosur-PPDB.pdf' : 'Formulir-Manual-PPDB.pdf')).replace(/[\\/:*?"<>|]+/g, '_');
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
@@ -1379,43 +1482,34 @@
                             <div class="yb-card p-4 bg-white mb-4">
                                 <h6 class="fw-bold text-success mb-3"><i class="bi bi-folder-down me-1"></i>Brosur &amp; Formulir PPDB</h6>
                                 <div class="d-grid gap-2">
-                                    <div class="d-flex align-items-center gap-2">
-                                        ${info.brochureFile && info.brochureFile.dataUrl ? `
-                                            <button type="button" onclick="downloadPPDBInfoFile('brochureFile')" class="btn btn-sm btn-outline-success rounded-pill px-3 text-start flex-grow-1 text-truncate">
-                                                <i class="bi bi-file-earmark-pdf me-1"></i> Brosur PPDB (${info.brochureFile.name})
-                                            </button>
-                                            <button type="button" onclick="downloadPPDBInfoFile('brochureFile')" class="btn btn-sm btn-success rounded-pill px-3 text-nowrap fw-semibold">
-                                                <i class="bi bi-download me-1"></i> Download
-                                            </button>
-                                        ` : `
-                                            <button type="button" onclick="navigatePublic('dokumen')" class="btn btn-sm btn-outline-success rounded-pill px-3 text-start flex-grow-1">
-                                                <i class="bi bi-file-earmark-pdf me-1"></i> Brosur PPDB (Cek Dokumen)
-                                            </button>
-                                        `}
-                                    </div>
-                                    <div class="d-flex align-items-center gap-2">
-                                        ${info.manualFormFile && info.manualFormFile.dataUrl ? `
-                                            <button type="button" onclick="downloadPPDBInfoFile('manualFormFile')" class="btn btn-sm btn-outline-primary rounded-pill px-3 text-start flex-grow-1 text-truncate">
-                                                <i class="bi bi-file-earmark-text me-1"></i> Formulir Manual PPDB (${info.manualFormFile.name})
-                                            </button>
-                                            <button type="button" onclick="downloadPPDBInfoFile('manualFormFile')" class="btn btn-sm btn-primary rounded-pill px-3 text-nowrap fw-semibold">
-                                                <i class="bi bi-download me-1"></i> Download
-                                            </button>
-                                        ` : `
-                                            <button type="button" onclick="navigatePublic('dokumen')" class="btn btn-sm btn-outline-primary rounded-pill px-3 text-start flex-grow-1">
-                                                <i class="bi bi-file-earmark-text me-1"></i> Formulir Manual PPDB (Cek Dokumen)
-                                            </button>
-                                        `}
-                                    </div>
+                                    ${info.brochureFile && info.brochureFile.dataUrl ? `
+                                        <button type="button" onclick="previewPPDBInfoFile('brochureFile')" class="btn btn-sm btn-outline-success rounded-pill px-3 text-start text-truncate fw-semibold">
+                                            <i class="bi bi-eye me-1"></i> Brosur PPDB (${info.brochureFile.name})
+                                        </button>
+                                    ` : `
+                                        <button type="button" onclick="navigatePublic('dokumen')" class="btn btn-sm btn-outline-success rounded-pill px-3 text-start">
+                                            <i class="bi bi-file-earmark-pdf me-1"></i> Brosur PPDB (Cek Dokumen)
+                                        </button>
+                                    `}
+                                    ${info.manualFormFile && info.manualFormFile.dataUrl ? `
+                                        <button type="button" onclick="previewPPDBInfoFile('manualFormFile')" class="btn btn-sm btn-outline-primary rounded-pill px-3 text-start text-truncate fw-semibold">
+                                            <i class="bi bi-eye me-1"></i> Formulir Manual PPDB (${info.manualFormFile.name})
+                                        </button>
+                                    ` : `
+                                        <button type="button" onclick="navigatePublic('dokumen')" class="btn btn-sm btn-outline-primary rounded-pill px-3 text-start">
+                                            <i class="bi bi-file-earmark-text me-1"></i> Formulir Manual PPDB (Cek Dokumen)
+                                        </button>
+                                    `}
                                 </div>
                             </div>
 
-                            <div class="yb-card p-3 bg-white">
+                            <div class="yb-card p-2 p-md-3 bg-white">
                                 <h6 class="fw-bold text-success mb-2"><i class="bi bi-image me-1"></i>Banner Info PPDB</h6>
                                 ${info.bannerImage ? `
-                                    <div class="rounded-3 overflow-hidden border bg-light">
-                                        <img src="${info.bannerImage}" alt="Banner Syarat PPDB" class="img-fluid w-100" style="height:auto;max-height:none;object-fit:contain;">
+                                    <div class="rounded-3 overflow-hidden border bg-light" style="cursor:pointer;" onclick="previewPPDBInfoFile('bannerImage')" title="Klik untuk memperbesar & melihat penuh">
+                                        <img src="${info.bannerImage}" alt="Banner Syarat PPDB" class="img-fluid w-100 d-block" style="width:100%;height:auto;max-height:none;object-fit:contain;">
                                     </div>
+                                    <div class="small text-muted text-center mt-1"><i class="bi bi-zoom-in me-1"></i>Klik banner untuk memperbesar / download</div>
                                 ` : `
                                     <div class="rounded-3 border bg-success bg-opacity-10 p-4 text-center small text-success fw-semibold">
                                         Banner Syarat &amp; Jadwal PPDB 2027/2028<br>
@@ -2994,6 +3088,19 @@ ON CONFLICT (id) DO NOTHING;</div>
                 const rows = await res.json();
                 const remotePayload = Array.isArray(rows) ? rows[0]?.payload : null;
                 if (remotePayload && remotePayload.identity) {
+                    const localRaw = localStorage.getItem(YB_STORAGE_KEY);
+                    if (localRaw) {
+                        try {
+                            const localData = JSON.parse(localRaw);
+                            if (localData && localData.ppdbInfo) {
+                                remotePayload.ppdbInfo = {
+                                    bannerImage: (remotePayload.ppdbInfo && remotePayload.ppdbInfo.bannerImage) || localData.ppdbInfo.bannerImage || '',
+                                    brochureFile: (remotePayload.ppdbInfo && remotePayload.ppdbInfo.brochureFile) || localData.ppdbInfo.brochureFile || null,
+                                    manualFormFile: (remotePayload.ppdbInfo && remotePayload.ppdbInfo.manualFormFile) || localData.ppdbInfo.manualFormFile || null
+                                };
+                            }
+                        } catch (e) {}
+                    }
                     localStorage.setItem(YB_STORAGE_KEY, JSON.stringify(remotePayload));
                     loadStateFromStorage();
                     syncIdentityUI();
