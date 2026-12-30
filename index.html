@@ -644,6 +644,69 @@
             }, 3600);
         }
 
+        const YB_STORAGE_KEY = 'yabarro_state_v1';
+        const YB_ADMIN_SESSION_KEY = 'yabarro_admin_session_v1';
+
+        function saveStateToStorage() {
+            try {
+                const snapshot = {
+                    identity: state.identity,
+                    pengurus: state.pengurus,
+                    units: state.units,
+                    galleries: state.galleries,
+                    news: state.news,
+                    documents: state.documents,
+                    teacherDocs: state.teacherDocs,
+                    ppdbList: state.ppdbList,
+                    ppdbInfo: state.ppdbInfo,
+                    ppdbCounter: state.ppdbCounter,
+                    nimEntryYear: state.nimEntryYear,
+                    nimLastSequence: state.nimLastSequence
+                };
+                localStorage.setItem(YB_STORAGE_KEY, JSON.stringify(snapshot));
+            } catch (err) {
+                console.warn('Gagal menyimpan ke localStorage (kemungkinan kuota gambar besar):', err);
+            }
+        }
+
+        function loadStateFromStorage() {
+            try {
+                const raw = localStorage.getItem(YB_STORAGE_KEY);
+                if (!raw) return;
+                const saved = JSON.parse(raw);
+                if (!saved || typeof saved !== 'object') return;
+                if (saved.identity) state.identity = { ...state.identity, ...saved.identity };
+                if (Array.isArray(saved.pengurus)) state.pengurus = saved.pengurus;
+                if (Array.isArray(saved.units)) state.units = saved.units;
+                if (Array.isArray(saved.galleries)) state.galleries = saved.galleries;
+                if (Array.isArray(saved.news)) state.news = saved.news;
+                if (Array.isArray(saved.documents)) state.documents = saved.documents;
+                if (Array.isArray(saved.teacherDocs)) state.teacherDocs = saved.teacherDocs;
+                if (Array.isArray(saved.ppdbList)) state.ppdbList = saved.ppdbList;
+                if (saved.ppdbInfo) state.ppdbInfo = { ...state.ppdbInfo, ...saved.ppdbInfo };
+                if (typeof saved.ppdbCounter === 'number') state.ppdbCounter = saved.ppdbCounter;
+                if (saved.nimEntryYear) state.nimEntryYear = saved.nimEntryYear;
+                if (typeof saved.nimLastSequence === 'number') state.nimLastSequence = saved.nimLastSequence;
+            } catch (err) {
+                console.warn('Gagal memuat state dari localStorage:', err);
+            }
+        }
+
+        function saveAdminSession(route) {
+            try {
+                localStorage.setItem(YB_ADMIN_SESSION_KEY, JSON.stringify({
+                    loggedIn: true,
+                    adminRoute: route || state.adminRoute || 'dashboard'
+                }));
+            } catch (err) {}
+        }
+
+        function clearAdminSession() {
+            try {
+                localStorage.removeItem(YB_ADMIN_SESSION_KEY);
+            } catch (err) {}
+        }
+
         function statusBadge(status) {
             const map = {
                 'Menunggu verifikasi': 'bg-secondary',
@@ -660,6 +723,26 @@
             const el = document.getElementById('mobileMenuDrawer');
             const instance = bootstrap.Offcanvas.getInstance(el);
             if (instance) instance.hide();
+        }
+
+        function removePPDBInfoFile(field) {
+            state.ppdbInfo[field] = field === 'bannerImage' ? '' : null;
+            saveStateToStorage();
+            showToast('File info PPDB telah dihapus.', 'warning');
+            navigateAdmin('ppdb_admin');
+        }
+        function saveNimArchiveSetting(e) {
+            e.preventDefault();
+            const yr = String(document.getElementById('cfg-nim-year').value || '27').replace(/[^0-9]/g, '').slice(-2);
+            const lastSeq = parseInt(document.getElementById('cfg-nim-last-seq').value, 10);
+            if (!yr || yr.length !== 2) { showToast('Tahun masuk harus 2 digit angka (contoh: 27)!', 'danger'); return; }
+            if (isNaN(lastSeq) || lastSeq < 0) { showToast('Nomor urut terakhir tidak valid!', 'danger'); return; }
+            state.nimEntryYear = yr;
+            state.nimLastSequence = lastSeq;
+            saveStateToStorage();
+            const next = generateNextPPDBNumbers();
+            showToast(`Pengaturan NIM disimpan! Pendaftar baru berikutnya otomatis mendapat NIM: ${next.nim}`);
+            navigateAdmin('ppdb_admin');
         }
 
         function syncSidebarLogoUI() {
@@ -1553,7 +1636,7 @@
                 notes: '',
                 date: today
             });
-
+            saveStateToStorage();
             document.getElementById('ppdb-result-box').innerHTML = `
                 <div class="alert alert-success rounded-3 border-0 shadow-sm mb-0">
                     <h6 class="fw-bold mb-1"><i class="bi bi-check-circle-fill me-1"></i>Pendaftaran Berhasil Dikirim!</h6>
@@ -1675,6 +1758,7 @@
             const pass = document.getElementById('login-password').value;
             if (email === state.adminAuth.email && pass === state.adminAuth.password) {
                 state.isAdminLoggedIn = true;
+                saveAdminSession(state.adminRoute || 'dashboard');
                 const modal = bootstrap.Modal.getInstance(document.getElementById('adminLoginModal'));
                 if (modal) modal.hide();
                 showToast('Login berhasil! Selamat datang di Dashboard Admin.');
@@ -1686,6 +1770,7 @@
 
         function logoutAdmin() {
             state.isAdminLoggedIn = false;
+            clearAdminSession();
             document.getElementById('admin-app').classList.add('d-none');
             document.getElementById('public-app').classList.remove('d-none');
             syncIdentityUI();
@@ -1721,6 +1806,7 @@
 
         function navigateAdmin(route) {
             state.adminRoute = route;
+            if (state.isAdminLoggedIn) saveAdminSession(route);
             renderAdminMenu();
             const title = document.getElementById('admin-page-title');
             const el = document.getElementById('admin-content');
@@ -2094,6 +2180,7 @@
             reader.onload = ev => {
                 state.identity[field] = ev.target.result;
                 if (field === 'sidebarLogo' || field === 'logo') syncSidebarLogoUI();
+                saveStateToStorage();
                 showToast(`${labels[field] || 'Gambar'} yayasan siap disimpan.`);
             };
             reader.readAsDataURL(file);
@@ -2111,6 +2198,7 @@
             state.identity.vision = document.getElementById('edit-vision').value.trim();
             state.identity.mission = document.getElementById('edit-mission').value.trim();
             state.identity.goals = document.getElementById('edit-goals').value.trim();
+            saveStateToStorage();
             syncIdentityUI();
             showToast('Identitas, Visi Misi & gambar yayasan berhasil diperbarui!');
         }
@@ -2136,6 +2224,7 @@
                     state.pengurus.push({ id: Date.now(), name, role, quote, photo: photo || 'https://placehold.co/200x200/065f46/ffffff?text=Pengurus' });
                     showToast('Pengurus baru ditambahkan ke slider Beranda!');
                 }
+                saveStateToStorage();
                 navigateAdmin('pengurus_admin');
             };
             if (fileInput.files && fileInput.files[0]) {
@@ -2160,12 +2249,14 @@
 
         function deletePengurus(id) {
             state.pengurus = state.pengurus.filter(p => p.id !== id);
+            saveStateToStorage();
             navigateAdmin('pengurus_admin');
             showToast('Pengurus dihapus dari slider.', 'warning');
         }
 
         function updatePPDBStatus(idx, newStatus) {
             state.ppdbList[idx].status = newStatus;
+            saveStateToStorage();
             const filterEl = document.getElementById('admin-ppdb-filter');
             filterAdminPPDB(filterEl ? filterEl.value : 'ALL');
             showToast(`Status ${state.ppdbList[idx].regNo} diubah ke: ${newStatus}`);
@@ -2173,6 +2264,7 @@
 
         function updatePPDBNotes(idx, notes) {
             state.ppdbList[idx].notes = notes.trim();
+            saveStateToStorage();
             showToast(`Catatan verifikasi ${state.ppdbList[idx].regNo} disimpan.`);
         }
 
@@ -2181,6 +2273,7 @@
             if (!p) return;
             if (!confirm(`Hapus data pendaftar "${p.name}" (${p.regNo})?`)) return;
             state.ppdbList.splice(idx, 1);
+            saveStateToStorage();
             const filterEl = document.getElementById('admin-ppdb-filter');
             filterAdminPPDB(filterEl ? filterEl.value : 'ALL');
             showToast(`Data pendaftar ${p.name} (${p.regNo}) telah dihapus.`, 'warning');
@@ -2325,6 +2418,7 @@
             const labels = { logo: 'Logo', banner: 'Banner Kiri', bannerRight: 'Banner Kanan' };
             reader.onload = ev => {
                 state.units[idx][field] = ev.target.result;
+                saveStateToStorage();
                 showToast(`${labels[field] || 'Gambar'} ${state.units[idx].code} siap disimpan.`);
             };
             reader.readAsDataURL(file);
@@ -2339,6 +2433,7 @@
             state.units[idx].teachers = document.getElementById(`unit-teachers-${idx}`).value;
             state.units[idx].vision = document.getElementById(`unit-vision-${idx}`).value.trim();
             state.units[idx].mission = document.getElementById(`unit-mission-${idx}`).value.trim();
+            saveStateToStorage();
             showToast(`Identitas, Akreditasi & Visi Misi ${state.units[idx].name} berhasil diperbarui!`);
         }
 
@@ -2357,6 +2452,7 @@
                     quote,
                     photo: photo || `https://placehold.co/150x170/065f46/ffffff?text=${encodeURIComponent(state.units[idx].code)}`
                 });
+                saveStateToStorage();
                 showToast(`Pengurus "${name}" ditambahkan ke struktur ${state.units[idx].code}!`);
                 navigateAdmin('units_admin');
             };
@@ -2371,6 +2467,7 @@
 
         function deleteUnitStructureMember(unitIdx, memberId) {
             state.units[unitIdx].structure = (state.units[unitIdx].structure || []).filter(s => s.id !== memberId);
+            saveStateToStorage();
             showToast(`Pengurus dihapus dari struktur ${state.units[unitIdx].code}.`, 'warning');
             navigateAdmin('units_admin');
         }
@@ -2393,6 +2490,7 @@
                 state.news.unshift({ id: Date.now(), ...payload });
                 showToast('Berita baru berhasil ditambahkan!');
             }
+            saveStateToStorage();
             navigateAdmin('news_admin');
         }
 
@@ -2409,6 +2507,7 @@
 
         function deleteNews(id) {
             state.news = state.news.filter(n => n.id !== id);
+            saveStateToStorage();
             navigateAdmin('news_admin');
             showToast('Berita berhasil dihapus.', 'warning');
         }
@@ -2436,6 +2535,7 @@
                     });
                     showToast('Foto galeri baru berhasil ditambahkan!');
                 }
+                saveStateToStorage();
                 navigateAdmin('gallery_admin');
             };
 
@@ -2457,6 +2557,7 @@
 
         function deleteGallery(id) {
             state.galleries = state.galleries.filter(g => g.id !== id);
+            saveStateToStorage();
             navigateAdmin('gallery_admin');
             showToast('Foto galeri berhasil dihapus.', 'warning');
         }
@@ -2523,19 +2624,33 @@
                 id: Date.now(), unit, category, visibility: isPrivate ? 'private_sk' : 'public_guru',
                 title, url, file, teacherName, nuptk, pin, date: new Date().toISOString().slice(0, 10)
             });
+            saveStateToStorage();
             showToast(`Berkas/Link "${title}" untuk unit ${unit} berhasil disimpan!`);
             navigateAdmin('teacher_docs_admin');
         }
 
         function deleteTeacherDoc(id) {
             state.teacherDocs = state.teacherDocs.filter(d => d.id !== id);
+            saveStateToStorage();
             showToast('Berkas/Link guru dihapus.', 'warning');
             navigateAdmin('teacher_docs_admin');
         }
 
         window.onload = function () {
+            loadStateFromStorage();
             syncIdentityUI();
             navigatePublic('beranda');
+            try {
+                const rawSession = localStorage.getItem(YB_ADMIN_SESSION_KEY);
+                if (rawSession) {
+                    const sess = JSON.parse(rawSession);
+                    if (sess && sess.loggedIn) {
+                        state.isAdminLoggedIn = true;
+                        state.adminRoute = sess.adminRoute || 'dashboard';
+                        openAdminPortal();
+                    }
+                }
+            } catch (err) {}
         };
     </script>
 </body>
