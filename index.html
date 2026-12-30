@@ -1825,6 +1825,31 @@
                         <i class="bi bi-layout-text-window-reverse text-primary fs-1 mb-3"></i>
                         <h3 class="fw-extrabold">${titles[route] || 'Halaman Portal'}</h3>
                         <p class="text-muted mb-0">Halaman ini siap terhubung ke database PostgreSQL Supabase Anda.</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function openAdminPortal() {
+            if (state.isAdminLoggedIn) {
+                document.getElementById('public-app').classList.add('d-none');
+                document.getElementById('admin-app').classList.remove('d-none');
+                saveViewState();
+                syncSidebarLogoUI();
+                renderAdminMenu();
+                navigateAdmin(state.adminRoute || 'dashboard');
+                return;
+            }
+            const errBox = document.getElementById('login-error-box');
+            const okBox = document.getElementById('login-success-box');
+            if (errBox) errBox.textContent = '';
+            if (okBox) okBox.textContent = '';
+            const modalEl = document.getElementById('adminLoginModal');
+            if (modalEl && typeof bootstrap !== 'undefined') {
+                bootstrap.Modal.getOrCreateInstance(modalEl).show();
+            }
+        }
+
         async function handleAdminLogin(e) {
             e.preventDefault();
             const email = document.getElementById('login-email').value.trim();
@@ -2251,6 +2276,40 @@
                             </div>
                         </div>
                     </div>
+
+                    <div class="yb-card p-3 bg-white">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <label class="small fw-semibold mb-0">Filter Unit:</label>
+                                <select id="admin-ppdb-filter" class="form-select form-select-sm" style="width:auto;" onchange="filterAdminPPDB(this.value)">
+                                    <option value="ALL">Semua Lembaga</option>
+                                    ${state.units.map(u => `<option value="${u.code}">${u.name} (${u.code})</option>`).join('')}
+                                </select>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button type="button" onclick="exportPPDBCSV()" class="btn btn-sm btn-success rounded-pill px-3"><i class="bi bi-file-earmark-excel me-1"></i> Export Excel (CSV)</button>
+                                <button type="button" onclick="exportPPDBPDF()" class="btn btn-sm btn-danger rounded-pill px-3"><i class="bi bi-file-earmark-pdf me-1"></i> Cetak / PDF</button>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>No. Reg / NIM / PIN</th>
+                                        <th>Nama &amp; Kontak</th>
+                                        <th>Unit / Jalur</th>
+                                        <th>Status</th>
+                                        <th>Berkas</th>
+                                        <th>Catatan Panitia</th>
+                                        <th>Ubah Status</th>
+                                        <th class="text-center">Hapus</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-ppdb-tbody">${renderPPDBAdminRows('ALL')}</tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
             } else if (route === 'account_security') {
                 const sess = window.YB_SUPABASE_SYNC?.getAuthSession?.();
                 const currentEmail = sess?.user?.email || state.adminAuth.email || '-';
@@ -2277,6 +2336,34 @@
                     </div>
                 `;
             } else if (route === 'schema_sql') {
+                title.textContent = 'Skema Database Supabase (PostgreSQL)';
+                el.innerHTML = `
+                    <div class="yb-card p-4 bg-white">
+                        <h6 class="fw-bold text-success mb-2"><i class="bi bi-database-check me-2"></i>Panduan Sinkronisasi Tabel &amp; RLS Supabase</h6>
+                        <p class="small text-muted mb-3">Jalankan SQL berikut di <strong>Supabase &rarr; SQL Editor</strong> agar tabel sinkronisasi <code>portal_state_sync</code> aktif dan hanya bisa diedit oleh admin yang sudah login.</p>
+                        <div class="sql-code-box">CREATE TABLE IF NOT EXISTS public.portal_state_sync (
+    id TEXT PRIMARY KEY,
+    payload JSONB NOT NULL DEFAULT '{}'::jsonb,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+ALTER TABLE public.portal_state_sync ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Public read portal_state_sync"
+ON public.portal_state_sync FOR SELECT USING (true);
+
+CREATE POLICY "Authenticated write portal_state_sync"
+ON public.portal_state_sync FOR ALL TO authenticated
+USING (true) WITH CHECK (true);
+
+INSERT INTO public.portal_state_sync (id, payload)
+VALUES ('yabarro_main', '{}'::jsonb)
+ON CONFLICT (id) DO NOTHING;</div>
+                    </div>
+                `;
+            }
+        }
+
         async function handleChangeAdminPassword(e) {
             e.preventDefault();
             const p1 = document.getElementById('new-admin-pass').value;
@@ -2828,8 +2915,8 @@
         };
         // Opsional: isi jika ingin fallback langsung di index.html (tetap utamakan js/config.js)
         window.YB_SUPABASE_CONFIG = {
-            SUPABASE_URL: 'https://qkpxrlglfetlqgyxlzfg.supabase.co',
-            SUPABASE_ANON_KEY: 'sb_publishable_kpjcBDvYMQQLHhiArkISiA_vSXeYhPY'
+            SUPABASE_URL: 'https://YOUR-PROJECT-ID.supabase.co',
+            SUPABASE_ANON_KEY: 'YOUR-SUPABASE-ANON-PUBLIC-KEY'
         };
         window.syncNowToCloud = async function (silent = false) {
             const payload = buildStatePayload();
