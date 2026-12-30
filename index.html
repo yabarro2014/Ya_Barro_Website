@@ -420,6 +420,9 @@
                     <button onclick="closeAdminPortal()" class="btn btn-sm btn-primary rounded-pill px-3">
                         <i class="bi bi-globe me-1"></i> Portal Publik
                     </button>
+                    <button onclick="syncNowToCloud()" class="btn btn-sm btn-success rounded-pill px-3">
+                        <i class="bi bi-cloud-arrow-up me-1"></i> Sync Cloud
+                    </button>
                 </header>
                 <main id="admin-content" class="p-4 flex-grow-1"></main>
             </div>
@@ -2687,6 +2690,27 @@
             document.getElementById('public-app').classList.remove('d-none');
             navigatePublic(state.publicRoute);
         };
+
+        // Ekspos fungsi & state agar js/supabase-sync.js dapat menarik & me-render ulang data multi-device
+        window.state = state;
+        window.loadStateFromStorage = loadStateFromStorage;
+        window.saveStateToStorage = saveStateToStorage;
+        window.syncIdentityUI = syncIdentityUI;
+        window.navigatePublic = navigatePublic;
+        window.syncNowToCloud = async function () {
+            saveStateToStorage();
+            if (window.YB_SUPABASE_SYNC && typeof window.YB_SUPABASE_SYNC.pushLocalState === 'function') {
+                const ok = await window.YB_SUPABASE_SYNC.pushLocalState();
+                if (ok) {
+                    showToast('Data berhasil di-sync ke Supabase (tampil di HP & browser lain)!');
+                } else {
+                    showToast('Gagal sync ke Supabase. Cek URL/Key di js/config.js & policy RLS.', 'warning');
+                }
+            } else {
+                showToast('Konektor supabase-sync.js belum termuat.', 'warning');
+            }
+        };
     </script>
+    <script type="module" src="js/supabase-sync.js"></script>
 </body>
 </html>
