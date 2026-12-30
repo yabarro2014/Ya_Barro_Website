@@ -608,6 +608,10 @@
                     nimLastSequence: state.nimLastSequence
                 };
                 localStorage.setItem(YB_STORAGE_KEY, JSON.stringify(payload));
+                // Auto-push ke Supabase agar perubahan di Admin tidak tertimpa data lama saat kembali ke Portal Publik
+                if (state.isAdminLoggedIn && typeof window.queueAutoSyncToCloud === 'function') {
+                    window.queueAutoSyncToCloud();
+                }
             } catch (err) {
                 console.warn('Gagal menyimpan ke localStorage (kemungkinan ukuran file melebihi kuota browser):', err);
             }
@@ -1782,6 +1786,18 @@
 
         function openAdminPortal() {
             if (!state.isAdminLoggedIn) {
+                try {
+                    const rawSession = localStorage.getItem(YB_ADMIN_SESSION_KEY);
+                    if (rawSession) {
+                        const sess = JSON.parse(rawSession);
+                        if (sess && sess.loggedIn) {
+                            state.isAdminLoggedIn = true;
+                            if (sess.adminRoute) state.adminRoute = sess.adminRoute;
+                        }
+                    }
+                } catch (err) {}
+            }
+            if (!state.isAdminLoggedIn) {
                 document.getElementById('login-error-box').textContent = '';
                 bootstrap.Modal.getOrCreateInstance(document.getElementById('adminLoginModal')).show();
                 return;
@@ -2741,19 +2757,30 @@
         window.saveStateToStorage = saveStateToStorage;
         window.syncIdentityUI = syncIdentityUI;
         window.navigatePublic = navigatePublic;
+        let ybAutoSyncTimer = null;
+        window.queueAutoSyncToCloud = function () {
+            clearTimeout(ybAutoSyncTimer);
+            ybAutoSyncTimer = setTimeout(() => {
+                if (typeof window.syncNowToCloud === 'function') {
+                    window.syncNowToCloud(true);
+                }
+            }, 400);
+        };
         // Opsional: isi jika ingin fallback langsung di index.html (tetap utamakan js/config.js)
         window.YB_SUPABASE_CONFIG = {
             SUPABASE_URL: 'https://qkpxrlglfetlqgyxlzfg.supabase.co',
             SUPABASE_ANON_KEY: 'sb_publishable_kpjcBDvYMQQLHhiArkISiA_vSXeYhPY'
         };
-        window.syncNowToCloud = async function () {
+        window.syncNowToCloud = async function (silent = false) {
             saveStateToStorage();
             if (window.YB_SUPABASE_SYNC && typeof window.YB_SUPABASE_SYNC.pushLocalState === 'function') {
                 const ok = await window.YB_SUPABASE_SYNC.pushLocalState();
-                if (ok) {
-                    showToast('Data berhasil di-sync ke Supabase (tampil di HP & browser lain)!');
-                } else {
-                    showToast('Gagal sync ke Supabase. Cek URL/Key di js/config.js & policy RLS.', 'warning');
+                if (!silent) {
+                    if (ok) {
+                        showToast('Data berhasil di-sync ke Supabase (tampil di HP & browser lain)!');
+                    } else {
+                        showToast('Gagal sync ke Supabase. Cek URL/Key di js/config.js & policy RLS.', 'warning');
+                    }
                 }
                 return;
             }
@@ -2764,7 +2791,7 @@
                 const url = String(cfg.SUPABASE_URL || '').replace(/\/+$/, '');
                 const key = String(cfg.SUPABASE_ANON_KEY || '');
                 if (!url || url.includes('YOUR-PROJECT-ID') || !key || key.includes('YOUR-SUPABASE-ANON-PUBLIC-KEY')) {
-                    showToast('Konektor supabase-sync.js belum termuat & URL/Key Supabase belum diisi.', 'warning');
+                    if (!silent) showToast('Konektor supabase-sync.js belum termuat & URL/Key Supabase belum diisi.', 'warning');
                     return;
                 }
                 const raw = localStorage.getItem(YB_STORAGE_KEY);
@@ -2780,10 +2807,10 @@
                     body: JSON.stringify([{ id: 'yabarro_main', payload, updated_at: new Date().toISOString() }])
                 });
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                showToast('Data berhasil di-sync ke Supabase (via fallback)!');
+                if (!silent) showToast('Data berhasil di-sync ke Supabase (via fallback)!');
             } catch (err) {
                 console.error('[YB-SYNC-FALLBACK]', err);
-                showToast('Konektor supabase-sync.js belum termuat. Cek path js/supabase-sync.js & js/config.js.', 'warning');
+                if (!silent) showToast('Konektor supabase-sync.js belum termuat. Cek path js/supabase-sync.js & js/config.js.', 'warning');
             }
         };
     </script>
