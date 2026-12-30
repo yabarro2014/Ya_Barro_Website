@@ -170,6 +170,169 @@
     <!-- Toast Notification -->
     <div id="yb-toast-container"></div>
 
+    <!-- ==============================================================
+         1. APLIKASI PUBLIK (PORTAL YAYASAN)
+         ============================================================== -->
+    <div id="public-app">
+        <!-- Topbar Info -->
+        <div class="yb-topbar py-2 d-none d-md-block">
+            <div class="container d-flex justify-content-between align-items-center">
+                <div class="d-flex gap-3">
+                    <span><i class="bi bi-shield-check text-info me-1"></i>NPSN: <strong id="top-npsn">69987412</strong></span>
+                    <span><i class="bi bi-award text-info me-1"></i>Akreditasi: <strong id="top-akreditasi">A (Unggul)</strong></span>
+                    <span><i class="bi bi-envelope text-info me-1"></i><span id="top-email">info@yabarro.sch.id</span></span>
+                    <span><i class="bi bi-telephone text-info me-1"></i><span id="top-phone">(0376) 292145</span></span>
+                </div>
+                <div>
+                    <a href="javascript:void(0)" onclick="openAdminPortal()" class="fw-semibold">
+                        <i class="bi bi-lock-fill me-1 text-info"></i>Login / Dashboard Admin
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Header Identitas & Aksi (Baris 1) -->
+        <header class="bg-white border-bottom sticky-top shadow-sm">
+            <div class="container py-3 d-flex justify-content-between align-items-center gap-3">
+                <div class="d-flex align-items-center gap-3 cursor-pointer" onclick="navigatePublic('beranda')" style="cursor:pointer;">
+                    <div class="bg-primary text-white rounded-3 d-flex align-items-center justify-content-center fw-extrabold shadow-sm" style="width:46px;height:46px;font-size:1.2rem;">
+                        YB
+                    </div>
+                    <div>
+                        <div class="fw-extrabold text-dark lh-sm fs-5" id="site-title">YAYASAN YA-BARRO</div>
+                        <div class="text-muted small d-none sm-block" id="site-subtitle">TK • MTs • MA • Pondok Pesantren • Diniyah • LKSA • TPQ</div>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <form onsubmit="handleGlobalSearch(event)" class="d-none lg-block me-2">
+                        <div class="input-group input-group-sm" style="width:220px;">
+                            <input type="text" id="global-search-input" class="form-control rounded-start-pill" placeholder="Cari berita / info...">
+                            <button class="btn btn-outline-primary rounded-end-pill" type="submit"><i class="bi bi-search"></i></button>
+                        </div>
+                    </form>
+                    <button onclick="navigatePublic('ppdb')" class="btn btn-warning btn-sm fw-bold rounded-pill px-3 text-dark d-none d-md-inline-flex align-items-center">
+                        <i class="bi bi-pencil-square me-1"></i> PPDB Online
+                    </button>
+                    <button onclick="openAdminPortal()" class="btn btn-primary btn-sm fw-bold rounded-pill px-3 d-none d-md-inline-flex align-items-center">
+                        <i class="bi bi-shield-lock me-1"></i> Login Admin
+                    </button>
+                    <button class="btn btn-outline-primary btn-sm d-lg-none rounded-3" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileMenuDrawer">
+                        <i class="bi bi-list fs-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Navbar Khusus Menu Utama (Baris 2 Desktop) -->
+            <nav class="yb-navbar-main d-none d-lg-block">
+                <div class="container">
+                    <ul id="desktop-nav-menu" class="nav flex-nowrap py-1 gap-1 align-items-center"></ul>
+                </div>
+            </nav>
+        </header>
+
+        <!-- Mobile Offcanvas Drawer -->
+        <div class="offcanvas offcanvas-end yb-offcanvas" tabindex="-1" id="mobileMenuDrawer">
+            <div class="offcanvas-header bg-primary text-white">
+                <h5 class="offcanvas-title fw-bold">Menu Navigasi</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+            </div>
+            <div class="offcanvas-body d-flex flex-column">
+                <form onsubmit="handleGlobalSearch(event); closeMobileDrawer();" class="mb-3">
+                    <div class="input-group input-group-sm">
+                        <input type="text" class="form-control" placeholder="Cari informasi...">
+                        <button class="btn btn-primary" type="submit"><i class="bi bi-search"></i></button>
+                    </div>
+                </form>
+                <div id="mobile-nav-list" class="list-group list-group-flush flex-grow-1 mb-3"></div>
+                <div class="d-grid gap-2 mt-auto">
+                    <button onclick="navigatePublic('ppdb'); closeMobileDrawer();" class="btn btn-warning fw-bold rounded-pill text-dark">PPDB Online</button>
+                    <button onclick="closeMobileDrawer(); openAdminPortal();" class="btn btn-primary fw-bold rounded-pill">Login Dashboard Admin</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Konten Dinamis Publik -->
+        <main id="public-content" class="min-vh-100"></main>
+
+        <!-- Footer -->
+        <footer class="bg-dark text-light py-5 mt-5">
+            <div class="container">
+                <div class="row g-4">
+                    <div class="col-lg-5">
+                        <h5 class="fw-bold text-info mb-2" id="footer-title">YAYASAN YA-BARRO</h5>
+                        <p class="small text-secondary mb-3" id="footer-address">Jl. Pendidikan No. 10, Bagik Papan, Lombok Timur, NTB</p>
+                        <div class="small text-secondary">
+                            <div><i class="bi bi-telephone me-2 text-info"></i><span id="footer-phone">(0376) 292145</span></div>
+                            <div><i class="bi bi-envelope me-2 text-info"></i><span id="footer-email">info@yabarro.sch.id</span></div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <h6 class="fw-bold mb-3">7 Unit Lembaga</h6>
+                        <ul class="list-unstyled small text-secondary row row-cols-2 g-2">
+                            <li>&bull; TK Ya-Barro</li>
+                            <li>&bull; MTs Ya-Barro</li>
+                            <li>&bull; MA Ya-Barro</li>
+                            <li>&bull; Pondok Pesantren</li>
+                            <li>&bull; Madrasah Diniyah</li>
+                            <li>&bull; LKSA Ya-Barro</li>
+                            <li>&bull; TPQ Ya-Barro</li>
+                        </ul>
+                    </div>
+                    <div class="col-lg-3">
+                        <h6 class="fw-bold mb-3">Akses Cepat</h6>
+                        <div class="d-grid gap-2">
+                            <button onclick="navigatePublic('ppdb')" class="btn btn-sm btn-warning fw-bold rounded-pill text-dark">Daftar PPDB</button>
+                            <button onclick="openAdminPortal()" class="btn btn-sm btn-outline-light rounded-pill">Dashboard Admin</button>
+                        </div>
+                    </div>
+                </div>
+                <hr class="border-secondary my-4">
+                <div class="text-center small text-secondary">&copy; 2026 YA-BARRO WIBSITE v1.0 Fix &bull; Supabase + GitHub Pages Ready</div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ==============================================================
+         2. DASHBOARD ADMIN SAAS
+         ============================================================== -->
+    <div id="admin-app" class="d-none">
+        <div class="yb-admin-wrapper">
+            <!-- Sidebar -->
+            <aside class="yb-sidebar d-flex flex-column py-3">
+                <div class="px-3 mb-3 d-flex align-items-center justify-content-between">
+                    <span class="fw-bold text-white"><i class="bi bi-grid-fill text-info me-2"></i>CMS Admin</span>
+                    <span class="badge bg-info text-dark" id="active-role-badge">Super Admin</span>
+                </div>
+                <div class="px-3 mb-3">
+                    <select class="form-select form-select-sm bg-secondary bg-opacity-25 text-white border-0" onchange="changeAdminRole(this.value)">
+                        <option value="Super Admin" class="text-dark">Role: Super Admin</option>
+                        <option value="Admin Sekolah" class="text-dark">Role: Admin Sekolah</option>
+                        <option value="Editor" class="text-dark">Role: Editor</option>
+                        <option value="Operator" class="text-dark">Role: Operator</option>
+                        <option value="Panitia PPDB" class="text-dark">Role: Panitia PPDB</option>
+                    </select>
+                </div>
+                <nav id="admin-sidebar-menu" class="nav flex-column flex-grow-1"></nav>
+                <div class="px-3 mt-3 pt-3 border-top border-secondary">
+                    <button onclick="closeAdminPortal()" class="btn btn-outline-light btn-sm w-100 rounded-pill">
+                        <i class="bi bi-arrow-left me-1"></i> Lihat Website Publik
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Main Admin Content -->
+            <div class="yb-admin-main d-flex flex-column">
+                <header class="bg-white border-bottom px-4 py-3 d-flex justify-content-between align-items-center shadow-sm">
+                    <h5 class="fw-bold mb-0" id="admin-page-title">Dashboard KPI</h5>
+                    <button onclick="closeAdminPortal()" class="btn btn-sm btn-primary rounded-pill px-3">
+                        <i class="bi bi-globe me-1"></i> Portal Publik
+                    </button>
+                </header>
+                <main id="admin-content" class="p-4 flex-grow-1"></main>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal Login Admin (Password Standar) -->
     <div class="modal fade" id="adminLoginModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
@@ -864,6 +1027,102 @@
                 </a>
             `).join('');
         }
+
+        function navigateAdmin(route) {
+            state.adminRoute = route;
+            renderAdminMenu();
+            const title = document.getElementById('admin-page-title');
+            const el = document.getElementById('admin-content');
+
+            if (route === 'dashboard') {
+                title.textContent = 'Dashboard KPI Yayasan Ya-Barro';
+                const totalStudents = state.units.reduce((a, b) => a + b.students, 0);
+                const totalTeachers = state.units.reduce((a, b) => a + b.teachers, 0);
+                el.innerHTML = `
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-3">
+                            <div class="card yb-kpi-card p-3 bg-white">
+                                <div class="small text-muted">Total Santri &amp; Siswa</div>
+                                <div class="fs-2 fw-extrabold text-primary">${totalStudents.toLocaleString('id-ID')}</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card yb-kpi-card p-3 bg-white">
+                                <div class="small text-muted">Total Guru &amp; Ustadz</div>
+                                <div class="fs-2 fw-extrabold text-success">${totalTeachers}</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card yb-kpi-card p-3 bg-white">
+                                <div class="small text-muted">Total Berita Aktif</div>
+                                <div class="fs-2 fw-extrabold text-dark">${state.news.length}</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card yb-kpi-card p-3 bg-white">
+                                <div class="small text-muted">Pendaftar PPDB</div>
+                                <div class="fs-2 fw-extrabold text-warning">${state.ppdbList.length}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="yb-card p-4 bg-white">
+                        <h6 class="fw-bold mb-3">Sebaran Siswa per Lembaga</h6>
+                        <canvas id="adminUnitChart" style="max-height: 300px;"></canvas>
+                    </div>
+                `;
+                setTimeout(() => {
+                    const ctx = document.getElementById('adminUnitChart');
+                    if (ctx) {
+                        new Chart(ctx, {
+                            type: 'bar',
+                            data: {
+                                labels: state.units.map(u => u.code),
+                                datasets: [{
+                                    label: 'Siswa',
+                                    data: state.units.map(u => u.students),
+                                    backgroundColor: '#1d4ed8',
+                                    borderRadius: 6
+                                }]
+                            },
+                            options: { responsive: true, plugins: { legend: { display: false } } }
+                        });
+                    }
+                }, 60);
+            } else if (route === 'identity') {
+                title.textContent = 'Pengaturan Identitas Yayasan';
+                el.innerHTML = `
+                    <div class="yb-card p-4 bg-white">
+                        <form onsubmit="saveIdentity(event)" class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Nama Yayasan</label>
+                                <input type="text" id="edit-name" class="form-control" value="${state.identity.name}" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold">NPSN</label>
+                                <input type="text" id="edit-npsn" class="form-control" value="${state.identity.npsn}" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold">Akreditasi</label>
+                                <input type="text" id="edit-akreditasi" class="form-control" value="${state.identity.accreditation}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Email Resmi</label>
+                                <input type="email" id="edit-email" class="form-control" value="${state.identity.email}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Nomor Telepon</label>
+                                <input type="text" id="edit-phone" class="form-control" value="${state.identity.phone}" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold">Alamat Lengkap</label>
+                                <textarea id="edit-address" class="form-control" rows="2" required>${state.identity.address}</textarea>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary fw-bold rounded-pill px-4">Simpan Perubahan Identitas</button>
+                            </div>
+                        </form>
+                    </div>
+                `;
             } else if (route === 'units_admin') {
                 title.textContent = 'Identitas 7 Lembaga (Upload Logo & Tampilan)';
                 el.innerHTML = `
@@ -1049,43 +1308,7 @@
                     <div class="yb-card p-4 bg-white">
                         <p class="small text-muted">Siap disalin ke SQL Editor Supabase untuk mode <strong>YA-BARRO-WEBSITE-supabase-github.zip</strong>.</p>
                         <div class="sql-code-box">-- YA-BARRO WIBSITE v1.0 Fix | PostgreSQL Schema (31 Tables + RLS)
--- Bucket Storage: public-media (public), ppdb-documents (private signed URL)
-
-CREATE TABLE schools (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), name TEXT NOT NULL, npsn TEXT, accreditation TEXT, updated_at TIMESTAMPTZ DEFAULT now());
-CREATE TABLE roles (id BIGSERIAL PRIMARY KEY, name TEXT UNIQUE NOT NULL);
-CREATE TABLE permissions (id BIGSERIAL PRIMARY KEY, code TEXT UNIQUE NOT NULL);
-CREATE TABLE role_permissions (role_id BIGINT REFERENCES roles(id), permission_id BIGINT REFERENCES permissions(id), PRIMARY KEY (role_id, permission_id));
-CREATE TABLE users (id UUID PRIMARY KEY, school_id UUID REFERENCES schools(id), role_id BIGINT REFERENCES roles(id), full_name TEXT, email TEXT UNIQUE);
-CREATE TABLE login_attempts (id BIGSERIAL PRIMARY KEY, email TEXT, ip_address TEXT, success BOOLEAN, attempted_at TIMESTAMPTZ DEFAULT now());
-CREATE TABLE settings (id BIGSERIAL PRIMARY KEY, school_id UUID REFERENCES schools(id), key TEXT, value TEXT);
-CREATE TABLE school_profiles (id BIGSERIAL PRIMARY KEY, school_id UUID REFERENCES schools(id), history TEXT, vision TEXT, mission TEXT, org_structure TEXT);
-CREATE TABLE teachers (id BIGSERIAL PRIMARY KEY, school_id UUID REFERENCES schools(id), nip TEXT, nuptk TEXT, name TEXT, unit_code TEXT);
-CREATE TABLE staff (id BIGSERIAL PRIMARY KEY, school_id UUID REFERENCES schools(id), name TEXT, position TEXT);
-CREATE TABLE classes (id BIGSERIAL PRIMARY KEY, school_id UUID REFERENCES schools(id), name TEXT, unit_code TEXT);
-CREATE TABLE students (id BIGSERIAL PRIMARY KEY, school_id UUID REFERENCES schools(id), nisn TEXT, name TEXT, class_id BIGINT REFERENCES classes(id));
-CREATE TABLE news_categories (id BIGSERIAL PRIMARY KEY, school_id UUID REFERENCES schools(id), name TEXT, slug TEXT);
-CREATE TABLE news (id BIGSERIAL PRIMARY KEY, school_id UUID REFERENCES schools(id), category_id BIGINT REFERENCES news_categories(id), title TEXT, content TEXT, status TEXT DEFAULT 'draft');
-CREATE TABLE announcements (id BIGSERIAL PRIMARY KEY, school_id UUID REFERENCES schools(id), title TEXT, body TEXT);
-CREATE TABLE pages (id BIGSERIAL PRIMARY KEY, school_id UUID REFERENCES schools(id), slug TEXT, title TEXT, content TEXT);
-CREATE TABLE menus (id BIGSERIAL PRIMARY KEY, school_id UUID REFERENCES schools(id), parent_id BIGINT, label TEXT, url TEXT, sort_order INT DEFAULT 0);
-CREATE TABLE sliders (id BIGSERIAL PRIMARY KEY, school_id UUID REFERENCES schools(id), title TEXT, image_url TEXT, is_active BOOLEAN DEFAULT true);
-CREATE TABLE agendas (id BIGSERIAL PRIMARY KEY, school_id UUID REFERENCES schools(id), title TEXT, event_date DATE);
-CREATE TABLE achievements (id BIGSERIAL PRIMARY KEY, school_id UUID REFERENCES schools(id), title TEXT, level TEXT, year INT);
-CREATE TABLE extracurriculars (id BIGSERIAL PRIMARY KEY, school_id UUID REFERENCES schools(id), name TEXT, coach TEXT);
-CREATE TABLE facilities (id BIGSERIAL PRIMARY KEY, school_id UUID REFERENCES schools(id), name TEXT, condition TEXT);
-CREATE TABLE galleries (id BIGSERIAL PRIMARY KEY, school_id UUID REFERENCES schools(id), title TEXT, type TEXT DEFAULT 'photo');
-CREATE TABLE gallery_images (id BIGSERIAL PRIMARY KEY, gallery_id BIGINT REFERENCES galleries(id), image_url TEXT);
-CREATE TABLE documents (id BIGSERIAL PRIMARY KEY, school_id UUID REFERENCES schools(id), title TEXT, file_url TEXT, download_count INT DEFAULT 0);
-CREATE TABLE ppdb_periods (id BIGSERIAL PRIMARY KEY, school_id UUID REFERENCES schools(id), year_label TEXT, quota INT, is_open BOOLEAN DEFAULT true);
-CREATE TABLE ppdb_applicants (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), period_id BIGINT REFERENCES ppdb_periods(id), reg_no TEXT UNIQUE, pin_hash TEXT, full_name TEXT, unit_code TEXT, status TEXT DEFAULT 'Menunggu verifikasi');
-CREATE TABLE ppdb_documents (id BIGSERIAL PRIMARY KEY, applicant_id UUID REFERENCES ppdb_applicants(id), doc_type TEXT, storage_path TEXT);
-CREATE TABLE ppdb_results (id BIGSERIAL PRIMARY KEY, applicant_id UUID REFERENCES ppdb_applicants(id), decision TEXT, notes TEXT);
-CREATE TABLE visitor_logs (id BIGSERIAL PRIMARY KEY, school_id UUID REFERENCES schools(id), page_path TEXT, visited_at TIMESTAMPTZ DEFAULT now());
-CREATE TABLE activity_logs (id BIGSERIAL PRIMARY KEY, user_id UUID, action TEXT, details JSONB, created_at TIMESTAMPTZ DEFAULT now());
-
-ALTER TABLE ppdb_applicants ENABLE ROW LEVEL SECURITY;
-ALTER TABLE news ENABLE ROW LEVEL SECURITY;
-ALTER TABLE schools ENABLE ROW LEVEL SECURITY;</div>
+-- Lihat file lengkap: supabase/schema_postgresql.sql</div>
                     </div>
                 `;
             }
