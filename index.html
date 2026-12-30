@@ -160,59 +160,55 @@
             object-fit: cover;
             border-radius: 0.75rem 0.75rem 0 0;
         }
-        .pengurus-photo {
-            width: 110px;
-            height: 110px;
-            object-fit: cover;
-            border-radius: 999px;
-            border: 4px solid #f59e0b;
-        }
-        .text-primary { color: var(--yb-primary) !important; }
-        .bg-primary { background-color: var(--yb-primary) !important; }
-        .btn-primary { background-color: var(--yb-primary); border-color: var(--yb-primary); }
-        .btn-primary:hover { background-color: var(--yb-primary-dark); border-color: var(--yb-primary-dark); }
-        .btn-outline-primary { color: var(--yb-primary); border-color: var(--yb-primary); }
-        .btn-outline-primary:hover { background-color: var(--yb-primary); border-color: var(--yb-primary); color: #fff; }
-        .text-info { color: var(--yb-accent-light) !important; }
-        .bg-info { background-color: var(--yb-accent-light) !important; }
-        .bg-primary-subtle { background-color: #d1fae5 !important; }
-
-        /* Hero Banner 2 Slot Gambar Elegan + Running Text */
+        /* Hero Banner 2 Sisi Background Melengkung (Kiri Lebar, Kanan Lebih Kecil) */
         .yb-banner-ponpes {
-            background: linear-gradient(125deg, #065f46 0%, #047857 42%, #f59e0b 42%, #fbbf24 100%);
+            background: #022c22;
             position: relative;
             overflow: hidden;
             color: #ffffff;
-        }
-        .yb-banner-slot {
-            border-radius: 1.25rem;
-            overflow: hidden;
-            background: rgba(255, 255, 255, 0.14);
-            border: 3px solid rgba(255, 255, 255, 0.7);
-            box-shadow: 0 14px 32px rgba(2, 44, 34, 0.22);
+            min-height: 290px;
             display: flex;
             align-items: center;
-            justify-content: center;
-            backdrop-filter: blur(4px);
-            position: relative;
         }
-        .yb-banner-slot-left {
-            height: 250px;
-        }
-        .yb-banner-slot-right {
-            height: 210px;
-            background: rgba(2, 44, 34, 0.18);
-            border-color: #fef08a;
-        }
-        .yb-banner-slot img {
-            width: 100%;
+        .yb-banner-bg-left {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 72%;
             height: 100%;
-            object-fit: cover;
+            background: linear-gradient(135deg, #064e3b 0%, #047857 100%);
+            background-size: cover;
+            background-position: center;
+            z-index: 1;
         }
-        .yb-banner-placeholder {
-            text-align: center;
-            padding: 1.25rem;
-            color: #ffffff;
+        .yb-banner-bg-left::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, rgba(2, 44, 34, 0.72) 0%, rgba(6, 95, 70, 0.25) 100%);
+        }
+        .yb-banner-bg-right {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 38%;
+            height: 100%;
+            background: linear-gradient(135deg, #d97706 0%, #fbbf24 100%);
+            background-size: cover;
+            background-position: center;
+            border-top-left-radius: 55% 100%;
+            border-bottom-left-radius: 25% 100%;
+            border-left: 6px solid #f59e0b;
+            box-shadow: -12px 0 32px rgba(2, 44, 34, 0.35);
+            z-index: 2;
+        }
+        .yb-banner-bg-right::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(245, 158, 11, 0.25) 0%, rgba(2, 44, 34, 0.22) 100%);
+            border-top-left-radius: 55% 100%;
+            border-bottom-left-radius: 25% 100%;
         }
         .yb-marquee-bar {
             background-color: #022c22;
@@ -239,10 +235,14 @@
         }
         @media (max-width: 991.98px) {
             .yb-banner-ponpes {
-                background: linear-gradient(180deg, #065f46 0%, #047857 55%, #f59e0b 100%);
+                min-height: 240px;
             }
-            .yb-banner-slot-left, .yb-banner-slot-right {
-                height: 200px;
+            .yb-banner-bg-left {
+                width: 100%;
+            }
+            .yb-banner-bg-right {
+                width: 44%;
+                opacity: 0.55;
             }
         }
     </style>
@@ -742,51 +742,29 @@
         function renderBeranda(el) {
             const totalStudents = state.units.reduce((a, b) => a + b.students, 0);
             const totalTeachers = state.units.reduce((a, b) => a + b.teachers, 0);
-            const heroBgStyle = state.identity.heroBanner
-                ? `background-image: linear-gradient(rgba(6,95,70,0.82), rgba(245,158,11,0.78)), url('${state.identity.heroBanner}'); background-size: cover; background-position: center;`
+            const leftBgStyle = state.identity.bannerLeft
+                ? `background-image: url('${state.identity.bannerLeft}');`
+                : (state.identity.heroBanner ? `background-image: url('${state.identity.heroBanner}');` : '');
+            const rightBgStyle = state.identity.bannerRight
+                ? `background-image: url('${state.identity.bannerRight}');`
                 : '';
             const logoHtml = state.identity.logo
                 ? `<img src="${state.identity.logo}" alt="Logo" class="bg-white p-1 rounded-4 shadow" style="width:92px;height:92px;object-fit:cover;border:3px solid #facc15;">`
                 : `<div class="bg-success text-white fw-extrabold rounded-4 d-flex align-items-center justify-content-center shadow mx-auto mx-lg-0" style="width:92px;height:92px;font-size:2rem;border:3px solid #facc15;">YB</div>`;
 
             el.innerHTML = `
-                <!-- 1. Hero Banner dengan 2 Slot Gambar yang Bisa Di-Upload -->
-                <section class="yb-banner-ponpes py-4 py-lg-5" style="${heroBgStyle}">
-                    <div class="container position-relative" style="z-index:2;">
-                        <div class="row align-items-center g-4">
-                            <!-- Kiri: Logo & Tulisan Awal Sebelum Diubah -->
-                            <div class="col-lg-3 text-center text-lg-start">
+                <!-- 1. Hero Banner: 2 Background Sisi Melengkung (Kiri Lebar, Kanan Lebih Kecil) -->
+                <section class="yb-banner-ponpes py-4 py-lg-5">
+                    <div class="yb-banner-bg-left" style="${leftBgStyle}"></div>
+                    <div class="yb-banner-bg-right" style="${rightBgStyle}"></div>
+
+                    <div class="container position-relative" style="z-index:3;">
+                        <div class="row align-items-center">
+                            <!-- Logo & Tulisan Awal Sebelum Diubah -->
+                            <div class="col-lg-5 text-center text-lg-start">
                                 <div class="mb-3 d-inline-block">${logoHtml}</div>
-                                <div class="small fw-semibold text-white bg-dark bg-opacity-50 rounded-3 px-3 py-2">
+                                <div class="small fw-semibold text-white bg-dark bg-opacity-50 rounded-3 px-3 py-2 d-inline-block" style="backdrop-filter:blur(4px);">
                                     ${state.identity.subtitle}
-                                </div>
-                            </div>
-
-                            <!-- Tengah: Slot Gambar Banner Kiri (Lebih Lebar) -->
-                            <div class="col-lg-5">
-                                <div class="yb-banner-slot yb-banner-slot-left">
-                                    ${state.identity.bannerLeft
-                                        ? `<img src="${state.identity.bannerLeft}" alt="Banner Kiri">`
-                                        : `<div class="yb-banner-placeholder">
-                                                <i class="bi bi-image fs-1 opacity-75"></i>
-                                                <div class="fw-bold small mt-1">Slot Gambar Kiri</div>
-                                                <div class="opacity-75" style="font-size:0.75rem;">Upload lewat Admin &rarr; Identitas Yayasan</div>
-                                           </div>`
-                                    }
-                                </div>
-                            </div>
-
-                            <!-- Kanan: Slot Gambar Banner Kanan (Agak Kecilan) -->
-                            <div class="col-lg-4">
-                                <div class="yb-banner-slot yb-banner-slot-right mx-auto" style="max-width:340px;">
-                                    ${state.identity.bannerRight
-                                        ? `<img src="${state.identity.bannerRight}" alt="Banner Kanan">`
-                                        : `<div class="yb-banner-placeholder">
-                                                <i class="bi bi-card-image fs-2 opacity-75"></i>
-                                                <div class="fw-bold small mt-1">Slot Gambar Kanan</div>
-                                                <div class="opacity-75" style="font-size:0.75rem;">Upload lewat Admin &rarr; Identitas Yayasan</div>
-                                           </div>`
-                                    }
                                 </div>
                             </div>
                         </div>
@@ -1409,15 +1387,15 @@
                                 <input type="file" accept="image/*" class="form-control" onchange="handleFoundationImage(event, 'logo')">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label small fw-semibold">Upload Background Hero Banner</label>
+                                <label class="form-label small fw-semibold">Upload Background Cadangan (Opsional)</label>
                                 <input type="file" accept="image/*" class="form-control" onchange="handleFoundationImage(event, 'heroBanner')">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label small fw-semibold">Upload Gambar Banner Kiri (Kotak Lebar)</label>
+                                <label class="form-label small fw-semibold">Upload Background Hero Kiri (Lebar)</label>
                                 <input type="file" accept="image/*" class="form-control" onchange="handleFoundationImage(event, 'bannerLeft')">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label small fw-semibold">Upload Gambar Banner Kanan (Kotak Lebih Kecil)</label>
+                                <label class="form-label small fw-semibold">Upload Background Hero Kanan (Agak Kecil &amp; Melengkung)</label>
                                 <input type="file" accept="image/*" class="form-control" onchange="handleFoundationImage(event, 'bannerRight')">
                             </div>
                             <div class="col-12">
