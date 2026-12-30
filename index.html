@@ -1055,6 +1055,7 @@
                                                 <img src="${s.photo}" alt="${s.name}" class="pengurus-photo mb-3 shadow">
                                                 <h5 class="fw-bold text-white mb-1">${s.name}</h5>
                                                 <div class="badge bg-warning text-dark rounded-pill px-3 py-1 mb-2 fw-semibold">${s.role}</div>
+                                                ${s.quote ? `<p class="text-light opacity-75 fst-italic small mb-0">"${s.quote}"</p>` : ''}
                                             </div>
                                         </div>
                                     `).join('')}
@@ -1756,23 +1757,31 @@
                 title.textContent = 'Kelola Pengurus Yayasan (Slider Otomatis Beranda)';
                 el.innerHTML = `
                     <div class="yb-card p-3 bg-white mb-4">
-                        <h6 class="fw-bold mb-3">Tambah Pengurus ke Slider Beranda</h6>
+                        <h6 class="fw-bold mb-3" id="pg-form-title">Tambah Pengurus ke Slider Beranda</h6>
                         <form onsubmit="savePengurus(event)" class="row g-2">
+                            <input type="hidden" id="pg-edit-id" value="">
                             <div class="col-md-4"><input type="text" id="pg-name" class="form-control form-control-sm" placeholder="Nama lengkap & gelar..." required></div>
                             <div class="col-md-4"><input type="text" id="pg-role" class="form-control form-control-sm" placeholder="Jabatan (cth: Ketua Yayasan)" required></div>
                             <div class="col-md-4"><input type="file" id="pg-file" accept="image/*" class="form-control form-control-sm"></div>
                             <div class="col-12"><input type="text" id="pg-quote" class="form-control form-control-sm" placeholder="Sambutan / moto singkat..." required></div>
-                            <div class="col-12"><button type="submit" class="btn btn-primary btn-sm rounded-pill px-3">Tambah ke Slider</button></div>
+                            <div class="col-12 d-flex gap-2">
+                                <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3" id="pg-submit-btn">Tambah ke Slider</button>
+                                <button type="button" onclick="navigateAdmin('pengurus_admin')" class="btn btn-light btn-sm rounded-pill px-3 d-none" id="pg-cancel-btn">Batal</button>
+                            </div>
                         </form>
                     </div>
                     <div class="row g-3">
                         ${state.pengurus.map(p => `
                             <div class="col-md-4">
-                                <div class="yb-card p-3 bg-white text-center">
-                                    <img src="${p.photo}" alt="${p.name}" class="pengurus-photo mb-2" style="width:80px;height:80px;">
+                                <div class="yb-card p-3 bg-white text-center h-100 d-flex flex-column">
+                                    <img src="${p.photo}" alt="${p.name}" class="pengurus-photo mb-2 mx-auto" style="width:80px;height:80px;">
                                     <div class="fw-bold small">${p.name}</div>
-                                    <div class="text-primary small mb-2">${p.role}</div>
-                                    <button onclick="deletePengurus(${p.id})" class="btn btn-sm btn-outline-danger rounded-pill"><i class="bi bi-trash me-1"></i>Hapus</button>
+                                    <div class="text-primary small mb-1">${p.role}</div>
+                                    <div class="text-muted fst-italic small mb-3 flex-grow-1">"${p.quote}"</div>
+                                    <div class="d-flex justify-content-center gap-2">
+                                        <button onclick="editPengurus(${p.id})" class="btn btn-sm btn-outline-primary rounded-pill"><i class="bi bi-pencil me-1"></i>Edit</button>
+                                        <button onclick="deletePengurus(${p.id})" class="btn btn-sm btn-outline-danger rounded-pill"><i class="bi bi-trash me-1"></i>Hapus</button>
+                                    </div>
                                 </div>
                             </div>
                         `).join('')}
@@ -1807,6 +1816,7 @@
                                         <div class="col-md-4"><input type="text" id="us-name-${idx}" class="form-control form-control-sm" placeholder="Nama pengurus..." required></div>
                                         <div class="col-md-4"><input type="text" id="us-role-${idx}" class="form-control form-control-sm" placeholder="Jabatan (cth: Bendahara)" required></div>
                                         <div class="col-md-4"><input type="file" id="us-file-${idx}" accept="image/*" class="form-control form-control-sm"></div>
+                                        <div class="col-12"><input type="text" id="us-quote-${idx}" class="form-control form-control-sm" placeholder="Sambutan / Motto singkat pengurus..."></div>
                                         <div class="col-12"><button type="submit" class="btn btn-success btn-sm rounded-pill px-3"><i class="bi bi-plus-circle me-1"></i>Tambah Pengurus ${u.code}</button></div>
                                     </form>
                                     <div class="row g-2">
@@ -1817,6 +1827,7 @@
                                                     <div class="flex-grow-1 overflow-hidden">
                                                         <div class="fw-bold small text-truncate">${s.name}</div>
                                                         <div class="text-muted text-truncate" style="font-size:0.75rem;">${s.role}</div>
+                                                        ${s.quote ? `<div class="text-success fst-italic text-truncate" style="font-size:0.72rem;">"${s.quote}"</div>` : ''}
                                                     </div>
                                                     <button type="button" onclick="deleteUnitStructureMember(${idx}, ${s.id})" class="btn btn-sm btn-outline-danger rounded-pill py-0 px-2" title="Hapus"><i class="bi bi-trash"></i></button>
                                                 </div>
@@ -2014,13 +2025,25 @@
 
         function savePengurus(e) {
             e.preventDefault();
+            const editId = document.getElementById('pg-edit-id').value;
             const name = document.getElementById('pg-name').value.trim();
             const role = document.getElementById('pg-role').value.trim();
             const quote = document.getElementById('pg-quote').value.trim();
             const fileInput = document.getElementById('pg-file');
             const finish = (photo) => {
-                state.pengurus.push({ id: Date.now(), name, role, quote, photo: photo || 'https://placehold.co/200x200/065f46/ffffff?text=Pengurus' });
-                showToast('Pengurus baru ditambahkan ke slider Beranda!');
+                if (editId) {
+                    const idx = state.pengurus.findIndex(p => p.id == editId);
+                    if (idx !== -1) {
+                        state.pengurus[idx].name = name;
+                        state.pengurus[idx].role = role;
+                        state.pengurus[idx].quote = quote;
+                        if (photo) state.pengurus[idx].photo = photo;
+                    }
+                    showToast('Data pengurus yayasan berhasil diperbarui!');
+                } else {
+                    state.pengurus.push({ id: Date.now(), name, role, quote, photo: photo || 'https://placehold.co/200x200/065f46/ffffff?text=Pengurus' });
+                    showToast('Pengurus baru ditambahkan ke slider Beranda!');
+                }
                 navigateAdmin('pengurus_admin');
             };
             if (fileInput.files && fileInput.files[0]) {
@@ -2028,6 +2051,19 @@
                 reader.onload = ev => finish(ev.target.result);
                 reader.readAsDataURL(fileInput.files[0]);
             } else { finish(null); }
+        }
+
+        function editPengurus(id) {
+            const p = state.pengurus.find(item => item.id === id);
+            if (!p) return;
+            document.getElementById('pg-form-title').textContent = 'Edit Pengurus Yayasan';
+            document.getElementById('pg-edit-id').value = p.id;
+            document.getElementById('pg-name').value = p.name;
+            document.getElementById('pg-role').value = p.role;
+            document.getElementById('pg-quote').value = p.quote;
+            document.getElementById('pg-submit-btn').textContent = 'Simpan Perubahan';
+            document.getElementById('pg-cancel-btn').classList.remove('d-none');
+            document.getElementById('pg-name').focus();
         }
 
         function deletePengurus(id) {
@@ -2218,6 +2254,7 @@
             e.preventDefault();
             const name = document.getElementById(`us-name-${idx}`).value.trim();
             const role = document.getElementById(`us-role-${idx}`).value.trim();
+            const quote = (document.getElementById(`us-quote-${idx}`)?.value || '').trim();
             const fileInput = document.getElementById(`us-file-${idx}`);
             const finish = (photo) => {
                 if (!state.units[idx].structure) state.units[idx].structure = [];
@@ -2225,6 +2262,7 @@
                     id: Date.now(),
                     name,
                     role,
+                    quote,
                     photo: photo || `https://placehold.co/150x170/065f46/ffffff?text=${encodeURIComponent(state.units[idx].code)}`
                 });
                 showToast(`Pengurus "${name}" ditambahkan ke struktur ${state.units[idx].code}!`);
