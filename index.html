@@ -151,6 +151,18 @@
             padding: 1rem;
             white-space: pre-wrap;
         }
+        .unit-logo-preview {
+            width: 48px;
+            height: 48px;
+            object-fit: cover;
+            border-radius: 0.75rem;
+        }
+        .gallery-thumb {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 0.75rem 0.75rem 0 0;
+        }
     </style>
 </head>
 <body>
@@ -158,197 +170,37 @@
     <!-- Toast Notification -->
     <div id="yb-toast-container"></div>
 
-    <!-- ==========================================
-         MODE 1: WEBSITE PUBLIK YA-BARRO
-         ========================================== -->
-    <div id="public-app">
-        <!-- Topbar Info -->
-        <div class="yb-topbar py-2 d-none d-lg-block">
-            <div class="container d-flex justify-content-between align-items-center">
-                <div class="d-flex align-items-center gap-3">
-                    <span><i class="bi bi-building me-1 text-info"></i> NPSN: <strong id="top-npsn">69987412</strong></span>
-                    <span><i class="bi bi-award me-1 text-info"></i> Akreditasi: <strong id="top-akreditasi">A (Unggul)</strong></span>
-                    <span><i class="bi bi-envelope me-1 text-info"></i> <span id="top-email">info@yabarro.sch.id</span></span>
-                    <span><i class="bi bi-telephone me-1 text-info"></i> <span id="top-phone">(0376) 292145</span></span>
+    <!-- Modal Login Admin (Password Standar) -->
+    <div class="modal fade" id="adminLoginModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+                <div class="modal-header bg-primary text-white border-0 rounded-top-4">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-shield-lock-fill me-2"></i>Login Dashboard Admin</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
-                <div class="d-flex align-items-center gap-3">
-                    <span class="badge bg-info text-dark fw-semibold">Mode: Supabase + GitHub Pages Ready</span>
-                    <a href="javascript:void(0)" onclick="openAdminPortal()" class="fw-semibold"><i class="bi bi-shield-lock me-1"></i> Dashboard Admin</a>
-                </div>
-            </div>
-        </div>
-
-        <!-- Baris 1: Header Identitas & Aksi -->
-        <header class="bg-white border-bottom py-3">
-            <div class="container d-flex justify-content-between align-items-center gap-3">
-                <a href="javascript:void(0)" onclick="navigatePublic('beranda')" class="d-flex align-items-center gap-3 text-decoration-none">
-                    <div class="rounded-3 bg-primary text-white d-flex align-items-center justify-content-center shadow-sm" style="width: 48px; height: 48px;">
-                        <i class="bi bi-mortarboard-fill fs-4"></i>
-                    </div>
-                    <div>
-                        <div class="fw-extrabold fs-5 text-dark lh-1" id="site-title">YAYASAN YA-BARRO</div>
-                        <small class="text-muted fw-medium" id="site-subtitle">TK • MTs • MA • Pondok Pesantren • Diniyah • LKSA • TPQ</small>
-                    </div>
-                </a>
-
-                <div class="d-none d-lg-flex align-items-center gap-2">
-                    <form onsubmit="handleGlobalSearch(event)" class="input-group" style="width: 240px;">
-                        <input type="text" id="global-search-input" class="form-control form-control-sm rounded-start-pill" placeholder="Cari berita, lembaga...">
-                        <button class="btn btn-outline-primary btn-sm rounded-end-pill" type="submit"><i class="bi bi-search"></i></button>
-                    </form>
-                    <button onclick="navigatePublic('ppdb')" class="btn btn-warning btn-sm fw-bold rounded-pill px-3 py-2 text-dark shadow-sm">
-                        <i class="bi bi-person-plus-fill me-1"></i> PPDB Online
-                    </button>
-                    <button onclick="openAdminPortal()" class="btn btn-outline-primary btn-sm fw-semibold rounded-pill px-3 py-2">
-                        <i class="bi bi-box-arrow-in-right me-1"></i> Login Admin
-                    </button>
-                </div>
-
-                <!-- Mobile Hamburger -->
-                <button class="btn btn-primary d-lg-none rounded-3" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileMenuDrawer" aria-controls="mobileMenuDrawer">
-                    <i class="bi bi-list fs-4"></i>
-                </button>
-            </div>
-        </header>
-
-        <!-- Baris 2: Navbar Khusus Menu Utama (1 Baris, Auto "Lainnya") -->
-        <nav class="yb-navbar-main sticky-top d-none d-lg-block">
-            <div class="container">
-                <ul class="nav flex-nowrap align-items-center py-1" id="desktop-nav-menu">
-                    <!-- Dirender otomatis oleh JS agar >8 item masuk dropdown Lainnya -->
-                </ul>
-            </div>
-        </nav>
-
-        <!-- Offcanvas Drawer Mobile -->
-        <div class="offcanvas offcanvas-end yb-offcanvas" tabindex="-1" id="mobileMenuDrawer" aria-labelledby="mobileMenuLabel">
-            <div class="offcanvas-header bg-primary text-white">
-                <h5 class="offcanvas-title fw-bold" id="mobileMenuLabel"><i class="bi bi-mortarboard-fill me-2"></i>YA-BARRO WIBSITE</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
-            </div>
-            <div class="offcanvas-body d-flex flex-column justify-content-between">
-                <div>
-                    <form onsubmit="handleGlobalSearch(event)" class="input-group mb-3">
-                        <input type="text" class="form-control rounded-start-pill" placeholder="Cari info yayasan...">
-                        <button class="btn btn-primary rounded-end-pill" type="submit"><i class="bi bi-search"></i></button>
-                    </form>
-                    <div class="list-group list-group-flush" id="mobile-nav-list">
-                        <!-- Dirender oleh JS -->
-                    </div>
-                </div>
-                <div class="mt-4 d-grid gap-2 pt-3 border-top">
-                    <button onclick="navigatePublic('ppdb'); closeMobileDrawer();" class="btn btn-warning fw-bold rounded-pill">
-                        <i class="bi bi-person-plus-fill me-1"></i> Daftar PPDB Online
-                    </button>
-                    <button onclick="openAdminPortal(); closeMobileDrawer();" class="btn btn-primary fw-semibold rounded-pill">
-                        <i class="bi bi-shield-lock me-1"></i> Login / Dashboard Admin
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Konten Dinamis Website Publik -->
-        <main id="public-content"></main>
-
-        <!-- Footer -->
-        <footer class="bg-dark text-light pt-5 pb-4 mt-5">
-            <div class="container">
-                <div class="row g-4">
-                    <div class="col-lg-4">
-                        <div class="d-flex align-items-center gap-2 mb-3">
-                            <div class="rounded-3 bg-primary p-2"><i class="bi bi-mortarboard-fill fs-5 text-white"></i></div>
-                            <h5 class="fw-bold mb-0" id="footer-title">YAYASAN YA-BARRO</h5>
+                <form onsubmit="handleAdminLogin(event)">
+                    <div class="modal-body p-4">
+                        <div class="alert alert-info small rounded-3 py-2 mb-3">
+                            <strong>Akun Standar Demo:</strong><br>
+                            Email: <code>admin@yabarro.sch.id</code> &bull; Password: <code>yabarro2026</code>
                         </div>
-                        <p class="text-secondary small">Portal pendidikan terpadu menaungi 7 lembaga: TK, MTs, MA, Pondok Pesantren, Diniyah, LKSA, dan TPQ. Berkomitmen mencetak generasi berakhlak mulia, cerdas, dan berdaya saing global.</p>
-                        <div class="d-flex gap-2">
-                            <a href="#" class="btn btn-sm btn-outline-secondary text-light rounded-circle"><i class="bi bi-facebook"></i></a>
-                            <a href="#" class="btn btn-sm btn-outline-secondary text-light rounded-circle"><i class="bi bi-instagram"></i></a>
-                            <a href="#" class="btn btn-sm btn-outline-secondary text-light rounded-circle"><i class="bi bi-youtube"></i></a>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Email Admin</label>
+                            <input type="email" id="login-email" class="form-control rounded-3" value="admin@yabarro.sch.id" required>
                         </div>
-                    </div>
-                    <div class="col-lg-3 col-6">
-                        <h6 class="fw-bold text-white mb-3">Unit Lembaga</h6>
-                        <ul class="list-unstyled small text-secondary d-grid gap-2">
-                            <li><a href="javascript:void(0)" onclick="navigatePublic('lembaga')" class="text-decoration-none text-secondary">TK &amp; TPQ Ya-Barro</a></li>
-                            <li><a href="javascript:void(0)" onclick="navigatePublic('lembaga')" class="text-decoration-none text-secondary">MTs &amp; MA Ya-Barro</a></li>
-                            <li><a href="javascript:void(0)" onclick="navigatePublic('lembaga')" class="text-decoration-none text-secondary">Pondok Pesantren</a></li>
-                            <li><a href="javascript:void(0)" onclick="navigatePublic('lembaga')" class="text-decoration-none text-secondary">Madrasah Diniyah &amp; LKSA</a></li>
-                        </ul>
-                    </div>
-                    <div class="col-lg-2 col-6">
-                        <h6 class="fw-bold text-white mb-3">Tautan Cepat</h6>
-                        <ul class="list-unstyled small text-secondary d-grid gap-2">
-                            <li><a href="javascript:void(0)" onclick="navigatePublic('profil')" class="text-decoration-none text-secondary">Profil Yayasan</a></li>
-                            <li><a href="javascript:void(0)" onclick="navigatePublic('berita')" class="text-decoration-none text-secondary">Berita Terbaru</a></li>
-                            <li><a href="javascript:void(0)" onclick="navigatePublic('dokumen')" class="text-decoration-none text-secondary">Download Dokumen</a></li>
-                            <li><a href="javascript:void(0)" onclick="navigatePublic('ppdb')" class="text-decoration-none text-secondary">PPDB Online</a></li>
-                        </ul>
-                    </div>
-                    <div class="col-lg-3">
-                        <h6 class="fw-bold text-white mb-3">Kontak &amp; Lokasi</h6>
-                        <p class="small text-secondary mb-2"><i class="bi bi-geo-alt-fill text-info me-2"></i><span id="footer-address">Jl. Pendidikan No. 10, Bagik Papan, Lombok Timur, NTB</span></p>
-                        <p class="small text-secondary mb-2"><i class="bi bi-telephone-fill text-info me-2"></i><span id="footer-phone">(0376) 292145</span></p>
-                        <p class="small text-secondary mb-0"><i class="bi bi-envelope-fill text-info me-2"></i><span id="footer-email">info@yabarro.sch.id</span></p>
-                    </div>
-                </div>
-                <hr class="border-secondary my-4">
-                <div class="d-flex flex-column flex-md-row justify-content-between align-items-center small text-secondary">
-                    <div>&copy; 2026 <span class="text-white fw-semibold">YA-BARRO WIBSITE v1.0 Fix</span>. All Rights Reserved.</div>
-                    <div>Arsitektur: Supabase + GitHub Pages Ready &bull; 31 Tabel PostgreSQL RLS</div>
-                </div>
-            </div>
-        </footer>
-    </div>
-
-    <!-- ==========================================
-         MODE 2: DASHBOARD ADMIN SAAS (26 MENU & 5 ROLE)
-         ========================================== -->
-    <div id="admin-app" class="d-none">
-        <div class="yb-admin-wrapper">
-            <!-- Sidebar -->
-            <aside class="yb-sidebar d-flex flex-column justify-content-between" id="admin-sidebar">
-                <div>
-                    <div class="p-3 d-flex align-items-center gap-2 border-bottom border-secondary border-opacity-25">
-                        <div class="rounded-3 bg-primary p-2 text-white"><i class="bi bi-shield-check fs-5"></i></div>
-                        <div>
-                            <div class="fw-bold text-white lh-1">Admin CMS v1.0</div>
-                            <small class="text-info" style="font-size: 0.7rem;">YA-BARRO WIBSITE</small>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold">Password</label>
+                            <input type="password" id="login-password" class="form-control rounded-3" placeholder="Masukkan password..." required>
                         </div>
+                        <div id="login-error-box" class="text-danger small fw-semibold mt-2"></div>
                     </div>
-                    <div class="px-3 pt-3 pb-1">
-                        <label class="text-uppercase text-secondary fw-bold" style="font-size: 0.65rem;">Simulasi Role RBAC</label>
-                        <select id="rbac-role-select" onchange="changeAdminRole(this.value)" class="form-select form-select-sm bg-dark text-white border-secondary mt-1">
-                            <option value="Super Admin">Super Admin (Full Access)</option>
-                            <option value="Admin Sekolah">Admin Sekolah</option>
-                            <option value="Editor">Editor Konten</option>
-                            <option value="Operator">Operator Data</option>
-                            <option value="Panitia PPDB">Panitia PPDB</option>
-                        </select>
+                    <div class="modal-footer border-0 px-4 pb-4 pt-0">
+                        <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary fw-bold rounded-pill px-4">
+                            <i class="bi bi-box-arrow-in-right me-1"></i> Masuk Dashboard
+                        </button>
                     </div>
-                    <nav class="nav flex-column mt-2" id="admin-sidebar-menu">
-                        <!-- Menu Admin dirender oleh JS -->
-                    </nav>
-                </div>
-                <div class="p-3 border-top border-secondary border-opacity-25 d-grid gap-2">
-                    <button onclick="closeAdminPortal()" class="btn btn-outline-light btn-sm rounded-pill">
-                        <i class="bi bi-globe me-1"></i> Lihat Website Publik
-                    </button>
-                </div>
-            </aside>
-
-            <!-- Main Content Admin -->
-            <div class="yb-admin-main d-flex flex-column">
-                <header class="bg-white border-bottom px-4 py-3 d-flex justify-content-between align-items-center sticky-top">
-                    <div class="d-flex align-items-center gap-3">
-                        <h5 class="fw-bold mb-0 text-dark" id="admin-page-title">Dashboard Overview</h5>
-                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill" id="active-role-badge">Super Admin</span>
-                    </div>
-                    <div class="d-flex align-items-center gap-2">
-                        <span class="small text-muted d-none d-md-inline"><i class="bi bi-database-check text-success me-1"></i>31 Tabel RLS Aktif</span>
-                        <button onclick="closeAdminPortal()" class="btn btn-sm btn-outline-primary rounded-pill px-3">Keluar ke Portal</button>
-                    </div>
-                </header>
-                <main class="p-4 flex-grow-1" id="admin-content"></main>
+                </form>
             </div>
         </div>
     </div>
@@ -373,14 +225,24 @@
             adminRoute: 'dashboard',
             activeRole: 'Super Admin',
             selectedUnit: 'Semua',
+            isAdminLoggedIn: false,
+            adminAuth: {
+                email: 'admin@yabarro.sch.id',
+                password: 'yabarro2026'
+            },
             units: [
-                { code: 'TK', name: 'TK Ya-Barro', head: 'Ustadzah Siti Aminah, S.Pd.', students: 120, teachers: 9, color: 'bg-warning text-dark', desc: 'Pendidikan anak usia dini berbasis karakter islami dan bermain kreatif.' },
-                { code: 'MTs', name: 'MTs Ya-Barro', head: 'H. Muhammad Fauzi, M.Pd.', students: 340, teachers: 28, color: 'bg-success text-white', desc: 'Madrasah Tsanawiyah unggulan memadukan kurikulum nasional dan pesantren.' },
-                { code: 'MA', name: 'MA Ya-Barro', head: 'Dr. Ahmad Zainuddin, M.Ag.', students: 295, teachers: 26, color: 'bg-primary text-white', desc: 'Madrasah Aliyah dengan peminatan Sains, Keagamaan, dan Bahasa.' },
-                { code: 'PONPES', name: 'Pondok Pesantren', head: 'TGH. Lalu Abdul Qadir', students: 410, teachers: 22, color: 'bg-dark text-white', desc: 'Pembinaan kitab kuning, tahfidz Al-Qur\'an, dan kemandirian santri 24 jam.' },
-                { code: 'DINIYAH', name: 'Madrasah Diniyah', head: 'Ust. Syamsul Hadi', students: 260, teachers: 15, color: 'bg-info text-dark', desc: 'Pendidikan keagamaan sore hari berjenjang Ula, Wustha, dan Ulya.' },
-                { code: 'LKSA', name: 'LKSA Ya-Barro', head: 'H. Abdurrahman, S.Sos.', students: 85, teachers: 8, color: 'bg-danger text-white', desc: 'Lembaga Kesejahteraan Sosial Anak (Panti Asuhan) yang amanah dan mandiri.' },
-                { code: 'TPQ', name: 'TPQ Ya-Barro', head: 'Ustadzah Husnul Khatimah', students: 190, teachers: 12, color: 'bg-secondary text-white', desc: 'Taman Pendidikan Al-Qur\'an metode Iqro & Tahsin sejak usia dini.' }
+                { code: 'TK', name: 'TK Ya-Barro', head: 'Ustadzah Siti Aminah, S.Pd.', students: 120, teachers: 9, color: 'bg-warning text-dark', desc: 'Pendidikan anak usia dini berbasis karakter islami dan bermain kreatif.', logo: '', banner: '' },
+                { code: 'MTs', name: 'MTs Ya-Barro', head: 'H. Muhammad Fauzi, M.Pd.', students: 340, teachers: 28, color: 'bg-success text-white', desc: 'Madrasah Tsanawiyah unggulan memadukan kurikulum nasional dan pesantren.', logo: '', banner: '' },
+                { code: 'MA', name: 'MA Ya-Barro', head: 'Dr. Ahmad Zainuddin, M.Ag.', students: 295, teachers: 26, color: 'bg-primary text-white', desc: 'Madrasah Aliyah dengan peminatan Sains, Keagamaan, dan Bahasa.', logo: '', banner: '' },
+                { code: 'PONPES', name: 'Pondok Pesantren', head: 'TGH. Lalu Abdul Qadir', students: 410, teachers: 22, color: 'bg-dark text-white', desc: 'Pembinaan kitab kuning, tahfidz Al-Qur\'an, dan kemandirian santri 24 jam.', logo: '', banner: '' },
+                { code: 'DINIYAH', name: 'Madrasah Diniyah', head: 'Ust. Syamsul Hadi', students: 260, teachers: 15, color: 'bg-info text-dark', desc: 'Pendidikan keagamaan sore hari berjenjang Ula, Wustha, dan Ulya.', logo: '', banner: '' },
+                { code: 'LKSA', name: 'LKSA Ya-Barro', head: 'H. Abdurrahman, S.Sos.', students: 85, teachers: 8, color: 'bg-danger text-white', desc: 'Lembaga Kesejahteraan Sosial Anak (Panti Asuhan) yang amanah dan mandiri.', logo: '', banner: '' },
+                { code: 'TPQ', name: 'TPQ Ya-Barro', head: 'Ustadzah Husnul Khatimah', students: 190, teachers: 12, color: 'bg-secondary text-white', desc: 'Taman Pendidikan Al-Qur\'an metode Iqro & Tahsin sejak usia dini.', logo: '', banner: '' }
+            ],
+            galleries: [
+                { id: 1, title: 'Kegiatan Khotmil Qur\'an Akbar 2026', unit: 'PONPES', date: '20 Des 2026', image: 'https://placehold.co/600x400/1d4ed8/ffffff?text=Khotmil+Quran' },
+                { id: 2, title: 'Juara 1 Kompetisi Sains Madrasah', unit: 'MA', date: '28 Des 2026', image: 'https://placehold.co/600x400/0f172a/38bdf8?text=Prestasi+KSM' },
+                { id: 3, title: 'Pentas Seni & Kreasi Anak TK', unit: 'TK', date: '15 Des 2026', image: 'https://placehold.co/600x400/f59e0b/0f172a?text=Pentas+TK' }
             ],
             news: [
                 { id: 1, title: 'Santri MA Ya-Barro Raih Juara 1 Kompetisi Sains Madrasah Tingkat Provinsi', unit: 'MA', date: '28 Des 2026', category: 'Prestasi', views: 412, summary: 'Prestasi gemilang kembali ditorehkan oleh santri Ya-Barro dalam ajang KSM NTB 2026 cabang Biologi Terintegrasi.' },
@@ -521,6 +383,7 @@
             else if (route === 'lembaga') renderLembaga(container);
             else if (route === 'ppdb') renderPPDBPublic(container);
             else if (route === 'berita') renderBerita(container);
+            else if (route === 'galeri') renderGaleriPublic(container);
             else if (route === 'statistik') renderStatistikPublic(container);
             else if (route === 'dokumen') renderDokumen(container);
             else renderGenericPublic(container, route);
@@ -654,19 +517,52 @@
             el.innerHTML = `
                 <div class="container py-5">
                     <h2 class="fw-extrabold mb-2">Profil 7 Unit Lembaga Yayasan</h2>
-                    <p class="text-muted mb-4">Seluruh lembaga terintegrasi dalam satu portal manajemen YA-BARRO WIBSITE v1.0 Fix.</p>
+                    <p class="text-muted mb-4">Seluruh lembaga pendidikan dan sosial terintegrasi dalam satu portal YA-BARRO WIBSITE v1.0 Fix.</p>
                     <div class="row g-4">
                         ${state.units.map(u => `
                             <div class="col-md-6">
-                                <div class="yb-card p-4 h-100">
-                                    <div class="d-flex justify-content-between align-items-start mb-2">
-                                        <span class="yb-unit-badge ${u.color}">${u.code}</span>
-                                        <span class="small text-muted fw-semibold">${u.students} Siswa &bull; ${u.teachers} Pengajar</span>
+                                <div class="yb-card overflow-hidden h-100">
+                                    ${u.banner ? `<img src="${u.banner}" alt="${u.name}" style="width:100%;height:150px;object-fit:cover;">` : ''}
+                                    <div class="p-4">
+                                        <div class="d-flex justify-content-between align-items-start mb-3">
+                                            <div class="d-flex align-items-center gap-3">
+                                                ${u.logo ? `<img src="${u.logo}" alt="Logo ${u.name}" class="unit-logo-preview border">` : `<span class="yb-unit-badge ${u.color}">${u.code}</span>`}
+                                                <div>
+                                                    <h5 class="fw-bold mb-0">${u.name}</h5>
+                                                    <span class="badge bg-light text-dark border small">${u.code}</span>
+                                                </div>
+                                            </div>
+                                            <span class="small text-muted fw-semibold">${u.students} Siswa &bull; ${u.teachers} Pengajar</span>
+                                        </div>
+                                        <p class="small text-muted mb-3">${u.desc}</p>
+                                        <div class="bg-light rounded-3 p-2 px-3 small">
+                                            <strong>Kepala / Pimpinan:</strong> ${u.head}
+                                        </div>
                                     </div>
-                                    <h5 class="fw-bold">${u.name}</h5>
-                                    <p class="small text-muted mb-3">${u.desc}</p>
-                                    <div class="bg-light rounded-3 p-2 px-3 small">
-                                        <strong>Kepala / Pimpinan:</strong> ${u.head}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderGaleriPublic(el) {
+            el.innerHTML = `
+                <div class="container py-5">
+                    <h2 class="fw-extrabold mb-2">Galeri Foto Kegiatan Yayasan</h2>
+                    <p class="text-muted mb-4">Dokumentasi kegiatan 7 unit lembaga pendidikan &amp; sosial Yayasan Ya-Barro.</p>
+                    <div class="row g-4">
+                        ${state.galleries.map(g => `
+                            <div class="col-md-4">
+                                <div class="yb-card overflow-hidden h-100">
+                                    <img src="${g.image}" alt="${g.title}" class="gallery-thumb">
+                                    <div class="p-3">
+                                        <div class="d-flex justify-content-between small text-muted mb-1">
+                                            <span class="badge bg-primary-subtle text-primary rounded-pill">${g.unit}</span>
+                                            <span>${g.date}</span>
+                                        </div>
+                                        <h6 class="fw-bold mb-0">${g.title}</h6>
                                     </div>
                                 </div>
                             </div>
@@ -907,13 +803,36 @@
         }
 
         /* ==============================================================
-           PORTAL ADMIN SAAS
+           PORTAL ADMIN SAAS & AUTENTIKASI STANDAR
            ============================================================== */
         function openAdminPortal() {
+            if (!state.isAdminLoggedIn) {
+                document.getElementById('login-error-box').textContent = '';
+                const modalEl = document.getElementById('adminLoginModal');
+                const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+                modal.show();
+                return;
+            }
             document.getElementById('public-app').classList.add('d-none');
             document.getElementById('admin-app').classList.remove('d-none');
             renderAdminMenu();
             navigateAdmin(state.adminRoute);
+        }
+
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim();
+            const pass = document.getElementById('login-password').value;
+            if (email === state.adminAuth.email && pass === state.adminAuth.password) {
+                state.isAdminLoggedIn = true;
+                const modalEl = document.getElementById('adminLoginModal');
+                const modal = bootstrap.Modal.getInstance(modalEl);
+                if (modal) modal.hide();
+                showToast('Login berhasil! Selamat datang di Dashboard Admin.');
+                openAdminPortal();
+            } else {
+                document.getElementById('login-error-box').textContent = 'Email atau password salah! Gunakan admin@yabarro.sch.id / yabarro2026';
+            }
         }
 
         function closeAdminPortal() {
@@ -932,7 +851,10 @@
         function renderAdminMenu() {
             const menu = [
                 { id: 'dashboard', icon: 'bi-speedometer2', label: '1. Dashboard KPI' },
-                { id: 'identity', icon: 'bi-building-gear', label: '2. Identitas Sekolah' },
+                { id: 'identity', icon: 'bi-building-gear', label: '2. Identitas Yayasan' },
+                { id: 'units_admin', icon: 'bi-diagram-3', label: '3. 7 Lembaga (Logo & Banner)' },
+                { id: 'news_admin', icon: 'bi-newspaper', label: '7. Kelola Berita (CRUD)' },
+                { id: 'gallery_admin', icon: 'bi-images', label: '18. Kelola Galeri (CRUD)' },
                 { id: 'ppdb_admin', icon: 'bi-person-check', label: '21. Verifikasi PPDB' },
                 { id: 'schema_sql', icon: 'bi-database-fill-lock', label: 'Skema 31 Tabel Supabase' }
             ];
@@ -942,94 +864,152 @@
                 </a>
             `).join('');
         }
-
-        function navigateAdmin(route) {
-            state.adminRoute = route;
-            renderAdminMenu();
-            const el = document.getElementById('admin-content');
-            const title = document.getElementById('admin-page-title');
-
-            if (route === 'dashboard') {
-                title.textContent = 'Dashboard Admin Overview';
+            } else if (route === 'units_admin') {
+                title.textContent = 'Identitas 7 Lembaga (Upload Logo & Tampilan)';
                 el.innerHTML = `
-                    <div class="row g-3 mb-4">
-                        <div class="col-md-3">
-                            <div class="card yb-kpi-card p-3 bg-white">
-                                <div class="small text-muted">Total Santri &amp; Siswa</div>
-                                <div class="fs-3 fw-extrabold text-primary">1.700</div>
+                    <div class="row g-3">
+                        ${state.units.map((u, idx) => `
+                            <div class="col-lg-6">
+                                <div class="yb-card p-3 bg-white">
+                                    <form onsubmit="saveUnit(event, ${idx})" class="row g-2">
+                                        <div class="col-12 d-flex justify-content-between align-items-center mb-1">
+                                            <span class="badge ${u.color}">${u.code}</span>
+                                            <small class="text-muted">Edit identitas &amp; upload gambar</small>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-semibold mb-0">Nama Lembaga</label>
+                                            <input type="text" id="unit-name-${idx}" class="form-control form-control-sm" value="${u.name}" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-semibold mb-0">Kepala / Pimpinan</label>
+                                            <input type="text" id="unit-head-${idx}" class="form-control form-control-sm" value="${u.head}" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-semibold mb-0">Jumlah Siswa</label>
+                                            <input type="number" id="unit-students-${idx}" class="form-control form-control-sm" value="${u.students}" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-semibold mb-0">Jumlah Guru</label>
+                                            <input type="number" id="unit-teachers-${idx}" class="form-control form-control-sm" value="${u.teachers}" required>
+                                        </div>
+                                        <div class="col-12">
+                                            <label class="form-label small fw-semibold mb-0">Deskripsi Singkat</label>
+                                            <textarea id="unit-desc-${idx}" class="form-control form-control-sm" rows="2" required>${u.desc}</textarea>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-semibold mb-0">Upload Logo</label>
+                                            <input type="file" accept="image/*" class="form-control form-control-sm" onchange="handleUnitImageUpload(event, ${idx}, 'logo')">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-semibold mb-0">Upload Foto / Banner</label>
+                                            <input type="file" accept="image/*" class="form-control form-control-sm" onchange="handleUnitImageUpload(event, ${idx}, 'banner')">
+                                        </div>
+                                        <div class="col-12 mt-2">
+                                            <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3">Simpan ${u.code}</button>
+                                        </div>
+                                    </form>
+                                </div>
                             </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="card yb-kpi-card p-3 bg-white">
-                                <div class="small text-muted">Pendaftar PPDB Online</div>
-                                <div class="fs-3 fw-extrabold text-success">${state.ppdbList.length}</div>
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="card yb-kpi-card p-3 bg-white">
-                                <div class="small text-muted">Berita Dipublikasikan</div>
-                                <div class="fs-3 fw-extrabold text-dark">${state.news.length}</div>
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="card yb-kpi-card p-3 bg-white">
-                                <div class="small text-muted">Total Tabel RLS</div>
-                                <div class="fs-3 fw-extrabold text-info">31</div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="yb-card p-4 bg-white">
-                        <h6 class="fw-bold mb-3">Sebaran Siswa per Lembaga Yayasan</h6>
-                        <canvas id="adminChart" style="max-height: 300px;"></canvas>
+                        `).join('')}
                     </div>
                 `;
-                setTimeout(() => {
-                    const ctx = document.getElementById('adminChart');
-                    if (ctx) {
-                        new Chart(ctx, {
-                            type: 'bar',
-                            data: {
-                                labels: state.units.map(u => u.code),
-                                datasets: [{ label: 'Jumlah Siswa', data: state.units.map(u => u.students), backgroundColor: '#1d4ed8', borderRadius: 6 }]
-                            },
-                            options: { responsive: true }
-                        });
-                    }
-                }, 50);
-            } else if (route === 'identity') {
-                title.textContent = 'Identitas Sekolah & Yayasan';
+            } else if (route === 'news_admin') {
+                title.textContent = 'Kelola Berita (Tambah, Edit & Hapus)';
                 el.innerHTML = `
-                    <div class="yb-card p-4 bg-white" style="max-width: 720px;">
-                        <p class="small text-muted mb-3">Perubahan di sini akan langsung memperbarui header, topbar, dan footer pada website publik secara real-time.</p>
-                        <form onsubmit="saveIdentity(event)" class="row g-3">
+                    <div class="yb-card p-3 bg-white mb-4">
+                        <h6 class="fw-bold mb-3" id="news-form-title">Tambah Berita Baru</h6>
+                        <form onsubmit="saveNews(event)" class="row g-2">
+                            <input type="hidden" id="news-edit-id" value="">
                             <div class="col-md-6">
-                                <label class="form-label small fw-semibold">Nama Yayasan / Sekolah</label>
-                                <input type="text" id="edit-name" class="form-control" value="${state.identity.name}" required>
+                                <input type="text" id="news-title" class="form-control form-control-sm" placeholder="Judul berita..." required>
                             </div>
-                            <div class="col-md-6">
-                                <label class="form-label small fw-semibold">NPSN</label>
-                                <input type="text" id="edit-npsn" class="form-control" value="${state.identity.npsn}" required>
+                            <div class="col-md-3">
+                                <select id="news-unit" class="form-select form-select-sm">
+                                    ${state.units.map(u => `<option value="${u.code}">${u.code}</option>`).join('')}
+                                </select>
                             </div>
-                            <div class="col-md-6">
-                                <label class="form-label small fw-semibold">Akreditasi</label>
-                                <input type="text" id="edit-akreditasi" class="form-control" value="${state.identity.accreditation}" required>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label small fw-semibold">Email Resmi</label>
-                                <input type="email" id="edit-email" class="form-control" value="${state.identity.email}" required>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label small fw-semibold">Telepon</label>
-                                <input type="text" id="edit-phone" class="form-control" value="${state.identity.phone}" required>
+                            <div class="col-md-3">
+                                <select id="news-category" class="form-select form-select-sm">
+                                    <option value="Kegiatan">Kegiatan</option>
+                                    <option value="Prestasi">Prestasi</option>
+                                    <option value="Pengumuman">Pengumuman</option>
+                                </select>
                             </div>
                             <div class="col-12">
-                                <label class="form-label small fw-semibold">Alamat Lengkap</label>
-                                <input type="text" id="edit-address" class="form-control" value="${state.identity.address}" required>
+                                <textarea id="news-summary" class="form-control form-control-sm" rows="2" placeholder="Ringkasan isi berita..." required></textarea>
                             </div>
-                            <div class="col-12">
-                                <button type="submit" class="btn btn-primary fw-bold rounded-pill px-4">Simpan Perubahan Identitas</button>
+                            <div class="col-12 d-flex gap-2">
+                                <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3">Simpan Berita</button>
+                                <button type="button" onclick="resetNewsForm()" class="btn btn-light btn-sm rounded-pill px-3">Batal</button>
                             </div>
                         </form>
+                    </div>
+                    <div class="yb-card p-3 bg-white">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr><th>Judul</th><th>Unit</th><th>Kategori</th><th>Tanggal</th><th class="text-end">Aksi</th></tr>
+                                </thead>
+                                <tbody>
+                                    ${state.news.map(n => `
+                                        <tr>
+                                            <td class="fw-semibold small">${n.title}</td>
+                                            <td><span class="badge bg-primary-subtle text-primary">${n.unit}</span></td>
+                                            <td>${n.category}</td>
+                                            <td class="small">${n.date}</td>
+                                            <td class="text-end">
+                                                <button onclick="editNews(${n.id})" class="btn btn-sm btn-outline-primary rounded-pill me-1"><i class="bi bi-pencil"></i></button>
+                                                <button onclick="deleteNews(${n.id})" class="btn btn-sm btn-outline-danger rounded-pill"><i class="bi bi-trash"></i></button>
+                                            </td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            } else if (route === 'gallery_admin') {
+                title.textContent = 'Kelola Galeri Foto (Tambah, Edit & Hapus)';
+                el.innerHTML = `
+                    <div class="yb-card p-3 bg-white mb-4">
+                        <h6 class="fw-bold mb-3" id="gallery-form-title">Tambah Foto Galeri</h6>
+                        <form onsubmit="saveGallery(event)" class="row g-2">
+                            <input type="hidden" id="gallery-edit-id" value="">
+                            <div class="col-md-5">
+                                <input type="text" id="gallery-title" class="form-control form-control-sm" placeholder="Judul foto / kegiatan..." required>
+                            </div>
+                            <div class="col-md-3">
+                                <select id="gallery-unit" class="form-select form-select-sm">
+                                    ${state.units.map(u => `<option value="${u.code}">${u.code}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <input type="file" id="gallery-file" accept="image/*" class="form-control form-control-sm">
+                            </div>
+                            <div class="col-12 d-flex gap-2">
+                                <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3">Simpan Galeri</button>
+                                <button type="button" onclick="resetGalleryForm()" class="btn btn-light btn-sm rounded-pill px-3">Batal</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="row g-3">
+                        ${state.galleries.map(g => `
+                            <div class="col-md-4">
+                                <div class="yb-card overflow-hidden bg-white">
+                                    <img src="${g.image}" alt="${g.title}" class="gallery-thumb">
+                                    <div class="p-3">
+                                        <div class="fw-bold small mb-1">${g.title}</div>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="badge bg-primary-subtle text-primary">${g.unit}</span>
+                                            <div>
+                                                <button onclick="editGallery(${g.id})" class="btn btn-sm btn-outline-primary rounded-pill me-1"><i class="bi bi-pencil"></i></button>
+                                                <button onclick="deleteGallery(${g.id})" class="btn btn-sm btn-outline-danger rounded-pill"><i class="bi bi-trash"></i></button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
                     </div>
                 `;
             } else if (route === 'ppdb_admin') {
@@ -1127,6 +1107,130 @@ ALTER TABLE schools ENABLE ROW LEVEL SECURITY;</div>
             state.ppdbList[idx].status = newStatus;
             navigateAdmin('ppdb_admin');
             showToast(`Status ${state.ppdbList[idx].regNo} diubah ke: ${newStatus}`);
+        }
+
+        /* ==============================================================
+           CRUD 7 LEMBAGA, BERITA & GALERI
+           ============================================================== */
+        function handleUnitImageUpload(e, idx, field) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (ev) {
+                state.units[idx][field] = ev.target.result;
+                showToast(`${field === 'logo' ? 'Logo' : 'Banner'} ${state.units[idx].code} siap disimpan.`);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function saveUnit(e, idx) {
+            e.preventDefault();
+            state.units[idx].name = document.getElementById(`unit-name-${idx}`).value.trim();
+            state.units[idx].head = document.getElementById(`unit-head-${idx}`).value.trim();
+            state.units[idx].students = Number(document.getElementById(`unit-students-${idx}`).value);
+            state.units[idx].teachers = Number(document.getElementById(`unit-teachers-${idx}`).value);
+            state.units[idx].desc = document.getElementById(`unit-desc-${idx}`).value.trim();
+            showToast(`Identitas ${state.units[idx].name} berhasil diperbarui!`);
+        }
+
+        function saveNews(e) {
+            e.preventDefault();
+            const editId = document.getElementById('news-edit-id').value;
+            const payload = {
+                title: document.getElementById('news-title').value.trim(),
+                unit: document.getElementById('news-unit').value,
+                category: document.getElementById('news-category').value,
+                summary: document.getElementById('news-summary').value.trim(),
+                date: '30 Des 2026',
+                views: 0
+            };
+            if (editId) {
+                const idx = state.news.findIndex(n => n.id == editId);
+                if (idx !== -1) state.news[idx] = { ...state.news[idx], ...payload };
+                showToast('Berita berhasil diperbarui!');
+            } else {
+                state.news.unshift({ id: Date.now(), ...payload });
+                showToast('Berita baru berhasil ditambahkan!');
+            }
+            navigateAdmin('news_admin');
+        }
+
+        function editNews(id) {
+            const n = state.news.find(item => item.id === id);
+            if (!n) return;
+            document.getElementById('news-form-title').textContent = 'Edit Berita';
+            document.getElementById('news-edit-id').value = n.id;
+            document.getElementById('news-title').value = n.title;
+            document.getElementById('news-unit').value = n.unit;
+            document.getElementById('news-category').value = n.category;
+            document.getElementById('news-summary').value = n.summary;
+        }
+
+        function deleteNews(id) {
+            state.news = state.news.filter(n => n.id !== id);
+            navigateAdmin('news_admin');
+            showToast('Berita berhasil dihapus.', 'warning');
+        }
+
+        function resetNewsForm() {
+            navigateAdmin('news_admin');
+        }
+
+        function saveGallery(e) {
+            e.preventDefault();
+            const editId = document.getElementById('gallery-edit-id').value;
+            const title = document.getElementById('gallery-title').value.trim();
+            const unit = document.getElementById('gallery-unit').value;
+            const fileInput = document.getElementById('gallery-file');
+
+            const finalize = (imgSrc) => {
+                if (editId) {
+                    const idx = state.galleries.findIndex(g => g.id == editId);
+                    if (idx !== -1) {
+                        state.galleries[idx].title = title;
+                        state.galleries[idx].unit = unit;
+                        if (imgSrc) state.galleries[idx].image = imgSrc;
+                    }
+                    showToast('Foto galeri berhasil diperbarui!');
+                } else {
+                    state.galleries.unshift({
+                        id: Date.now(),
+                        title,
+                        unit,
+                        date: '30 Des 2026',
+                        image: imgSrc || 'https://placehold.co/600x400/1d4ed8/ffffff?text=Galeri+Ya-Barro'
+                    });
+                    showToast('Foto galeri baru berhasil ditambahkan!');
+                }
+                navigateAdmin('gallery_admin');
+            };
+
+            if (fileInput.files && fileInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = ev => finalize(ev.target.result);
+                reader.readAsDataURL(fileInput.files[0]);
+            } else {
+                finalize(null);
+            }
+        }
+
+        function editGallery(id) {
+            const g = state.galleries.find(item => item.id === id);
+            if (!g) return;
+            document.getElementById('gallery-form-title').textContent = 'Edit Foto Galeri';
+            document.getElementById('gallery-edit-id').value = g.id;
+            document.getElementById('gallery-title').value = g.title;
+            document.getElementById('gallery-unit').value = g.unit;
+        }
+
+        function deleteGallery(id) {
+            state.galleries = state.galleries.filter(g => g.id !== id);
+            navigateAdmin('gallery_admin');
+            showToast('Foto galeri berhasil dihapus.', 'warning');
+        }
+
+        function resetGalleryForm() {
+            navigateAdmin('gallery_admin');
         }
 
         /* ==============================================================
