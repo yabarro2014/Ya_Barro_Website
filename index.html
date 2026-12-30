@@ -3105,9 +3105,9 @@ ON CONFLICT (id) DO NOTHING;</div>
             showToast('Foto galeri berhasil dihapus.', 'warning');
         }
 
-        window.onload = function () {
+        window.onload = async function () {
             loadStateFromStorage();
-            restorePPDBInfoFromIDB();
+            await restorePPDBInfoFromIDB();
             syncIdentityUI();
             let savedView = null;
             try {
@@ -3152,7 +3152,8 @@ ON CONFLICT (id) DO NOTHING;</div>
 
         async function pullRemoteStateFallback(rerenderPublic = true) {
             try {
-                // Pertahankan file ppdbInfo lokal (IndexedDB/memori) agar tidak pernah tertimpa data kosong dari Cloud
+                // Pastikan file ppdbInfo dari IndexedDB sudah selalu diprioritaskan
+                await restorePPDBInfoFromIDB();
                 const localPPDBBackup = { ...(state.ppdbInfo || {}) };
                 if (window.YB_SUPABASE_SYNC && typeof window.YB_SUPABASE_SYNC.pullRemoteState === 'function') {
                     const remote = await window.YB_SUPABASE_SYNC.pullRemoteState();
