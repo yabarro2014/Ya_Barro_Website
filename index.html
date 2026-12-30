@@ -696,15 +696,23 @@
         function handlePPDBInfoUpload(e, field) {
             const file = e.target.files[0];
             if (!file) return;
+            if (field === 'bannerImage') {
+                compressImageFile(file, 1200, 0.75).then(dataUrl => {
+                    if (!dataUrl) {
+                        showToast('Gagal memproses banner PPDB.', 'danger');
+                        return;
+                    }
+                    state.ppdbInfo.bannerImage = dataUrl;
+                    saveStateToStorage();
+                    showToast('Banner syarat penerimaan PPDB berhasil dikompres & disimpan otomatis ke Cloud!');
+                    navigateAdmin('ppdb_admin');
+                });
+                return;
+            }
             const reader = new FileReader();
             reader.onload = ev => {
-                if (field === 'bannerImage') {
-                    state.ppdbInfo.bannerImage = ev.target.result;
-                    showToast('Banner syarat penerimaan PPDB berhasil di-upload!');
-                } else {
-                    state.ppdbInfo[field] = { name: file.name, type: file.type, dataUrl: ev.target.result };
-                    showToast(`File "${file.name}" berhasil di-upload!`);
-                }
+                state.ppdbInfo[field] = { name: file.name, type: file.type, dataUrl: ev.target.result };
+                showToast(`File "${file.name}" berhasil di-upload!`);
                 saveStateToStorage();
                 navigateAdmin('ppdb_admin');
             };
