@@ -1789,6 +1789,35 @@
                                     </div>
                                 </div>
                             </div>
+
+                            ${info.bannerImage ? `
+                                <div class="yb-card overflow-hidden bg-white">
+                                    <div class="px-3 py-2 bg-success text-white small fw-bold d-flex align-items-center justify-content-between">
+                                        <span><i class="bi bi-image me-1"></i> Banner Info &amp; Syarat PPDB</span>
+                                        <span class="badge bg-warning text-dark">2027/2028</span>
+                                    </div>
+                                    <img src="${info.bannerImage}" alt="Banner Info PPDB 2027/2028" class="w-100 d-block" style="cursor:pointer; height:auto; object-fit:contain;" onclick="previewPPDBInfoFile('bannerImage')">
+                                    <div class="p-2 text-center bg-light border-top">
+                                        <button type="button" onclick="previewPPDBInfoFile('bannerImage')" class="btn btn-sm btn-outline-success rounded-pill px-3 fw-semibold">
+                                            <i class="bi bi-zoom-in me-1"></i> Perbesar Banner Syarat PPDB
+                                        </button>
+                                    </div>
+                                </div>
+                            ` : `
+                                <div class="yb-card overflow-hidden bg-white border-dashed">
+                                    <div class="px-3 py-2 bg-success text-white small fw-bold d-flex align-items-center justify-content-between">
+                                        <span><i class="bi bi-image me-1"></i> Banner Info &amp; Syarat PPDB</span>
+                                        <span class="badge bg-warning text-dark">2027/2028</span>
+                                    </div>
+                                    <div class="p-4 text-center bg-light">
+                                        <i class="bi bi-file-earmark-image text-success opacity-50" style="font-size:2.75rem;"></i>
+                                        <div class="fw-bold small text-dark mt-2">Banner Syarat PPDB Belum Di-upload</div>
+                                        <p class="text-muted mb-0" style="font-size:0.75rem;">
+                                            Silakan upload gambar banner melalui menu <strong>Dashboard Admin &rarr; Verifikasi PPDB</strong> pada bagian <em>Banner Syarat PPDB (JPG/PNG)</em>.
+                                        </p>
+                                    </div>
+                                </div>
+                            `}
                         </div>
                     </div>
                 </div>
