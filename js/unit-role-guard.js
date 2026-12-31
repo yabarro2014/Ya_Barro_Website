@@ -1,61 +1,157 @@
-/**
- * ============================================================================
- * YA-BARRO Unit Role Guard (Pilot: MA, MTs, TK)
- * File terpisah agar index.html yang sudah berjalan tidak perlu ditimpa/diubah.
- *
- * Cara pasang di index.html (letakkan tepat sebelum </body>):
- * <script src="js/unit-role-guard.js"></script>
- * ============================================================================
- */
-(function () {
-  'use strict';
+// Backup & pulihkan otomatis data PPDB (termasuk foto/berkas) via IndexedDB
+    // dengan fallback localStorage agar tidak hilang saat F5
+    const PPDB_BACKUP_KEY = 'yabarro_ppdb_local_backup_v1';
+    const PPDB_IDB_NAME = 'yabarro_ppdb_backup_db_v1';
+    const PPDB_IDB_STORE = 'ppdb_store';
+    const PPDB_IDB_KEY = 'latest_ppdb';
 
-  const PILOT_ACCOUNTS = {
-    'ma@yabarro.sch.id': { role: 'unit_admin', unitScope: 'MA' },
-    'mts@yabarro.sch.id': { role: 'unit_admin', unitScope: 'MTs' },
-    'tk@yabarro.sch.id': { role: 'unit_admin', unitScope: 'TK' }
-  };
+    function openPPDBBackupDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) {
+          reject(new Error('IndexedDB tidak tersedia'));
+          return;
+        }
+        const req = window.indexedDB.open(PPDB_IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(PPDB_IDB_STORE)) {
+            db.createObjectStore(PPDB_IDB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
 
-  const ALLOWED_ROUTES = new Set([
-    'teachers_admin',
-    'teacher_docs_admin',
-    'news_admin',
-    'gallery_admin',
-    'ppdb_admin',
-    'buku_induk_admin'
-  ]);
+    function savePPDBBackupToIDB(data) {
+      return openPPDBBackupDB().then((db) => {
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(PPDB_IDB_STORE, 'readwrite');
+          tx.objectStore(PPDB_IDB_STORE).put(data, PPDB_IDB_KEY);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+        });
+      });
+    }
 
-  const ALLOWED_KEYWORDS = [
-    'guru',
-    'berkas',
-    'sk guru',
-    'berita',
-    'galeri',
-    'ppdb',
-    'buku induk'
-  ];
+    function loadPPDBBackupFromIDB() {
+      return openPPDBBackupDB().then((db) => {
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(PPDB_IDB_STORE, 'readonly');
+          const req = tx.objectStore(PPDB_IDB_STORE).get(PPDB_IDB_KEY);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+      });
+    }
 
-  const UNIT_SELECT_ROUTE_MAP = {
-    'guru-unit': 'teachers_admin',
-    'td-unit': 'teacher_docs_admin',
-    'news-unit': 'news_admin',
-    'gallery-unit': 'gallery_admin',
-    'admin-ppdb-filter': 'ppdb_admin',
-    'bi-unit-filter': 'buku_induk_admin'
-  };
+    function getPPDBArray() {
+      const s = window.state;
+      if (!s) return null;
+      if (Array.isArray(s.ppdb)) return s.ppdb;
+      if (Array.isArray(s.ppdbList)) return s.ppdbList;
+      if (Array.isArray(s.registrations)) return s.registrations;
+      return null;
+    }
 
-  function normalizeEmail(email) {
-    return String(email || '').trim().toLowerCase();
-  }
+    function stripHeavyBase64(value) {
+      if (typeof value === 'string') {
+        if (value.startsWith('data:') && value.length > 20000) return '';
+        if (value.length > 100000) return '';
+        return value;
+      }
+      if (Array.isArray(value)) return value.map(stripHeavyBase64);
+      if (value && typeof value === 'object') {
+        const out = {};
+        Object.keys(value).forEach((k) => {
+          out[k] = stripHeavyBase64(value[k]);
+        });
+        return out;
+      }
+      return value;
+    }
 
-  function resolveSession(email) {
-    const key = normalizeEmail(email);
-    if (key && Object.prototype.hasOwnProperty.call(PILOT_ACCOUNTS, key)) {
-      return {
-        role: PILOT_ACCOUNTS[key].role,
-        unitScope: PILOT_ACCOUNTS[key].unitScope,
-        email: key
-      };
+    function backupPPDBToLocal() {
+      try {
+        const arr = getPPDBArray();
+        if (!arr || !arr.length) return;
+        // Simpan versi lengkap (termasuk foto & berkas) ke IndexedDB
+        savePPDBBackupToIDB(arr).catch(() => {});
+        // Simpan versi ringan ke localStorage sebagai cadangan kedua
+        const lightArr = stripHeavyBase64(arr);
+        window.localStorage?.setItem(PPDB_BACKUP_KEY, JSON.stringify(lightArr));
+      } catch (_) {}
+    }
+
+    function mergeBackupIntoState(backup) {
+      if (!Array.isArray(backup) || !backup.length) return;
+      const s = window.state;
+      if (!s) return;
+      const targetKey = Array.isArray(s.ppdb)
+        ? 'ppdb'
+        : Array.isArray(s.ppdbList)
+          ? 'ppdbList'
+          : Array.isArray(s.registrations)
+            ? 'registrations'
+            : null;
+      if (!targetKey) return;
+
+      const current = s[targetKey];
+      const byKey = new Map();
+      current.forEach((item) => {
+        const k = String(item?.id || item?.regNo || item?.noReg || item?.nik || item?.nama || '').trim();
+        if (k) byKey.set(k, item);
+      });
+
+      let changed = 0;
+      backup.forEach((item) => {
+        const k = String(item?.id || item?.regNo || item?.noReg || item?.nik || item?.nama || '').trim();
+        if (!k) return;
+        if (!byKey.has(k)) {
+          current.push(item);
+          byKey.set(k, item);
+          changed++;
+        } else {
+          // Lengkapi foto/berkas yang hilang di data saat ini dari backup lengkap
+          const targetItem = byKey.get(k);
+          Object.keys(item || {}).forEach((field) => {
+            const curVal = targetItem[field];
+            const bakVal = item[field];
+            if ((curVal === '' || curVal == null) && bakVal) {
+              targetItem[field] = bakVal;
+              changed++;
+            }
+          });
+        }
+      });
+
+      if (changed > 0 && typeof window.renderPPDBAdminRows === 'function') {
+        window.renderPPDBAdminRows();
+      }
+    }
+
+    function restorePPDBFromLocal() {
+      // Prioritas 1: pulihkan dari IndexedDB (memuat foto & berkas lengkap)
+      loadPPDBBackupFromIDB()
+        .then((idbData) => {
+          if (Array.isArray(idbData) && idbData.length) {
+            mergeBackupIntoState(idbData);
+            return;
+          }
+          // Prioritas 2: fallback dari localStorage
+          try {
+            const raw = window.localStorage?.getItem(PPDB_BACKUP_KEY);
+            if (!raw) return;
+            mergeBackupIntoState(JSON.parse(raw));
+          } catch (_) {}
+        })
+        .catch(() => {
+          try {
+            const raw = window.localStorage?.getItem(PPDB_BACKUP_KEY);
+            if (!raw) return;
+            mergeBackupIntoState(JSON.parse(raw));
+          } catch (_) {}
+        });
     }
     return { role: 'super_admin', unitScope: null, email: key || null };
   }
