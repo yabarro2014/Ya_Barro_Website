@@ -1,1 +1,344 @@
+/**
+ * ============================================================================
+ * YA-BARRO Unit Role Guard (Pilot: MA, MTs, TK)
+ * File terpisah agar index.html yang sudah berjalan tidak perlu ditimpa/diubah.
+ *
+ * Cara pasang di index.html (letakkan tepat sebelum </body>):
+ * <script src="js/unit-role-guard.js"></script>
+ * ============================================================================
+ */
+(function () {
+  'use strict';
 
+  const PILOT_ACCOUNTS = {
+    'ma@yabarro.sch.id': { role: 'unit_admin', unitScope: 'MA' },
+    'mts@yabarro.sch.id': { role: 'unit_admin', unitScope: 'MTs' },
+    'tk@yabarro.sch.id': { role: 'unit_admin', unitScope: 'TK' }
+  };
+
+  const ALLOWED_ROUTES = new Set([
+    'teachers_admin',
+    'teacher_docs_admin',
+    'news_admin',
+    'gallery_admin',
+    'ppdb_admin',
+    'buku_induk_admin'
+  ]);
+
+  const ALLOWED_KEYWORDS = [
+    'guru',
+    'berkas',
+    'sk guru',
+    'berita',
+    'galeri',
+    'ppdb',
+    'buku induk'
+  ];
+
+  const UNIT_SELECT_ROUTE_MAP = {
+    'guru-unit': 'teachers_admin',
+    'td-unit': 'teacher_docs_admin',
+    'news-unit': 'news_admin',
+    'gallery-unit': 'gallery_admin',
+    'admin-ppdb-filter': 'ppdb_admin',
+    'bi-unit-filter': 'buku_induk_admin'
+  };
+
+  function normalizeEmail(email) {
+    return String(email || '').trim().toLowerCase();
+  }
+
+  function resolveSession(email) {
+    const key = normalizeEmail(email);
+    if (key && Object.prototype.hasOwnProperty.call(PILOT_ACCOUNTS, key)) {
+      return {
+        role: PILOT_ACCOUNTS[key].role,
+        unitScope: PILOT_ACCOUNTS[key].unitScope,
+        email: key
+      };
+    }
+    return { role: 'super_admin', unitScope: null, email: key || null };
+  }
+
+  function detectEmailFromStorage() {
+    try {
+      // Prioritas: sesi Supabase Auth milik WIBSIRE V3.html
+      const sbRaw = window.localStorage?.getItem('yabarro_sb_auth_v1') || '';
+      if (sbRaw) {
+        const parsed = JSON.parse(sbRaw);
+        const directEmail = normalizeEmail(parsed?.user?.email || parsed?.email);
+        if (directEmail) return directEmail;
+
+        const token = String(parsed?.access_token || '');
+        const parts = token.split('.');
+        if (parts.length === 3) {
+          const payloadJson = atob(parts[1].replace(/-/g, '+').replace(/_/g, '/'));
+          const payload = JSON.parse(payloadJson);
+          const jwtEmail = normalizeEmail(payload?.email);
+          if (jwtEmail) return jwtEmail;
+        }
+      }
+
+      const keys = Object.keys(window.localStorage || {});
+      for (const k of keys) {
+        if (!k.includes('auth') && !k.includes('supabase')) continue;
+        const raw = window.localStorage.getItem(k) || '';
+        const match = raw.match(/[a-zA-Z0-9._%+-]+@yabarro\.sch\.id/i);
+        if (match) {
+          const candidate = normalizeEmail(match[0]);
+          if (PILOT_ACCOUNTS[candidate]) return candidate;
+        }
+      }
+    } catch (_) {}
+    return '';
+  }
+
+  function getActiveEmail() {
+    const s = window.state;
+    const candidates = [
+      s?.adminAuth?.email,
+      s?.authUser?.email,
+      s?.user?.email,
+      window.__YB_AUTH_EMAIL__,
+      detectEmailFromStorage()
+    ];
+    for (const c of candidates) {
+      const norm = normalizeEmail(c);
+      if (norm) return norm;
+    }
+    return '';
+  }
+
+  function getRoleSession() {
+    try {
+      const email = getActiveEmail();
+      const resolved = resolveSession(email);
+      if (window.state) {
+        window.state.roleSession = resolved;
+      }
+      return resolved;
+    } catch (_) {
+      return { role: 'super_admin', unitScope: null, email: null };
+    }
+  }
+
+  function isUnitAdmin() {
+    const sess = getRoleSession();
+    return Boolean(sess && sess.role === 'unit_admin' && sess.unitScope);
+  }
+
+  function showGuardWarning(message) {
+    if (typeof window.showToast === 'function') {
+      window.showToast(message, 'warning');
+    }
+  }
+
+  function lockSelectToUnit(selectEl, unitCode) {
+    if (!selectEl) return;
+
+    const hasOption = Array.from(selectEl.options || []).some(
+      (opt) => opt.value === unitCode
+    );
+
+    if (!hasOption) {
+      const opt = document.createElement('option');
+      opt.value = unitCode;
+      opt.textContent = unitCode;
+      selectEl.appendChild(opt);
+    }
+
+    selectEl.value = unitCode;
+    selectEl.disabled = true;
+    selectEl.setAttribute('data-unit-locked', unitCode);
+  }
+
+  function isAllowedMenuElement(el) {
+    const onclickAttr = el.getAttribute('onclick') || '';
+    const routeMatch = onclickAttr.match(/navigateAdmin\(\s*['"]([^'"]+)['"]\s*\)/);
+    if (routeMatch) {
+      return ALLOWED_ROUTES.has(routeMatch[1]);
+    }
+
+    const dataRoute = el.getAttribute('data-route') || el.dataset?.route || '';
+    if (dataRoute) {
+      return ALLOWED_ROUTES.has(dataRoute);
+    }
+
+    const text = (el.textContent || '').trim().toLowerCase();
+    if (!text) return true;
+    return ALLOWED_KEYWORDS.some((kw) => text.includes(kw));
+  }
+
+  function filterSidebarMenus() {
+    const containers = [
+      document.getElementById('admin-sidebar-menu'),
+      document.querySelector('#adminPortal .sidebar, #admin-portal .sidebar, aside.admin-sidebar, .admin-sidebar')
+    ].filter(Boolean);
+
+    const seen = new Set();
+    containers.forEach((container) => {
+      if (seen.has(container)) return;
+      seen.add(container);
+
+      const items = container.querySelectorAll('li, a.nav-link, button.nav-link, a[onclick*="navigateAdmin"], button[onclick*="navigateAdmin"]');
+      items.forEach((item) => {
+        const target = item.tagName === 'LI' ? item : (item.closest('li') || item);
+        const link = item.tagName === 'LI'
+          ? item.querySelector('a, button') || item
+          : item;
+
+        if (!isAllowedMenuElement(link)) {
+          target.style.setProperty('display', 'none', 'important');
+          if (link !== target) link.style.setProperty('display', 'none', 'important');
+        } else {
+          target.style.removeProperty('display');
+          if (link !== target) link.style.removeProperty('display');
+        }
+      });
+    });
+  }
+
+  function applyUnitLocksAndMenuFilter() {
+    if (!isUnitAdmin()) return;
+
+    const unitCode = getRoleSession().unitScope;
+    filterSidebarMenus();
+
+    Object.keys(UNIT_SELECT_ROUTE_MAP).forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) {
+        lockSelectToUnit(el, unitCode);
+      }
+    });
+
+    const titleEl = document.getElementById('admin-page-title');
+    if (titleEl && !titleEl.querySelector('[data-yb-unit-badge]')) {
+      const badge = document.createElement('span');
+      badge.setAttribute('data-yb-unit-badge', '1');
+      badge.textContent = `Operator ${unitCode}`;
+      badge.style.cssText =
+        'margin-left:8px;padding:2px 8px;font-size:12px;border-radius:999px;background:#dcfce7;color:#166534;vertical-align:middle;';
+      titleEl.appendChild(badge);
+    }
+  }
+
+  function wrapFunction(name, wrapperFactory) {
+    const fn = window[name];
+    if (typeof fn !== 'function' || fn.__ybWrapped) return;
+    const wrapped = wrapperFactory(fn);
+    wrapped.__ybWrapped = true;
+    window[name] = wrapped;
+  }
+
+  function installHooks() {
+    wrapFunction('openAdminPortal', (orig) => {
+      return function (...args) {
+        try {
+          const email = getActiveEmail();
+          if (window.state) {
+            window.state.roleSession = resolveSession(email);
+            if (isUnitAdmin() && !ALLOWED_ROUTES.has(window.state.adminRoute)) {
+              window.state.adminRoute = 'teachers_admin';
+            }
+          }
+        } catch (_) {}
+
+        const result = orig.apply(this, args);
+        setTimeout(applyUnitLocksAndMenuFilter, 40);
+        setTimeout(applyUnitLocksAndMenuFilter, 250);
+        setTimeout(applyUnitLocksAndMenuFilter, 700);
+        return result;
+      };
+    });
+
+    wrapFunction('renderAdminMenu', (orig) => {
+      return function (...args) {
+        const result = orig.apply(this, args);
+        setTimeout(applyUnitLocksAndMenuFilter, 10);
+        return result;
+      };
+    });
+
+    wrapFunction('navigateAdmin', (orig) => {
+      return function (route, ...rest) {
+        let targetRoute = route;
+        if (isUnitAdmin() && !ALLOWED_ROUTES.has(route)) {
+          targetRoute = 'teachers_admin';
+          showGuardWarning(
+            `Menu tersebut khusus Admin Inti Yayasan. Anda dikunci di lembaga ${getRoleSession().unitScope}.`
+          );
+        }
+        const result = orig.call(this, targetRoute, ...rest);
+        setTimeout(applyUnitLocksAndMenuFilter, 40);
+        return result;
+      };
+    });
+
+    wrapFunction('filterAdminPPDB', (orig) => {
+      return function (unitFilter, ...rest) {
+        const effective = isUnitAdmin() ? getRoleSession().unitScope : unitFilter;
+        return orig.call(this, effective, ...rest);
+      };
+    });
+
+    wrapFunction('filterBukuInduk', (orig) => {
+      return function (...args) {
+        if (isUnitAdmin()) {
+          const el = document.getElementById('bi-unit-filter');
+          if (el) lockSelectToUnit(el, getRoleSession().unitScope);
+        }
+        return orig.apply(this, args);
+      };
+    });
+
+    wrapFunction('logoutAdmin', (orig) => {
+      return function (...args) {
+        const result = orig.apply(this, args);
+        if (window.state) {
+          window.state.roleSession = { role: 'super_admin', unitScope: null, email: null };
+        }
+        return result;
+      };
+    });
+  }
+
+  const observer = new MutationObserver(() => {
+    if (isUnitAdmin()) {
+      applyUnitLocksAndMenuFilter();
+    }
+  });
+
+  function start() {
+    installHooks();
+    if (document.body) {
+      observer.observe(document.body, { childList: true, subtree: true });
+    }
+    document.addEventListener('submit', (ev) => {
+      if (ev.target && ev.target.closest && ev.target.closest('#adminLoginModal')) {
+        setTimeout(applyUnitLocksAndMenuFilter, 300);
+        setTimeout(applyUnitLocksAndMenuFilter, 900);
+      }
+    }, true);
+    setTimeout(applyUnitLocksAndMenuFilter, 100);
+    setTimeout(applyUnitLocksAndMenuFilter, 600);
+
+    // Expose status singkat untuk cek cepat di Console
+    window.__YB_GUARD_STATUS__ = function () {
+      return {
+        email: getActiveEmail(),
+        session: getRoleSession(),
+        isUnitAdmin: isUnitAdmin(),
+        sidebarFound: Boolean(
+          document.getElementById('admin-sidebar-menu') ||
+          document.querySelector('#adminPortal .sidebar, #admin-portal .sidebar, aside.admin-sidebar, .admin-sidebar')
+        )
+      };
+    };
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start);
+  } else {
+    start();
+  }
+})();
