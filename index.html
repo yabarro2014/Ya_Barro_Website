@@ -4519,6 +4519,146 @@ ON CONFLICT (id) DO NOTHING;</div>
             }
         };
     </script>
+    
+   <!-- ... existing code ... -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      (function () {
+        'use strict';
+
+        // Akun pilot 3 lembaga; akun lain tetap super_admin (Admin Inti Yayasan).
+        const PILOT_ACCOUNTS = {
+          'operator.ma@yabarro.sch.id': { role: 'unit_admin', unitScope: 'MA' },
+          'operator.mts@yabarro.sch.id': { role: 'unit_admin', unitScope: 'MTs' },
+          'operator.tk@yabarro.sch.id': { role: 'unit_admin', unitScope: 'TK' }
+        };
+
+        const ALLOWED_ROUTES = new Set([
+          'teachers_admin',
+          'teacher_docs_admin',
+          'news_admin',
+          'gallery_admin',
+          'ppdb_admin',
+          'buku_induk_admin'
+        ]);
+
+        const UNIT_SELECT_IDS = [
+          'guru-unit',
+          'td-unit',
+          'news-unit',
+          'gallery-unit',
+          'admin-ppdb-filter',
+          'bi-unit-filter'
+        ];
+
+        function resolveSession(email) {
+          const key = String(email || '').trim().toLowerCase();
+          if (Object.prototype.hasOwnProperty.call(PILOT_ACCOUNTS, key)) {
+            return { ...PILOT_ACCOUNTS[key] };
+          }
+          return { role: 'super_admin', unitScope: null };
+        }
+
+        function getSession() {
+          try {
+            const st = window.state;
+            if (st && st.roleSession && st.roleSession.role) return st.roleSession;
+            const resolved = resolveSession(st?.adminAuth?.email || '');
+            if (st) st.roleSession = resolved;
+            return resolved;
+          } catch (e) {
+            return { role: 'super_admin', unitScope: null };
+          }
+        }
+
+        function isUnitAdmin() {
+          const s = getSession();
+          return Boolean(s && s.role === 'unit_admin' && s.unitScope);
+        }
+
+        function lockSelect(el, unitCode) {
+          if (!el) return;
+          const exists = Array.from(el.options || []).some((o) => o.value === unitCode);
+          if (!exists) {
+            const opt = document.createElement('option');
+            opt.value = unitCode;
+            opt.textContent = unitCode;
+            el.appendChild(opt);
+          }
+          el.value = unitCode;
+          el.disabled = true;
+        }
+
+        function applyGuard() {
+          if (!isUnitAdmin()) return;
+          const unitCode = getSession().unitScope;
+
+          const menu = document.getElementById('admin-sidebar-menu');
+          if (menu) {
+            menu.querySelectorAll('a, button').forEach((el) => {
+              const attr = el.getAttribute('onclick') || '';
+              const m = attr.match(/navigateAdmin\(\s*['"]([^'"]+)['"]\s*\)/);
+              if (m && !ALLOWED_ROUTES.has(m[1])) {
+                (el.closest('li') || el).style.display = 'none';
+              }
+            });
+          }
+
+          UNIT_SELECT_IDS.forEach((id) => lockSelect(document.getElementById(id), unitCode));
+        }
+
+        function wrap(name, factory) {
+          const fn = window[name];
+          if (typeof fn !== 'function' || fn.__ybGuard) return;
+          const w = factory(fn);
+          w.__ybGuard = true;
+          window[name] = w;
+        }
+
+        function init() {
+          wrap('openAdminPortal', (orig) => function (...args) {
+            if (window.state) {
+              window.state.roleSession = resolveSession(window.state?.adminAuth?.email || '');
+              if (isUnitAdmin() && !ALLOWED_ROUTES.has(window.state.adminRoute)) {
+                window.state.adminRoute = 'teachers_admin';
+              }
+            }
+            const res = orig.apply(this, args);
+            setTimeout(applyGuard, 50);
+            return res;
+          });
+
+          wrap('navigateAdmin', (orig) => function (route, ...rest) {
+            const target = isUnitAdmin() && !ALLOWED_ROUTES.has(route) ? 'teachers_admin' : route;
+            const res = orig.call(this, target, ...rest);
+            setTimeout(applyGuard, 50);
+            return res;
+          });
+
+          wrap('filterAdminPPDB', (orig) => function (unitFilter, ...rest) {
+            return orig.call(this, isUnitAdmin() ? getSession().unitScope : unitFilter, ...rest);
+          });
+
+          wrap('logoutAdmin', (orig) => function (...args) {
+            const res = orig.apply(this, args);
+            if (window.state) window.state.roleSession = { role: 'super_admin', unitScope: null };
+            return res;
+          });
+
+          if (document.body) {
+            new MutationObserver(() => {
+              if (isUnitAdmin()) applyGuard();
+            }).observe(document.body, { childList: true, subtree: true });
+          }
+          applyGuard();
+        }
+            } catch (err) {
+                console.error('[YB-SYNC-FALLBACK]', err);
+                if (!silent) showToast('Konektor supabase-sync.js belum termuat. Cek path js/supabase-sync.js & js/config.js.', 'warning');
+            }
+        };
+    </script>
     <script type="module" src="js/supabase-sync.js"></script>
+    <script src="js/unit-role-guard.js"></script>
 </body>
 </html>
