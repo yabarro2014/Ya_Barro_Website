@@ -1047,14 +1047,15 @@
         function updateManualFormButtonLabel(unitCode) {
             const btn = document.getElementById('ppdb-manual-form-btn');
             if (!btn) return;
+            const targetUnit = unitCode || document.getElementById('ppdb-manual-unit-select')?.value || document.getElementById('ppdb-unit')?.value || 'TK';
             const info = state.ppdbInfo || {};
-            const unitFile = info.manualFormsByUnit?.[unitCode];
+            const unitFile = info.manualFormsByUnit?.[targetUnit];
             if (unitFile && unitFile.dataUrl) {
-                btn.innerHTML = `<i class="bi bi-eye me-1"></i> Formulir Manual ${unitCode} (${unitFile.name})`;
-                btn.onclick = () => previewPPDBInfoFile('manualFormFile', unitCode);
+                btn.innerHTML = `<i class="bi bi-eye me-1"></i> Formulir Manual ${targetUnit} (${unitFile.name})`;
+                btn.onclick = () => previewPPDBInfoFile('manualFormFile', targetUnit);
             } else if (info.manualFormFile && info.manualFormFile.dataUrl) {
                 btn.innerHTML = `<i class="bi bi-eye me-1"></i> Formulir Manual PPDB (${info.manualFormFile.name})`;
-                btn.onclick = () => previewPPDBInfoFile('manualFormFile', unitCode);
+                btn.onclick = () => previewPPDBInfoFile('manualFormFile', targetUnit);
             } else {
                 btn.innerHTML = `<i class="bi bi-file-earmark-text me-1"></i> Formulir Manual PPDB (Cek Dokumen)`;
                 btn.onclick = () => navigatePublic('dokumen');
@@ -1775,120 +1776,25 @@
                                             <i class="bi bi-file-earmark-pdf me-1"></i> Brosur PPDB (Cek Dokumen)
                                         </button>
                                     `}
-                                    <button type="button" id="ppdb-manual-form-btn" onclick="previewPPDBInfoFile('manualFormFile')" class="btn btn-sm btn-outline-primary rounded-pill px-3 text-start text-truncate fw-semibold">
-                                        <i class="bi bi-eye me-1"></i> Formulir Manual PPDB
-                                    </button>
+                                    <div class="pt-2 border-top mt-1">
+                                        <label for="ppdb-manual-unit-select" class="form-label small fw-semibold text-muted mb-1">
+                                            <i class="bi bi-building me-1"></i>Pilih Lembaga (Formulir Manual):
+                                        </label>
+                                        <select id="ppdb-manual-unit-select" class="form-select form-select-sm rounded-3 mb-2" onchange="updateManualFormButtonLabel(this.value)">
+                                            ${state.units.map(u => `<option value="${u.code}">${u.name} (${u.code})</option>`).join('')}
+                                        </select>
+                                        <button type="button" id="ppdb-manual-form-btn" onclick="previewPPDBInfoFile('manualFormFile', document.getElementById('ppdb-manual-unit-select')?.value || 'TK')" class="btn btn-sm btn-outline-primary rounded-pill px-3 text-start text-truncate fw-semibold w-100">
+                                            <i class="bi bi-eye me-1"></i> Formulir Manual PPDB
+                                        </button>
+                                    </div>
                                 </div>
-                            </div>
-
-                            <div class="yb-card p-2 p-md-3 bg-white">
-                                <h6 class="fw-bold text-success mb-2"><i class="bi bi-image me-1"></i>Banner Info PPDB</h6>
-                                ${info.bannerImage ? `
-                                    <div class="rounded-3 overflow-hidden border bg-light" style="cursor:pointer;" onclick="previewPPDBInfoFile('bannerImage')" title="Klik untuk memperbesar & melihat penuh">
-                                        <img src="${info.bannerImage}" alt="Banner Syarat PPDB" class="img-fluid w-100 d-block" style="width:100%;height:auto;max-height:none;object-fit:contain;">
-                                    </div>
-                                    <div class="small text-muted text-center mt-1"><i class="bi bi-zoom-in me-1"></i>Klik banner untuk melihat &amp; memperbesar</div>
-                                ` : `
-                                    <div class="rounded-3 border bg-success bg-opacity-10 p-4 text-center small text-success fw-semibold">
-                                        Banner Syarat &amp; Jadwal PPDB 2027/2028<br>
-                                        <span class="text-muted fw-normal">Upload banner di Admin &rarr; Verifikasi PPDB</span>
-                                    </div>
-                                `}
                             </div>
                         </div>
                     </div>
                 </div>
             `;
             loadWilayahProvinsi();
-            updateManualFormButtonLabel(document.getElementById('ppdb-unit')?.value || state.units?.[0]?.code || 'TK');
-        }
-
-        function renderGuruPublic(el, unitFilter = 'ALL') {
-            const list = (state.teachers || []).filter(t => unitFilter === 'ALL' || t.unit === unitFilter);
-            el.innerHTML = `
-                <div class="container py-5">
-                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-                        <div>
-                            <h2 class="fw-extrabold mb-1">Guru &amp; Tenaga Kependidikan</h2>
-                            <p class="text-muted small mb-0">Daftar pendidik dan tendik per unit lembaga Yayasan Ya-Barro.</p>
-                        </div>
-                        <div class="d-flex flex-wrap gap-1">
-                            <button onclick="renderGuruPublic(document.getElementById('public-content'), 'ALL')" class="btn btn-sm ${unitFilter === 'ALL' ? 'btn-success' : 'btn-outline-success'} rounded-pill px-3">Semua</button>
-                            ${state.units.map(u => `
-                                <button onclick="renderGuruPublic(document.getElementById('public-content'), '${u.code}')" class="btn btn-sm ${unitFilter === u.code ? 'btn-success' : 'btn-outline-success'} rounded-pill px-3">${u.code}</button>
-                            `).join('')}
-                        </div>
-                    </div>
-                    <div class="yb-card p-3 bg-white">
-                        <div class="table-responsive">
-                            <table class="table table-hover align-middle mb-0">
-                                <thead class="table-success">
-                                    <tr>
-                                        <th style="width:65px;">No</th>
-                                        <th>Nama</th>
-                                        <th>NUPTK</th>
-                                        <th>Jabatan / Mapel</th>
-                                        <th style="width:90px;">Foto</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    ${list.length > 0 ? list.map((t, i) => `
-                                        <tr>
-                                            <td class="fw-semibold">${i + 1}</td>
-                                            <td class="fw-bold">${t.name} <span class="badge bg-success-subtle text-success ms-1">${t.unit}</span></td>
-                                            <td class="small text-muted">${t.nuptk || '-'}</td>
-                                            <td class="small">${t.role}</td>
-                                            <td><img src="${t.photo || 'https://placehold.co/64x72/065f46/ffffff?text=G'}" alt="${t.name}" style="width:48px;height:54px;object-fit:cover;object-position:top center;border-radius:0.5rem;"></td>
-                                        </tr>
-                                    `).join('') : `<tr><td colspan="5" class="text-center text-muted py-4">Belum ada data guru &amp; tendik untuk filter ini.</td></tr>`}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            `;
-        }
-
-        function renderBerita(el) {
-            el.innerHTML = `
-                <div class="container py-5">
-                    <h2 class="fw-extrabold mb-4">Berita &amp; Pengumuman</h2>
-                    <div class="row g-4">
-                        ${(state.news || []).map(n => `
-                            <div class="col-md-4">
-                                <div class="yb-card p-4 bg-white h-100">
-                                    <span class="badge bg-success-subtle text-success mb-2">${n.unit} &bull; ${n.category}</span>
-                                    <h6 class="fw-bold mb-2">${n.title}</h6>
-                                    <p class="small text-muted mb-3">${n.summary}</p>
-                                    <div class="small text-secondary"><i class="bi bi-calendar3 me-1"></i>${n.date}</div>
-                                </div>
-                            </div>
-                        `).join('')}
-                    </div>
-                </div>
-            `;
-        }
-
-        function renderGaleriPublic(el) {
-            el.innerHTML = `
-                <div class="container py-5">
-                    <h2 class="fw-extrabold mb-4">Galeri Foto Kegiatan</h2>
-                    <div class="row g-4">
-                        ${(state.galleries || []).map(g => `
-                            <div class="col-md-4">
-                                <div class="yb-card overflow-hidden bg-white h-100">
-                                    <img src="${g.image}" alt="${g.title}" class="gallery-thumb">
-                                    <div class="p-3">
-                                        <div class="fw-bold small mb-1">${g.title}</div>
-                                        <span class="badge bg-success-subtle text-success">${g.unit}</span>
-                                        <span class="small text-muted ms-2">${g.date || ''}</span>
-                                    </div>
-                                </div>
-                            </div>
-                        `).join('')}
-                    </div>
-                </div>
-            `;
+            updateManualFormButtonLabel(document.getElementById('ppdb-manual-unit-select')?.value || document.getElementById('ppdb-unit')?.value || state.units?.[0]?.code || 'TK');
         }
 
         function renderStatistikPublic(el) {
