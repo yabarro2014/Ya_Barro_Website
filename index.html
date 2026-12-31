@@ -3849,141 +3849,157 @@ ON CONFLICT (id) DO NOTHING;</div>
             const jk = b.gender === 'P' ? 'Perempuan' : (b.gender === 'L' ? 'Laki-laki' : '&nbsp;');
             const isPindahan = b.regType === 'Pindahan';
             const photoUrl = b.photoDataUrl || b.files?.photo?.dataUrl || '';
+            const namaSiswa = val(b.name);
+            const nisSiswa = val(b.nim);
 
             return `
-                <!-- HALAMAN 1 -->
-                <div class="header-wrap">
-                    <div class="title-box">
-                        <h2>LEMBAR BUKU INDUK REGISTER</h2>
-                        <table class="meta-tbl">
-                            <tr><td>NIS</td><td>:</td><td>${val(b.nim)}</td></tr>
-                            <tr><td>NISN</td><td>:</td><td>${val(b.nisn)}</td></tr>
+                <div class="bi-sheet">
+                    <!-- LEMBAR 1 (HALAMAN 1) -->
+                    <div class="bi-page bi-page-break">
+                        <div class="header-wrap">
+                            <div class="title-box">
+                                <h2>LEMBAR BUKU INDUK REGISTER</h2>
+                                <table class="meta-tbl">
+                                    <tr><td>NIS</td><td>:</td><td><strong>${nisSiswa}</strong></td></tr>
+                                    <tr><td>NISN</td><td>:</td><td>${val(b.nisn)}</td></tr>
+                                </table>
+                            </div>
+                            <div class="foto-box">
+                                ${photoUrl ? `<img src="${photoUrl}" alt="Pas Foto">` : `Pas Foto<br>3 x 4`}
+                            </div>
+                        </div>
+
+                        <table class="induk">
+                            <tr><td colspan="5" class="sec-title">A. KETERANGAN PESERTA DIDIK</td></tr>
+                            <tr><td class="num">1</td><td class="sub">a.</td><td class="label">Nama Lengkap</td><td class="colon">:</td><td class="val"><strong>${namaSiswa}</strong></td></tr>
+                            <tr><td></td><td class="sub">b.</td><td class="label">Nama Panggilan</td><td class="colon">:</td><td class="val">${val(b.nickname)}</td></tr>
+                            <tr><td class="num">2</td><td colspan="2" class="label">Jenis Kelamin</td><td class="colon">:</td><td class="val">${jk}</td></tr>
+                            <tr><td class="num">3</td><td class="sub">a.</td><td class="label">Tempat Lahir</td><td class="colon">:</td><td class="val">${val(b.pob)}</td></tr>
+                            <tr><td></td><td class="sub">b.</td><td class="label">Tanggal Lahir</td><td class="colon">:</td><td class="val">${val(b.dob)}</td></tr>
+                            <tr><td class="num">4</td><td colspan="2" class="label">Agama</td><td class="colon">:</td><td class="val">${val(b.religion)}</td></tr>
+                            <tr><td class="num">5</td><td colspan="2" class="label">Kewarganegaraan</td><td class="colon">:</td><td class="val">${val(b.citizenship)}</td></tr>
+                            <tr><td class="num">6</td><td colspan="2" class="label">Anak ke</td><td class="colon">:</td><td class="val">${val(b.childOrder)}</td></tr>
+                            <tr><td class="num">7</td><td colspan="2" class="label">Jumlah Saudara Kandung</td><td class="colon">:</td><td class="val">${val(b.siblingsCount)}</td></tr>
+                            <tr><td class="num">8</td><td colspan="2" class="label">Jumlah Saudara Tiri</td><td class="colon">:</td><td class="val">${val(b.stepSiblings)}</td></tr>
+                            <tr><td class="num">9</td><td colspan="2" class="label">Anak Yatim / Yatim Piatu</td><td class="colon">:</td><td class="val">${val(b.orphanStatus)}</td></tr>
+
+                            <tr><td colspan="5" class="sec-title">B. KETERANGAN TEMPAT TINGGAL</td></tr>
+                            <tr><td class="num">10</td><td colspan="2" class="label">Alamat</td><td class="colon">:</td><td></td></tr>
+                            <tr><td></td><td class="sub"></td><td class="label">Jalan</td><td class="colon">:</td><td class="val">${val(b.address)}</td></tr>
+                            <tr><td></td><td class="sub"></td><td class="label">Desa / Kelurahan</td><td class="colon">:</td><td class="val">${val(b.desa)}</td></tr>
+                            <tr><td></td><td class="sub"></td><td class="label">Kecamatan</td><td class="colon">:</td><td class="val">${val(b.kecamatan)}</td></tr>
+                            <tr><td></td><td class="sub"></td><td class="label">Kabupaten / Kota</td><td class="colon">:</td><td class="val">${val(b.kabupaten)}</td></tr>
+                            <tr><td></td><td class="sub"></td><td class="label">Provinsi</td><td class="colon">:</td><td class="val">${val(b.provinsi)}</td></tr>
+                            <tr><td></td><td class="sub"></td><td class="label">Nomor Telepon</td><td class="colon">:</td><td class="val">${val(b.phone)}</td></tr>
+                            <tr><td class="num">11</td><td colspan="2" class="label">Tinggal bersama</td><td class="colon">:</td><td class="val">${val(b.livingWith)}</td></tr>
+                            <tr><td class="num">12</td><td colspan="2" class="label">Jarak ke sekolah</td><td class="colon">:</td><td class="val">${val(b.distanceToSchool)}</td></tr>
+
+                            <tr><td colspan="5" class="sec-title">C. KETERANGAN KESEHATAN</td></tr>
+                            <tr><td class="num">14</td><td colspan="2" class="label">Golongan darah</td><td class="colon">:</td><td class="val">${val(b.bloodType)}</td></tr>
+                            <tr><td class="num">15</td><td colspan="2" class="label">Penyakit yang pernah diderita</td><td class="colon">:</td><td class="val">${val(b.pastIllness)}</td></tr>
+                            <tr><td class="num">16</td><td colspan="2" class="label">Kelainan jasmani</td><td class="colon">:</td><td class="val">${val(b.physicalCondition)}</td></tr>
+                            <tr><td class="num">17</td><td class="sub">a.</td><td class="label">Tinggi badan</td><td class="colon">:</td><td class="val">${val(b.height)}</td></tr>
+                            <tr><td></td><td class="sub">b.</td><td class="label">Berat badan</td><td class="colon">:</td><td class="val">${val(b.weight)}</td></tr>
                         </table>
+                        <div class="bi-footer-note">
+                            <span>Lembar 1 dari 2 &mdash; ${namaSiswa}</span>
+                            <span>NIS: ${nisSiswa}</span>
+                        </div>
                     </div>
-                    <div class="foto-box">
-                        ${photoUrl ? `<img src="${photoUrl}" alt="Pas Foto">` : `Pas Foto<br>3 x 4`}
+
+                    <!-- LEMBAR 2 (HALAMAN 2) -->
+                    <div class="bi-page">
+                        <table class="induk">
+                            <tr><td colspan="5" class="sec-title">D. KETERANGAN PENDIDIKAN</td></tr>
+                            <tr><td class="num">18</td><td colspan="2" class="label">Pendidikan sebelumnya</td><td class="colon">:</td><td></td></tr>
+                            <tr><td></td><td class="sub">a.</td><td class="label">Lulusan dari</td><td class="colon">:</td><td class="val">${val(b.prevSchool)}</td></tr>
+                            <tr><td></td><td class="sub">b.</td><td class="label">Tanggal &amp; Nomor Ijazah</td><td class="colon">:</td><td class="val">${val(b.prevCertNo)}</td></tr>
+                            <tr><td></td><td class="sub">c.</td><td class="label">Lama belajar</td><td class="colon">:</td><td class="val">${val(b.prevDuration)}</td></tr>
+                            <tr><td class="num">19</td><td colspan="2" class="label">Pindahan</td><td class="colon">:</td><td></td></tr>
+                            <tr><td></td><td class="sub">a.</td><td class="label">Dari sekolah</td><td class="colon">:</td><td class="val">${isPindahan ? val(b.prevSchool) : '&nbsp;'}</td></tr>
+                            <tr><td></td><td class="sub">b.</td><td class="label">Alasan</td><td class="colon">:</td><td class="val">${val(b.transferReason)}</td></tr>
+                            <tr><td class="num">20</td><td colspan="2" class="label">Diterima di sekolah ini</td><td class="colon">:</td><td></td></tr>
+                            <tr><td></td><td class="sub">a.</td><td class="label">Di kelas</td><td class="colon">:</td><td class="val">${val(b.unit)}</td></tr>
+                            <tr><td></td><td class="sub">b.</td><td class="label">Pada tanggal</td><td class="colon">:</td><td class="val">${val(b.dateIn)}</td></tr>
+
+                            <tr><td colspan="5" class="sec-title">E. KETERANGAN ORANG TUA KANDUNG</td></tr>
+                            <tr><td class="num">21</td><td colspan="2" class="label">Ayah Kandung</td><td class="colon">:</td><td></td></tr>
+                            <tr><td></td><td class="sub">a.</td><td class="label">Nama</td><td class="colon">:</td><td class="val">${val(b.fatherName)}</td></tr>
+                            <tr><td></td><td class="sub">b.</td><td class="label">Agama</td><td class="colon">:</td><td class="val">${val(b.fatherReligion)}</td></tr>
+                            <tr><td></td><td class="sub">c.</td><td class="label">Kewarganegaraan</td><td class="colon">:</td><td class="val">${val(b.fatherCitizenship)}</td></tr>
+                            <tr><td></td><td class="sub">d.</td><td class="label">Pendidikan</td><td class="colon">:</td><td class="val">${val(b.fatherEdu)}</td></tr>
+                            <tr><td></td><td class="sub">e.</td><td class="label">Pekerjaan</td><td class="colon">:</td><td class="val">${val(b.fatherJob)}</td></tr>
+                            <tr><td></td><td class="sub">f.</td><td class="label">Penghasilan per bulan</td><td class="colon">:</td><td class="val">${val(b.income)}</td></tr>
+                            <tr><td></td><td class="sub">g.</td><td class="label">Alamat rumah</td><td class="colon">:</td><td class="val">${val(b.address)}</td></tr>
+                            <tr><td></td><td class="sub">h.</td><td class="label">Nomor telepon</td><td class="colon">:</td><td class="val">${val(b.fatherPhone)}</td></tr>
+                            <tr><td></td><td class="sub">i.</td><td class="label">Masih hidup / Meninggal dunia</td><td class="colon">:</td><td class="val">${val(b.fatherStatus)}</td></tr>
+
+                            <tr><td class="num">22</td><td colspan="2" class="label">Ibu Kandung</td><td class="colon">:</td><td></td></tr>
+                            <tr><td></td><td class="sub">a.</td><td class="label">Nama</td><td class="colon">:</td><td class="val">${val(b.motherName)}</td></tr>
+                            <tr><td></td><td class="sub">b.</td><td class="label">Agama</td><td class="colon">:</td><td class="val">${val(b.motherReligion)}</td></tr>
+                            <tr><td></td><td class="sub">c.</td><td class="label">Kewarganegaraan</td><td class="colon">:</td><td class="val">${val(b.motherCitizenship)}</td></tr>
+                            <tr><td></td><td class="sub">d.</td><td class="label">Pendidikan</td><td class="colon">:</td><td class="val">${val(b.motherEdu)}</td></tr>
+                            <tr><td></td><td class="sub">e.</td><td class="label">Pekerjaan</td><td class="colon">:</td><td class="val">${val(b.motherJob)}</td></tr>
+                            <tr><td></td><td class="sub">f.</td><td class="label">Penghasilan per bulan</td><td class="colon">:</td><td class="val">${val(b.motherIncome)}</td></tr>
+                            <tr><td></td><td class="sub">g.</td><td class="label">Alamat rumah</td><td class="colon">:</td><td class="val">${val(b.address)}</td></tr>
+                            <tr><td></td><td class="sub">h.</td><td class="label">Nomor telepon</td><td class="colon">:</td><td class="val">${val(b.motherPhone)}</td></tr>
+                            <tr><td></td><td class="sub">i.</td><td class="label">Masih hidup / Meninggal dunia</td><td class="colon">:</td><td class="val">${val(b.motherStatus)}</td></tr>
+
+                            <tr><td colspan="5" class="sec-title">F. KETERANGAN TENTANG WALI</td></tr>
+                            <tr><td class="num">23</td><td class="sub">a.</td><td class="label">Nama</td><td class="colon">:</td><td class="val">${val(b.guardianName)}</td></tr>
+                            <tr><td></td><td class="sub">b.</td><td class="label">Agama</td><td class="colon">:</td><td class="val">${val(b.guardianReligion)}</td></tr>
+                            <tr><td></td><td class="sub">c.</td><td class="label">Kewarganegaraan</td><td class="colon">:</td><td class="val">${val(b.guardianCitizenship)}</td></tr>
+                            <tr><td></td><td class="sub">d.</td><td class="label">Pendidikan</td><td class="colon">:</td><td class="val">${val(b.guardianEdu)}</td></tr>
+                            <tr><td></td><td class="sub">e.</td><td class="label">Pekerjaan</td><td class="colon">:</td><td class="val">${val(b.guardianJob)}</td></tr>
+                            <tr><td></td><td class="sub">f.</td><td class="label">Penghasilan per bulan</td><td class="colon">:</td><td class="val">${val(b.guardianIncome)}</td></tr>
+                            <tr><td></td><td class="sub">g.</td><td class="label">Alamat rumah</td><td class="colon">:</td><td class="val">${val(b.guardianAddress)}</td></tr>
+                            <tr><td></td><td class="sub">h.</td><td class="label">Nomor telepon</td><td class="colon">:</td><td class="val">${val(b.guardianPhone)}</td></tr>
+
+                            <tr><td colspan="5" class="sec-title">G. KETERANGAN PERKEMBANGAN PESERTA DIDIK</td></tr>
+                            <tr><td class="num">24</td><td colspan="2" class="label">Meninggalkan sekolah ini</td><td class="colon">:</td><td></td></tr>
+                            <tr><td></td><td class="sub">a.</td><td class="label">Tanggal</td><td class="colon">:</td><td class="val">${val(b.leaveDate)}</td></tr>
+                            <tr><td></td><td class="sub">b.</td><td class="label">Alasan</td><td class="colon">:</td><td class="val">${val(b.leaveReason)}</td></tr>
+                            <tr><td class="num">25</td><td colspan="2" class="label">Akhir pendidikan</td><td class="colon">:</td><td></td></tr>
+                            <tr><td></td><td class="sub">a.</td><td class="label">Tanggal</td><td class="colon">:</td><td class="val">${val(b.gradDate)}</td></tr>
+                            <tr><td></td><td class="sub">b.</td><td class="label">Nomor Ijazah / STTB</td><td class="colon">:</td><td class="val">${val(b.gradCertNo)}</td></tr>
+                        </table>
+                        <div class="bi-footer-note">
+                            <span>Lembar 2 dari 2 &mdash; ${namaSiswa}</span>
+                            <span>NIS: ${nisSiswa}</span>
+                        </div>
                     </div>
                 </div>
-
-                <table class="induk">
-                    <tr><td colspan="5" class="sec-title">A. KETERANGAN PESERTA DIDIK</td></tr>
-                    <tr><td class="num">1</td><td class="sub">a.</td><td class="label">Nama Lengkap</td><td class="colon">:</td><td class="val"><strong>${val(b.name)}</strong></td></tr>
-                    <tr><td></td><td class="sub">b.</td><td class="label">Nama Panggilan</td><td class="colon">:</td><td class="val">${val(b.nickname)}</td></tr>
-                    <tr><td class="num">2</td><td colspan="2" class="label">Jenis Kelamin</td><td class="colon">:</td><td class="val">${jk}</td></tr>
-                    <tr><td class="num">3</td><td class="sub">a.</td><td class="label">Tempat Lahir</td><td class="colon">:</td><td class="val">${val(b.pob)}</td></tr>
-                    <tr><td></td><td class="sub">b.</td><td class="label">Tanggal Lahir</td><td class="colon">:</td><td class="val">${val(b.dob)}</td></tr>
-                    <tr><td class="num">4</td><td colspan="2" class="label">Agama</td><td class="colon">:</td><td class="val">${val(b.religion)}</td></tr>
-                    <tr><td class="num">5</td><td colspan="2" class="label">Kewarganegaraan</td><td class="colon">:</td><td class="val">${val(b.citizenship)}</td></tr>
-                    <tr><td class="num">6</td><td colspan="2" class="label">Anak ke</td><td class="colon">:</td><td class="val">${val(b.childOrder)}</td></tr>
-                    <tr><td class="num">7</td><td colspan="2" class="label">Jumlah Saudara Kandung</td><td class="colon">:</td><td class="val">${val(b.siblingsCount)}</td></tr>
-                    <tr><td class="num">8</td><td colspan="2" class="label">Jumlah Saudara Tiri</td><td class="colon">:</td><td class="val">${val(b.stepSiblings)}</td></tr>
-                    <tr><td class="num">9</td><td colspan="2" class="label">Anak Yatim / Yatim Piatu</td><td class="colon">:</td><td class="val">${val(b.orphanStatus)}</td></tr>
-
-                    <tr><td colspan="5" class="sec-title">B. KETERANGAN TEMPAT TINGGAL</td></tr>
-                    <tr><td class="num">10</td><td colspan="2" class="label">Alamat</td><td class="colon">:</td><td></td></tr>
-                    <tr><td></td><td class="sub"></td><td class="label">Jalan</td><td class="colon">:</td><td class="val">${val(b.address)}</td></tr>
-                    <tr><td></td><td class="sub"></td><td class="label">Desa / Kelurahan</td><td class="colon">:</td><td class="val">${val(b.desa)}</td></tr>
-                    <tr><td></td><td class="sub"></td><td class="label">Kecamatan</td><td class="colon">:</td><td class="val">${val(b.kecamatan)}</td></tr>
-                    <tr><td></td><td class="sub"></td><td class="label">Kabupaten / Kota</td><td class="colon">:</td><td class="val">${val(b.kabupaten)}</td></tr>
-                    <tr><td></td><td class="sub"></td><td class="label">Provinsi</td><td class="colon">:</td><td class="val">${val(b.provinsi)}</td></tr>
-                    <tr><td></td><td class="sub"></td><td class="label">Nomor Telepon</td><td class="colon">:</td><td class="val">${val(b.phone)}</td></tr>
-                    <tr><td class="num">11</td><td colspan="2" class="label">Tinggal bersama</td><td class="colon">:</td><td class="val">${val(b.livingWith)}</td></tr>
-                    <tr><td class="num">12</td><td colspan="2" class="label">Jarak ke sekolah</td><td class="colon">:</td><td class="val">${val(b.distanceToSchool)}</td></tr>
-
-                    <tr><td colspan="5" class="sec-title">C. KETERANGAN KESEHATAN</td></tr>
-                    <tr><td class="num">14</td><td colspan="2" class="label">Golongan darah</td><td class="colon">:</td><td class="val">${val(b.bloodType)}</td></tr>
-                    <tr><td class="num">15</td><td colspan="2" class="label">Penyakit yang pernah diderita</td><td class="colon">:</td><td class="val">${val(b.pastIllness)}</td></tr>
-                    <tr><td class="num">16</td><td colspan="2" class="label">Kelainan jasmani</td><td class="colon">:</td><td class="val">${val(b.physicalCondition)}</td></tr>
-                    <tr><td class="num">17</td><td class="sub">a.</td><td class="label">Tinggi badan</td><td class="colon">:</td><td class="val">${val(b.height)}</td></tr>
-                    <tr><td></td><td class="sub">b.</td><td class="label">Berat badan</td><td class="colon">:</td><td class="val">${val(b.weight)}</td></tr>
-                </table>
-
-                <div class="page-break"></div>
-
-                <!-- HALAMAN 2 -->
-                <table class="induk">
-                    <tr><td colspan="5" class="sec-title">D. KETERANGAN PENDIDIKAN</td></tr>
-                    <tr><td class="num">18</td><td colspan="2" class="label">Pendidikan sebelumnya</td><td class="colon">:</td><td></td></tr>
-                    <tr><td></td><td class="sub">a.</td><td class="label">Lulusan dari</td><td class="colon">:</td><td class="val">${val(b.prevSchool)}</td></tr>
-                    <tr><td></td><td class="sub">b.</td><td class="label">Tanggal &amp; Nomor Ijazah</td><td class="colon">:</td><td class="val">${val(b.prevCertNo)}</td></tr>
-                    <tr><td></td><td class="sub">c.</td><td class="label">Lama belajar</td><td class="colon">:</td><td class="val">${val(b.prevDuration)}</td></tr>
-                    <tr><td class="num">19</td><td colspan="2" class="label">Pindahan</td><td class="colon">:</td><td></td></tr>
-                    <tr><td></td><td class="sub">a.</td><td class="label">Dari sekolah</td><td class="colon">:</td><td class="val">${isPindahan ? val(b.prevSchool) : '&nbsp;'}</td></tr>
-                    <tr><td></td><td class="sub">b.</td><td class="label">Alasan</td><td class="colon">:</td><td class="val">${val(b.transferReason)}</td></tr>
-                    <tr><td class="num">20</td><td colspan="2" class="label">Diterima di sekolah ini</td><td class="colon">:</td><td></td></tr>
-                    <tr><td></td><td class="sub">a.</td><td class="label">Di kelas</td><td class="colon">:</td><td class="val">${val(b.unit)}</td></tr>
-                    <tr><td></td><td class="sub">b.</td><td class="label">Pada tanggal</td><td class="colon">:</td><td class="val">${val(b.dateIn)}</td></tr>
-
-                    <tr><td colspan="5" class="sec-title">E. KETERANGAN ORANG TUA KANDUNG</td></tr>
-                    <tr><td class="num">21</td><td colspan="2" class="label">Ayah Kandung</td><td class="colon">:</td><td></td></tr>
-                    <tr><td></td><td class="sub">a.</td><td class="label">Nama</td><td class="colon">:</td><td class="val">${val(b.fatherName)}</td></tr>
-                    <tr><td></td><td class="sub">b.</td><td class="label">Agama</td><td class="colon">:</td><td class="val">${val(b.fatherReligion)}</td></tr>
-                    <tr><td></td><td class="sub">c.</td><td class="label">Kewarganegaraan</td><td class="colon">:</td><td class="val">${val(b.fatherCitizenship)}</td></tr>
-                    <tr><td></td><td class="sub">d.</td><td class="label">Pendidikan</td><td class="colon">:</td><td class="val">${val(b.fatherEdu)}</td></tr>
-                    <tr><td></td><td class="sub">e.</td><td class="label">Pekerjaan</td><td class="colon">:</td><td class="val">${val(b.fatherJob)}</td></tr>
-                    <tr><td></td><td class="sub">f.</td><td class="label">Penghasilan per bulan</td><td class="colon">:</td><td class="val">${val(b.income)}</td></tr>
-                    <tr><td></td><td class="sub">g.</td><td class="label">Alamat rumah</td><td class="colon">:</td><td class="val">${val(b.address)}</td></tr>
-                    <tr><td></td><td class="sub">h.</td><td class="label">Nomor telepon</td><td class="colon">:</td><td class="val">${val(b.fatherPhone)}</td></tr>
-                    <tr><td></td><td class="sub">i.</td><td class="label">Masih hidup / Meninggal dunia</td><td class="colon">:</td><td class="val">${val(b.fatherStatus)}</td></tr>
-
-                    <tr><td class="num">22</td><td colspan="2" class="label">Ibu Kandung</td><td class="colon">:</td><td></td></tr>
-                    <tr><td></td><td class="sub">a.</td><td class="label">Nama</td><td class="colon">:</td><td class="val">${val(b.motherName)}</td></tr>
-                    <tr><td></td><td class="sub">b.</td><td class="label">Agama</td><td class="colon">:</td><td class="val">${val(b.motherReligion)}</td></tr>
-                    <tr><td></td><td class="sub">c.</td><td class="label">Kewarganegaraan</td><td class="colon">:</td><td class="val">${val(b.motherCitizenship)}</td></tr>
-                    <tr><td></td><td class="sub">d.</td><td class="label">Pendidikan</td><td class="colon">:</td><td class="val">${val(b.motherEdu)}</td></tr>
-                    <tr><td></td><td class="sub">e.</td><td class="label">Pekerjaan</td><td class="colon">:</td><td class="val">${val(b.motherJob)}</td></tr>
-                    <tr><td></td><td class="sub">f.</td><td class="label">Penghasilan per bulan</td><td class="colon">:</td><td class="val">${val(b.motherIncome)}</td></tr>
-                    <tr><td></td><td class="sub">g.</td><td class="label">Alamat rumah</td><td class="colon">:</td><td class="val">${val(b.address)}</td></tr>
-                    <tr><td></td><td class="sub">h.</td><td class="label">Nomor telepon</td><td class="colon">:</td><td class="val">${val(b.motherPhone)}</td></tr>
-                    <tr><td></td><td class="sub">i.</td><td class="label">Masih hidup / Meninggal dunia</td><td class="colon">:</td><td class="val">${val(b.motherStatus)}</td></tr>
-
-                    <tr><td colspan="5" class="sec-title">F. KETERANGAN TENTANG WALI</td></tr>
-                    <tr><td class="num">23</td><td class="sub">a.</td><td class="label">Nama</td><td class="colon">:</td><td class="val">${val(b.guardianName)}</td></tr>
-                    <tr><td></td><td class="sub">b.</td><td class="label">Agama</td><td class="colon">:</td><td class="val">${val(b.guardianReligion)}</td></tr>
-                    <tr><td></td><td class="sub">c.</td><td class="label">Kewarganegaraan</td><td class="colon">:</td><td class="val">${val(b.guardianCitizenship)}</td></tr>
-                    <tr><td></td><td class="sub">d.</td><td class="label">Pendidikan</td><td class="colon">:</td><td class="val">${val(b.guardianEdu)}</td></tr>
-                    <tr><td></td><td class="sub">e.</td><td class="label">Pekerjaan</td><td class="colon">:</td><td class="val">${val(b.guardianJob)}</td></tr>
-                    <tr><td></td><td class="sub">f.</td><td class="label">Penghasilan per bulan</td><td class="colon">:</td><td class="val">${val(b.guardianIncome)}</td></tr>
-                    <tr><td></td><td class="sub">g.</td><td class="label">Alamat rumah</td><td class="colon">:</td><td class="val">${val(b.guardianAddress)}</td></tr>
-                    <tr><td></td><td class="sub">h.</td><td class="label">Nomor telepon</td><td class="colon">:</td><td class="val">${val(b.guardianPhone)}</td></tr>
-
-                    <tr><td colspan="5" class="sec-title">G. KETERANGAN PERKEMBANGAN PESERTA DIDIK</td></tr>
-                    <tr><td class="num">24</td><td colspan="2" class="label">Meninggalkan sekolah ini</td><td class="colon">:</td><td></td></tr>
-                    <tr><td></td><td class="sub">a.</td><td class="label">Tanggal</td><td class="colon">:</td><td class="val">${val(b.leaveDate)}</td></tr>
-                    <tr><td></td><td class="sub">b.</td><td class="label">Alasan</td><td class="colon">:</td><td class="val">${val(b.leaveReason)}</td></tr>
-                    <tr><td class="num">25</td><td colspan="2" class="label">Akhir pendidikan</td><td class="colon">:</td><td></td></tr>
-                    <tr><td></td><td class="sub">a.</td><td class="label">Tanggal</td><td class="colon">:</td><td class="val">${val(b.gradDate)}</td></tr>
-                    <tr><td></td><td class="sub">b.</td><td class="label">Nomor Ijazah / STTB</td><td class="colon">:</td><td class="val">${val(b.gradCertNo)}</td></tr>
-                </table>
             `;
         }
 
         function getBukuIndukPrintCSS() {
             return `
-                @page { size: 215mm 330mm portrait; margin: 10mm 12mm; }
+                @page { size: 215mm 330mm portrait; margin: 9mm 11mm; }
                 * { box-sizing: border-box; }
-                body { font-family: "Times New Roman", Times, serif; font-size: 10.5px; color: #000; margin: 0; padding: 0; width: 100%; }
-                .header-wrap { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; gap: 10px; }
+                body { font-family: "Times New Roman", Times, serif; font-size: 11.8pt; color: #000; margin: 0; padding: 0; width: 100%; line-height: 1.28; }
+                .bi-sheet { width: 100%; }
+                .bi-page { width: 100%; min-height: 306mm; display: flex; flex-direction: column; justify-content: flex-start; }
+                .bi-page-break { page-break-after: always; break-after: page; }
+                .header-wrap { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; gap: 12px; border-bottom: 2px solid #000; padding-bottom: 6px; }
                 .title-box { flex: 1; text-align: center; min-width: 0; }
-                .title-box h2 { margin: 0 0 6px 0; font-size: 15px; font-weight: bold; letter-spacing: 0.4px; text-decoration: underline; }
-                .meta-tbl { margin: 0 auto; border-collapse: collapse; font-size: 10.5px; }
-                .meta-tbl td { padding: 1px 4px; text-align: left; }
-                .foto-box { width: 70px; height: 94px; border: 1px solid #000; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 9.5px; flex-shrink: 0; overflow: hidden; }
+                .title-box h2 { margin: 0 0 5px 0; font-size: 15.5pt; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; }
+                .meta-tbl { margin: 0 auto; border-collapse: collapse; font-size: 11.2pt; }
+                .meta-tbl td { padding: 1px 5px; text-align: left; }
+                .foto-box { width: 82px; height: 108px; border: 1.5px solid #000; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 10pt; flex-shrink: 0; overflow: hidden; background: #fafafa; }
                 .foto-box img { width: 100%; height: 100%; object-fit: cover; }
-                table.induk { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 10px; line-height: 1.3; }
-                table.induk td { padding: 1.6px 3px; vertical-align: top; overflow-wrap: anywhere; word-break: break-word; }
-                table.induk td.sec-title { font-weight: bold; padding-top: 7px; padding-bottom: 3px; border-bottom: 1px solid #000; page-break-after: avoid; break-after: avoid; }
-                table.induk td.num { width: 22px; text-align: right; padding-right: 4px; }
-                table.induk td.sub { width: 18px; text-align: left; }
-                table.induk td.label { width: 185px; }
-                table.induk td.colon { width: 10px; text-align: center; }
-                table.induk td.val { border-bottom: 1px dotted #666; }
-                .page-break { page-break-after: always; break-after: page; }
-                .student-sep { page-break-after: always; break-after: page; }
-                .cover-page { page-break-after: always; break-after: page; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; min-height: 298mm; padding: 22px 16px; border: 4px double #065f46; }
-                .cover-title { font-size: 26px; font-weight: bold; letter-spacing: 1.5px; color: #065f46; margin: 10px 0 6px 0; }
-                .cover-sub { font-size: 17px; font-weight: bold; margin: 6px 0; }
-                .cover-box { border: 2px solid #065f46; padding: 14px 20px; border-radius: 6px; width: 100%; max-width: 520px; margin: 16px auto; text-align: left; font-size: 12.5px; line-height: 1.75; }
+                table.induk { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 11.4pt; line-height: 1.26; }
+                table.induk td { padding: 2.3px 4px; vertical-align: top; overflow-wrap: anywhere; word-break: break-word; }
+                table.induk td.sec-title { font-weight: 700; font-size: 11.8pt; background: #f1f5f9; padding: 4px 6px; border-top: 1.5px solid #000; border-bottom: 1.2px solid #000; page-break-after: avoid; break-after: avoid; }
+                table.induk td.num { width: 28px; text-align: right; padding-right: 5px; font-weight: 600; }
+                table.induk td.sub { width: 22px; text-align: left; }
+                table.induk td.label { width: 225px; }
+                table.induk td.colon { width: 12px; text-align: center; }
+                table.induk td.val { border-bottom: 1px dotted #475569; }
+                .bi-footer-note { margin-top: auto; padding-top: 8px; border-top: 1px solid #94a3b8; display: flex; justify-content: space-between; font-size: 9.5pt; color: #334155; }
+                .cover-page { page-break-after: always; break-after: page; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; min-height: 304mm; padding: 24px 18px; border: 4px double #065f46; }
+                .cover-title { font-size: 26pt; font-weight: 700; letter-spacing: 1.2px; color: #065f46; margin: 10px 0 6px 0; }
+                .cover-sub { font-size: 17pt; font-weight: 700; margin: 6px 0; }
+                .cover-box { border: 2px solid #065f46; padding: 14px 20px; border-radius: 6px; width: 100%; max-width: 540px; margin: 16px auto; text-align: left; font-size: 13pt; line-height: 1.75; }
                 @media print { .no-print { display: none !important; } }
             `;
         }
