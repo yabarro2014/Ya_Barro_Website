@@ -2184,8 +2184,9 @@
                 <div class="card">
                     <div class="header">
                         ${kopLogo ? `<img src="${kopLogo}" alt="Logo ${kopTitle}" style="height:56px;object-fit:contain;margin-bottom:6px;">` : ''}
-                        <h2 style="margin:0;color:#065f46;">${kopTitle}</h2>
-                        <div style="font-size:12px;color:#475569;">${kopSub}</div>
+                        <h2 style="margin:0;font-size:19px;font-weight:700;color:#065f46;text-transform:uppercase;">${yayasanName}</h2>
+                        ${unitObj?.name ? `<div style="margin:2px 0 0 0;font-size:15px;font-weight:700;color:#064e3b;text-transform:uppercase;">${unitObj.name}</div>` : ''}
+                        <div style="font-size:12px;color:#475569;margin-top:2px;">${v(state.identity?.address)}</div>
                         <h4 style="margin:8px 0 0 0;">BUKTI PENDAFTARAN PPDB ONLINE 2027/2028</h4>
                     </div>
                     <div class="row"><span><strong>NIM</strong></span><span style="color:#065f46;font-weight:bold;">${p.nim || '-'}</span></div>
@@ -4274,8 +4275,9 @@ ON CONFLICT (id) DO NOTHING;</div>
                         <div class="kop">
                             ${kopLogo ? `<img src="${kopLogo}" alt="Logo ${lembagaName}" class="kop-logo">` : ''}
                             <div class="kop-text">
-                                <h2>${lembagaName}</h2>
-                                <div class="kop-sub">${kopSubYayasan}</div>
+                                <h2 class="kop-yayasan">${yayasanName}</h2>
+                                ${unitObj?.name ? `<div class="kop-madrasah">${lembagaName}</div>` : ''}
+                                <div class="kop-sub">${v(state.identity?.address)}</div>
                                 <div class="kop-sub">${kopMeta}</div>
                             </div>
                         </div>
@@ -4377,7 +4379,8 @@ ON CONFLICT (id) DO NOTHING;</div>
                         .kop { display: flex; align-items: center; gap: 14px; border-bottom: 3px double #065f46; padding-bottom: 10px; margin-bottom: 12px; }
                         .kop-logo { width: 64px; height: 64px; object-fit: contain; flex-shrink: 0; }
                         .kop-text { flex: 1; text-align: center; }
-                        .kop-text h2 { margin: 0 0 2px; font-size: 17px; color: #065f46; text-transform: uppercase; }
+                        .kop-text h2, .kop-yayasan { margin: 0 0 2px; font-size: 17px; font-weight: 700; color: #065f46; text-transform: uppercase; }
+                        .kop-madrasah { margin: 1px 0 2px; font-size: 13.5px; font-weight: 700; color: #064e3b; text-transform: uppercase; }
                         .kop-sub { font-size: 11px; color: #475569; }
                         .form-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
                         .form-title h3 { margin: 0 0 4px; font-size: 15px; color: #064e3b; }
