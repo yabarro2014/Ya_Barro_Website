@@ -3335,6 +3335,153 @@ ON CONFLICT (id) DO NOTHING;</div>
             showToast(`Data siswa ${b.name} (${b.nim || '-'}) dihapus dari Buku Induk.`, 'warning');
         }
 
+        function openBukuIndukFormModal(idx = -1) {
+            const isEdit = idx >= 0 && state.bukuInduk?.[idx];
+            const b = isEdit ? state.bukuInduk[idx] : {
+                nim: '', regNo: '', name: '', unit: state.units?.[0]?.code || 'TK', path: 'Reguler',
+                gender: 'L', nik: '', nisn: '', kk: '', pob: '', dob: '', phone: '',
+                address: '', prevSchool: '', fatherName: '', fatherNik: '',
+                motherName: '', motherNik: '', guardianName: '', income: '< Rp 1.500.000',
+                statusSiswa: 'Aktif', dateIn: new Date().toISOString().slice(0, 10)
+            };
+            const modalBody = document.getElementById('ppdb-detail-modal-body');
+            modalBody.innerHTML = `
+                <h6 class="fw-bold text-success mb-3">
+                    <i class="bi ${isEdit ? 'bi-pencil-square' : 'bi-person-plus-fill'} me-1"></i>
+                    ${isEdit ? 'Edit Data Buku Induk Siswa' : 'Tambah Siswa Manual ke Buku Induk'}
+                </h6>
+                <form onsubmit="saveBukuIndukForm(event, ${idx})" class="row g-2">
+                    <div class="col-md-4"><label class="form-label small fw-semibold mb-0">NIM / NIS *</label><input type="text" id="bi-form-nim" class="form-control form-control-sm" value="${b.nim || ''}" required></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold mb-0">No. Registrasi</label><input type="text" id="bi-form-regno" class="form-control form-control-sm" value="${b.regNo || ''}"></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold mb-0">Status Siswa</label><select id="bi-form-status" class="form-select form-select-sm">${['Aktif','Diterima (Lulus)','Pindah / Mutasi','Lulus / Alumni','Cuti','Keluar / DO'].map(st => `<option value="${st}" ${(b.statusSiswa || 'Aktif') === st ? 'selected' : ''}>${st}</option>`).join('')}</select></div>
+                    <div class="col-md-8"><label class="form-label small fw-semibold mb-0">Nama Lengkap *</label><input type="text" id="bi-form-name" class="form-control form-control-sm" value="${b.name || ''}" required></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold mb-0">Jenis Kelamin</label><select id="bi-form-gender" class="form-select form-select-sm"><option value="L" ${b.gender !== 'P' ? 'selected' : ''}>Laki-laki</option><option value="P" ${b.gender === 'P' ? 'selected' : ''}>Perempuan</option></select></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold mb-0">Unit Lembaga</label><select id="bi-form-unit" class="form-select form-select-sm">${state.units.map(u => `<option value="${u.code}" ${b.unit === u.code ? 'selected' : ''}>${u.name} (${u.code})</option>`).join('')}</select></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold mb-0">Jalur</label><select id="bi-form-path" class="form-select form-select-sm">${['Reguler','Prestasi','Tahfidz','Afirmasi'].map(j => `<option value="${j}" ${(b.path || 'Reguler') === j ? 'selected' : ''}>${j}</option>`).join('')}</select></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold mb-0">Tgl Masuk</label><input type="date" id="bi-form-datein" class="form-control form-control-sm" value="${b.dateIn || new Date().toISOString().slice(0, 10)}"></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold mb-0">NIK</label><input type="text" id="bi-form-nik" class="form-control form-control-sm" value="${b.nik || ''}"></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold mb-0">NISN</label><input type="text" id="bi-form-nisn" class="form-control form-control-sm" value="${b.nisn || ''}"></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold mb-0">No. KK</label><input type="text" id="bi-form-kk" class="form-control form-control-sm" value="${b.kk || ''}"></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold mb-0">Tempat Lahir</label><input type="text" id="bi-form-pob" class="form-control form-control-sm" value="${b.pob || ''}"></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold mb-0">Tanggal Lahir</label><input type="date" id="bi-form-dob" class="form-control form-control-sm" value="${b.dob || ''}"></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold mb-0">No. WA / HP</label><input type="text" id="bi-form-phone" class="form-control form-control-sm" value="${b.phone || ''}"></div>
+                    <div class="col-md-6"><label class="form-label small fw-semibold mb-0">Alamat Lengkap</label><input type="text" id="bi-form-address" class="form-control form-control-sm" value="${b.address || ''}"></div>
+                    <div class="col-md-6"><label class="form-label small fw-semibold mb-0">Sekolah Asal</label><input type="text" id="bi-form-prevschool" class="form-control form-control-sm" value="${b.prevSchool || ''}"></div>
+                    <div class="col-md-6"><label class="form-label small fw-semibold mb-0">Nama Ayah</label><input type="text" id="bi-form-father" class="form-control form-control-sm" value="${b.fatherName || ''}"></div>
+                    <div class="col-md-6"><label class="form-label small fw-semibold mb-0">NIK Ayah</label><input type="text" id="bi-form-fathernik" class="form-control form-control-sm" value="${b.fatherNik || ''}"></div>
+                    <div class="col-md-6"><label class="form-label small fw-semibold mb-0">Nama Ibu</label><input type="text" id="bi-form-mother" class="form-control form-control-sm" value="${b.motherName || ''}"></div>
+                    <div class="col-md-6"><label class="form-label small fw-semibold mb-0">NIK Ibu</label><input type="text" id="bi-form-mothernik" class="form-control form-control-sm" value="${b.motherNik || ''}"></div>
+                    <div class="col-md-6"><label class="form-label small fw-semibold mb-0">Nama Wali</label><input type="text" id="bi-form-guardian" class="form-control form-control-sm" value="${b.guardianName || ''}"></div>
+                    <div class="col-md-6"><label class="form-label small fw-semibold mb-0">Penghasilan Orang Tua</label><input type="text" id="bi-form-income" class="form-control form-control-sm" value="${b.income || ''}"></div>
+                    <div class="col-12 mt-3 d-flex justify-content-end gap-2">
+                        <button type="button" class="btn btn-light btn-sm rounded-pill px-3" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-success btn-sm rounded-pill px-4 fw-semibold">
+                            <i class="bi bi-save me-1"></i> ${isEdit ? 'Simpan Perubahan' : 'Simpan ke Buku Induk'}
+                        </button>
+                    </div>
+                </form>
+            `;
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('ppdbDetailModal')).show();
+        }
+
+        function saveBukuIndukForm(e, idx = -1) {
+            e.preventDefault();
+            if (!Array.isArray(state.bukuInduk)) state.bukuInduk = [];
+            const record = {
+                nim: document.getElementById('bi-form-nim').value.trim(),
+                regNo: document.getElementById('bi-form-regno').value.trim(),
+                statusSiswa: document.getElementById('bi-form-status').value,
+                name: document.getElementById('bi-form-name').value.trim(),
+                gender: document.getElementById('bi-form-gender').value,
+                unit: document.getElementById('bi-form-unit').value,
+                path: document.getElementById('bi-form-path').value,
+                dateIn: document.getElementById('bi-form-datein').value,
+                nik: document.getElementById('bi-form-nik').value.trim(),
+                nisn: document.getElementById('bi-form-nisn').value.trim(),
+                kk: document.getElementById('bi-form-kk').value.trim(),
+                pob: document.getElementById('bi-form-pob').value.trim(),
+                dob: document.getElementById('bi-form-dob').value,
+                phone: document.getElementById('bi-form-phone').value.trim(),
+                address: document.getElementById('bi-form-address').value.trim(),
+                prevSchool: document.getElementById('bi-form-prevschool').value.trim(),
+                fatherName: document.getElementById('bi-form-father').value.trim(),
+                fatherNik: document.getElementById('bi-form-fathernik').value.trim(),
+                motherName: document.getElementById('bi-form-mother').value.trim(),
+                motherNik: document.getElementById('bi-form-mothernik').value.trim(),
+                guardianName: document.getElementById('bi-form-guardian').value.trim(),
+                income: document.getElementById('bi-form-income').value.trim()
+            };
+            if (idx >= 0 && state.bukuInduk[idx]) {
+                state.bukuInduk[idx] = { ...state.bukuInduk[idx], ...record };
+                showToast(`Data Buku Induk ${record.name} berhasil diperbarui!`);
+            } else {
+                state.bukuInduk.unshift(record);
+                showToast(`Siswa ${record.name} berhasil ditambahkan ke Buku Induk!`);
+            }
+            saveStateToStorage();
+            filterBukuInduk();
+            const modalEl = document.getElementById('ppdbDetailModal');
+            const inst = bootstrap.Modal.getInstance(modalEl);
+            if (inst) inst.hide();
+        }
+
+        function printBukuIndukIndividual(idx) {
+            const b = state.bukuInduk?.[idx];
+            if (!b) return;
+            const win = window.open('', '_blank', 'width=800,height=750');
+            if (!win) { showToast('Izinkan popup browser untuk mencetak Lembar Buku Induk.', 'warning'); return; }
+            const wilayah = [b.desa, b.kecamatan, b.kabupaten, b.provinsi].filter(Boolean).join(', ');
+            win.document.write(`
+                <!DOCTYPE html><html><head><title>Lembar Buku Induk - ${b.name || ''}</title>
+                <style>
+                    body { font-family: Arial, sans-serif; padding: 28px; color: #0f172a; }
+                    .header { text-align: center; border-bottom: 3px double #065f46; padding-bottom: 12px; margin-bottom: 20px; }
+                    .header h2 { margin: 0; color: #065f46; }
+                    .header p { margin: 4px 0 0 0; font-size: 12px; color: #475569; }
+                    h3 { text-align: center; margin: 0 0 16px 0; text-decoration: underline; font-size: 15px; }
+                    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+                    th, td { border: 1px solid #cbd5e1; padding: 7px 10px; text-align: left; }
+                    th { width: 32%; background: #f1f5f9; }
+                    .footer { margin-top: 32px; display: flex; justify-content: flex-end; font-size: 13px; }
+                    .ttd { text-align: center; width: 220px; }
+                </style></head><body>
+                <div class="header">
+                    <h2>${state.identity.name}</h2>
+                    <p>${state.identity.address} | NPSN: ${state.identity.npsn} | Telp: ${state.identity.phone}</p>
+                </div>
+                <h3>LEMBAR BUKU INDUK SISWA / SANTRI</h3>
+                <table>
+                    <tr><th>NIM / NIS</th><td><strong>${b.nim || '-'}</strong></td></tr>
+                    <tr><th>No. Registrasi Asal</th><td>${b.regNo || '-'}</td></tr>
+                    <tr><th>Nama Lengkap</th><td><strong>${b.name || '-'}</strong></td></tr>
+                    <tr><th>Unit Lembaga / Jalur</th><td>${b.unit || '-'} / ${b.path || 'Reguler'}</td></tr>
+                    <tr><th>Jenis Kelamin</th><td>${b.gender === 'P' ? 'Perempuan' : 'Laki-laki'}</td></tr>
+                    <tr><th>NIK / NISN / No. KK</th><td>${b.nik || '-'} / ${b.nisn || '-'} / ${b.kk || '-'}</td></tr>
+                    <tr><th>Tempat, Tanggal Lahir</th><td>${b.pob || '-'}, ${b.dob || '-'}</td></tr>
+                    <tr><th>No. WhatsApp / HP</th><td>${b.phone || '-'}</td></tr>
+                    <tr><th>Alamat Lengkap</th><td>${b.address || '-'}${wilayah ? `<br>${wilayah}` : ''}</td></tr>
+                    <tr><th>Sekolah Asal</th><td>${b.prevSchool || '-'}</td></tr>
+                    <tr><th>Nama / NIK Ayah</th><td>${b.fatherName || '-'}${b.fatherNik ? ` (NIK: ${b.fatherNik})` : ''}</td></tr>
+                    <tr><th>Nama / NIK Ibu</th><td>${b.motherName || '-'}${b.motherNik ? ` (NIK: ${b.motherNik})` : ''}</td></tr>
+                    <tr><th>Nama Wali</th><td>${b.guardianName || '-'}</td></tr>
+                    <tr><th>Penghasilan Orang Tua</th><td>${b.income || '-'}</td></tr>
+                    <tr><th>Status Siswa</th><td>${b.statusSiswa || 'Aktif'}</td></tr>
+                    <tr><th>Tanggal Masuk</th><td>${b.dateIn || '-'}</td></tr>
+                </table>
+                <div class="footer">
+                    <div class="ttd">
+                        <div>Mengetahui,</div>
+                        <div>Kepala / Pimpinan Lembaga</div>
+                        <br><br><br>
+                        <div>( ________________________ )</div>
+                    </div>
+                </div>
+                <script>window.onload = function() { window.print(); };<\/script>
+                </body></html>
+            `);
+            win.document.close();
+        }
+
         function exportBukuIndukCSV() {
             const header = ['NIM', 'No_Reg', 'Nama_Lengkap', 'JK', 'Unit', 'Jalur', 'NIK', 'NISN', 'No_KK', 'Tempat_Lahir', 'Tgl_Lahir', 'No_WA', 'Alamat', 'Asal_Sekolah', 'Nama_Ayah', 'NIK_Ayah', 'Nama_Ibu', 'NIK_Ibu', 'Wali', 'Status', 'Tgl_Masuk'];
             const rows = (state.bukuInduk || []).map(b => [
