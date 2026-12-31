@@ -1,256 +1,314 @@
-// Backup & pulihkan otomatis data PPDB (termasuk foto/berkas) via IndexedDB
-    // dengan fallback localStorage agar tidak hilang saat F5
-    const PPDB_BACKUP_KEY = 'yabarro_ppdb_local_backup_v1';
-    const PPDB_IDB_NAME = 'yabarro_ppdb_backup_db_v1';
-    const PPDB_IDB_STORE = 'ppdb_store';
-    const PPDB_IDB_KEY = 'latest_ppdb';
+(function () {
+  'use strict';
 
-    function openPPDBBackupDB() {
-      return new Promise((resolve, reject) => {
-        if (!window.indexedDB) {
-          reject(new Error('IndexedDB tidak tersedia'));
-          return;
+  // Pemetaan akun operator lembaga (pilot: MA, MTs, TK)
+  const PILOT_ACCOUNTS = {
+    'operator.ma@yabarro.sch.id': 'MA',
+    'operator.mts@yabarro.sch.id': 'MTs',
+    'operator.tk@yabarro.sch.id': 'TK'
+  };
+
+  // 6 menu yang diizinkan untuk operator lembaga (unit_admin)
+  const ALLOWED_ROUTES = new Set([
+    'teachers_admin',
+    'teacher_docs_admin',
+    'news_admin',
+    'gallery_admin',
+    'ppdb_admin',
+    'buku_induk_admin'
+  ]);
+
+  const ALLOWED_KEYWORDS = [
+    'kelola data guru',
+    'data guru',
+    'berkas & sk guru',
+    'berkas & sk',
+    'berita',
+    'galeri',
+    'verifikasi ppdb',
+    'ppdb',
+    'buku induk'
+  ];
+
+  // Dropdown unit yang dikunci otomatis untuk operator lembaga
+  const UNIT_SELECT_ROUTE_MAP = {
+    't-unit': 'MA',
+    'n-unit': 'MA',
+    'g-unit': 'MA',
+    'td-unit': 'MA',
+    'ppdb-unit-filter': 'MA',
+    'bi-unit-filter': 'MA',
+    'adm-ppdb-unit-filter': 'MA'
+  };
+
+  function normalizeEmail(email) {
+    return String(email || '').trim().toLowerCase();
+  }
+
+  function resolveSession(email) {
+    const clean = normalizeEmail(email);
+    const unitScope = PILOT_ACCOUNTS[clean] || null;
+    if (unitScope) {
+      return { role: 'unit_admin', unitScope, email: clean };
+    }
+    return { role: 'super_admin', unitScope: null, email: clean || null };
+  }
+
+  // Backup & pulihkan otomatis data PPDB (termasuk foto/berkas) via IndexedDB
+  // dengan fallback localStorage agar tidak hilang saat F5
+  const PPDB_BACKUP_KEY = 'yabarro_ppdb_local_backup_v1';
+  const PPDB_IDB_NAME = 'yabarro_ppdb_backup_db_v1';
+  const PPDB_IDB_STORE = 'ppdb_store';
+  const PPDB_IDB_KEY = 'latest_ppdb';
+
+  function openPPDBBackupDB() {
+    return new Promise((resolve, reject) => {
+      if (!window.indexedDB) {
+        reject(new Error('IndexedDB tidak tersedia'));
+        return;
+      }
+      const req = window.indexedDB.open(PPDB_IDB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(PPDB_IDB_STORE)) {
+          db.createObjectStore(PPDB_IDB_STORE);
         }
-        const req = window.indexedDB.open(PPDB_IDB_NAME, 1);
-        req.onupgradeneeded = () => {
-          const db = req.result;
-          if (!db.objectStoreNames.contains(PPDB_IDB_STORE)) {
-            db.createObjectStore(PPDB_IDB_STORE);
-          }
-        };
-        req.onsuccess = () => resolve(req.result);
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  function savePPDBBackupToIDB(data) {
+    return openPPDBBackupDB().then((db) => {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(PPDB_IDB_STORE, 'readwrite');
+        tx.objectStore(PPDB_IDB_STORE).put(data, PPDB_IDB_KEY);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
+    });
+  }
+
+  function loadPPDBBackupFromIDB() {
+    return openPPDBBackupDB().then((db) => {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(PPDB_IDB_STORE, 'readonly');
+        const req = tx.objectStore(PPDB_IDB_STORE).get(PPDB_IDB_KEY);
+        req.onsuccess = () => resolve(req.result || null);
         req.onerror = () => reject(req.error);
       });
-    }
+    });
+  }
 
-    function savePPDBBackupToIDB(data) {
-      return openPPDBBackupDB().then((db) => {
-        return new Promise((resolve, reject) => {
-          const tx = db.transaction(PPDB_IDB_STORE, 'readwrite');
-          tx.objectStore(PPDB_IDB_STORE).put(data, PPDB_IDB_KEY);
-          tx.oncomplete = () => resolve(true);
-          tx.onerror = () => reject(tx.error);
-        });
-      });
-    }
+  function getPPDBArray() {
+    const s = window.state;
+    if (!s) return null;
+    if (Array.isArray(s.ppdb)) return s.ppdb;
+    if (Array.isArray(s.ppdbList)) return s.ppdbList;
+    if (Array.isArray(s.registrations)) return s.registrations;
+    return null;
+  }
 
-    function loadPPDBBackupFromIDB() {
-      return openPPDBBackupDB().then((db) => {
-        return new Promise((resolve, reject) => {
-          const tx = db.transaction(PPDB_IDB_STORE, 'readonly');
-          const req = tx.objectStore(PPDB_IDB_STORE).get(PPDB_IDB_KEY);
-          req.onsuccess = () => resolve(req.result || null);
-          req.onerror = () => reject(req.error);
-        });
-      });
-    }
-
-    function getPPDBArray() {
-      const s = window.state;
-      if (!s) return null;
-      if (Array.isArray(s.ppdb)) return s.ppdb;
-      if (Array.isArray(s.ppdbList)) return s.ppdbList;
-      if (Array.isArray(s.registrations)) return s.registrations;
-      return null;
-    }
-
-    function stripHeavyBase64(value) {
-      if (typeof value === 'string') {
-        if (value.startsWith('data:') && value.length > 20000) return '';
-        if (value.length > 100000) return '';
-        return value;
-      }
-      if (Array.isArray(value)) return value.map(stripHeavyBase64);
-      if (value && typeof value === 'object') {
-        const out = {};
-        Object.keys(value).forEach((k) => {
-          out[k] = stripHeavyBase64(value[k]);
-        });
-        return out;
-      }
+  function stripHeavyBase64(value) {
+    if (typeof value === 'string') {
+      if (value.startsWith('data:') && value.length > 20000) return '';
+      if (value.length > 100000) return '';
       return value;
     }
-
-    function backupPPDBToLocal() {
-      try {
-        const arr = getPPDBArray();
-        if (!arr || !arr.length) return;
-        // Simpan versi lengkap (termasuk foto & berkas) ke IndexedDB
-        savePPDBBackupToIDB(arr).catch(() => {});
-        // Simpan versi ringan ke localStorage sebagai cadangan kedua
-        const lightArr = stripHeavyBase64(arr);
-        window.localStorage?.setItem(PPDB_BACKUP_KEY, JSON.stringify(lightArr));
-      } catch (_) {}
-    }
-
-    function mergeBackupIntoState(backup) {
-      if (!Array.isArray(backup) || !backup.length) return;
-      const s = window.state;
-      if (!s) return;
-      const targetKey = Array.isArray(s.ppdb)
-        ? 'ppdb'
-        : Array.isArray(s.ppdbList)
-          ? 'ppdbList'
-          : Array.isArray(s.registrations)
-            ? 'registrations'
-            : null;
-      if (!targetKey) return;
-
-      const current = s[targetKey];
-      const byKey = new Map();
-      current.forEach((item) => {
-        const k = String(item?.id || item?.regNo || item?.noReg || item?.nik || item?.nama || '').trim();
-        if (k) byKey.set(k, item);
+    if (Array.isArray(value)) return value.map(stripHeavyBase64);
+    if (value && typeof value === 'object') {
+      const out = {};
+      Object.keys(value).forEach((k) => {
+        out[k] = stripHeavyBase64(value[k]);
       });
-
-      let changed = 0;
-      backup.forEach((item) => {
-        const k = String(item?.id || item?.regNo || item?.noReg || item?.nik || item?.nama || '').trim();
-        if (!k) return;
-        if (!byKey.has(k)) {
-          current.push(item);
-          byKey.set(k, item);
-          changed++;
-        } else {
-          // Lengkapi foto/berkas yang hilang di data saat ini dari backup lengkap
-          const targetItem = byKey.get(k);
-          Object.keys(item || {}).forEach((field) => {
-            const curVal = targetItem[field];
-            const bakVal = item[field];
-            if ((curVal === '' || curVal == null) && bakVal) {
-              targetItem[field] = bakVal;
-              changed++;
-            }
-          });
-        }
-      });
-
-      if (changed > 0 && typeof window.renderPPDBAdminRows === 'function') {
-        window.renderPPDBAdminRows();
-      }
+      return out;
     }
+    return value;
+  }
 
-    function restorePPDBFromLocal() {
-      // Prioritas 1: pulihkan dari IndexedDB (memuat foto & berkas lengkap)
-      loadPPDBBackupFromIDB()
-        .then((idbData) => {
-          if (Array.isArray(idbData) && idbData.length) {
-            mergeBackupIntoState(idbData);
-            return;
+  function backupPPDBToLocal() {
+    try {
+      const arr = getPPDBArray();
+      if (!arr || !arr.length) return;
+      // Simpan versi lengkap (termasuk foto & semua berkas) ke IndexedDB
+      savePPDBBackupToIDB(arr)
+        .then(() => console.info('[YB-BACKUP] Saved IDB:', arr.length, 'data'))
+        .catch((err) => console.error('[YB-BACKUP] Save IDB error:', err));
+      // Simpan versi ringan ke localStorage sebagai cadangan kedua
+      const lightArr = stripHeavyBase64(arr);
+      window.localStorage?.setItem(PPDB_BACKUP_KEY, JSON.stringify(lightArr));
+    } catch (_) {}
+  }
+
+  function mergeBackupIntoState(backup) {
+    if (!Array.isArray(backup) || !backup.length) return;
+    const s = window.state;
+    if (!s) return;
+    const targetKey = Array.isArray(s.ppdb)
+      ? 'ppdb'
+      : Array.isArray(s.ppdbList)
+        ? 'ppdbList'
+        : Array.isArray(s.registrations)
+          ? 'registrations'
+          : null;
+    if (!targetKey) return;
+
+    const current = s[targetKey];
+    const byKey = new Map();
+    current.forEach((item) => {
+      const k = String(item?.id || item?.regNo || item?.noReg || item?.nik || item?.nama || '').trim();
+      if (k) byKey.set(k, item);
+    });
+
+    let changed = 0;
+    backup.forEach((item) => {
+      const k = String(item?.id || item?.regNo || item?.noReg || item?.nik || item?.nama || '').trim();
+      if (!k) return;
+      if (!byKey.has(k)) {
+        current.push(item);
+        byKey.set(k, item);
+        changed++;
+      } else {
+        // Lengkapi foto/berkas yang hilang di data saat ini dari backup lengkap
+        const targetItem = byKey.get(k);
+        Object.keys(item || {}).forEach((field) => {
+          const curVal = targetItem[field];
+          const bakVal = item[field];
+          if ((curVal === '' || curVal == null) && bakVal) {
+            targetItem[field] = bakVal;
+            changed++;
           }
-          // Prioritas 2: fallback dari localStorage
-          try {
-            const raw = window.localStorage?.getItem(PPDB_BACKUP_KEY);
-            if (!raw) return;
-            mergeBackupIntoState(JSON.parse(raw));
-          } catch (_) {}
-        })
-        .catch(() => {
-          try {
-            const raw = window.localStorage?.getItem(PPDB_BACKUP_KEY);
-            if (!raw) return;
-            mergeBackupIntoState(JSON.parse(raw));
-          } catch (_) {}
         });
+      }
+    });
+
+    if (changed > 0 && typeof window.renderPPDBAdminRows === 'function') {
+      window.renderPPDBAdminRows();
     }
+  }
 
-    // Batas ukuran & kompresi otomatis untuk SEMUA berkas upload di formulir PPDB
-    const MAX_DOC_BYTES = 1024 * 1024; // Maks 1 MB untuk file non-gambar (PDF, dll.)
-    const MAX_IMAGE_DIM = 1280;        // Resolusi maks sisi terpanjang untuk foto/scan
-    const IMAGE_QUALITY = 0.7;         // Kualitas JPEG hasil kompresi (~80-200 KB)
-
-    function compressImageFile(file) {
-      return new Promise((resolve) => {
-        if (!file || !String(file.type || '').startsWith('image/')) {
-          resolve(file);
+  function restorePPDBFromLocal() {
+    // Prioritas 1: pulihkan dari IndexedDB (memuat foto & berkas lengkap)
+    loadPPDBBackupFromIDB()
+      .then((idbData) => {
+        console.info('[YB-BACKUP] Load IDB:', Array.isArray(idbData) ? idbData.length : 0, 'data');
+        if (Array.isArray(idbData) && idbData.length) {
+          mergeBackupIntoState(idbData);
           return;
         }
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const img = new Image();
-          img.onload = () => {
-            try {
-              let { width, height } = img;
-              if (width > MAX_IMAGE_DIM || height > MAX_IMAGE_DIM) {
-                if (width > height) {
-                  height = Math.round((height * MAX_IMAGE_DIM) / width);
-                  width = MAX_IMAGE_DIM;
-                } else {
-                  width = Math.round((width * MAX_IMAGE_DIM) / height);
-                  height = MAX_IMAGE_DIM;
-                }
-              }
-              const canvas = document.createElement('canvas');
-              canvas.width = width;
-              canvas.height = height;
-              const ctx = canvas.getContext('2d');
-              ctx.drawImage(img, 0, 0, width, height);
-              canvas.toBlob(
-                (blob) => {
-                  if (!blob) {
-                    resolve(file);
-                    return;
-                  }
-                  const outName = String(file.name || 'berkas.jpg').replace(/\.[^.]+$/, '') + '.jpg';
-                  const compressed = new File([blob], outName, { type: 'image/jpeg', lastModified: Date.now() });
-                  resolve(compressed.size < file.size ? compressed : file);
-                },
-                'image/jpeg',
-                IMAGE_QUALITY
-              );
-            } catch (_) {
-              resolve(file);
-            }
-          };
-          img.onerror = () => resolve(file);
-          img.src = ev.target.result;
-        };
-        reader.onerror = () => resolve(file);
-        reader.readAsDataURL(file);
+        // Prioritas 2: fallback dari localStorage
+        try {
+          const raw = window.localStorage?.getItem(PPDB_BACKUP_KEY);
+          if (!raw) return;
+          mergeBackupIntoState(JSON.parse(raw));
+        } catch (e) {
+          console.error('[YB-BACKUP] Fallback localStorage error:', e);
+        }
+      })
+      .catch((err) => {
+        console.error('[YB-BACKUP] Load IDB error:', err);
+        try {
+          const raw = window.localStorage?.getItem(PPDB_BACKUP_KEY);
+          if (!raw) return;
+          mergeBackupIntoState(JSON.parse(raw));
+        } catch (_) {}
       });
-    }
+  }
 
-    function attachUploadSizeGuard() {
-      document.addEventListener('change', async (ev) => {
-        const input = ev.target;
-        if (!input || input.tagName !== 'INPUT' || input.type !== 'file') return;
-        if (input.__ybProcessingUpload) return;
-        const files = input.files;
-        if (!files || !files.length) return;
+  // Batas ukuran & kompresi otomatis untuk SEMUA berkas upload di formulir PPDB
+  const MAX_DOC_BYTES = 1024 * 1024; // Maks 1 MB untuk file non-gambar (PDF, dll.)
+  const MAX_IMAGE_DIM = 1280;        // Resolusi maks sisi terpanjang untuk foto/scan
+  const IMAGE_QUALITY = 0.7;         // Kualitas JPEG hasil kompresi (~80-200 KB)
 
-        // Hanya proses di area formulir/modal publik & PPDB
-        const inForm = input.closest('form, #ppdbModal, #ppdb-section, [id*="ppdb" i], [id*="daftar" i]');
-        if (!inForm) return;
-
-        const file = files[0];
-        if (String(file.type || '').startsWith('image/')) {
-          if (file.size <= 350 * 1024) return; // Sudah ringan (< 350 KB)
-          const compressed = await compressImageFile(file);
-          if (compressed && compressed.size < file.size && typeof DataTransfer !== 'undefined') {
-            const dt = new DataTransfer();
-            dt.items.add(compressed);
-            input.__ybProcessingUpload = true;
-            input.files = dt.files;
-            input.dispatchEvent(new Event('change', { bubbles: true }));
-            setTimeout(() => { input.__ybProcessingUpload = false; }, 100);
-            showGuardWarning(
-              `Berkas diperkecil otomatis (${Math.round(file.size / 1024)} KB → ${Math.round(compressed.size / 1024)} KB) agar tersimpan aman.`
+  function compressImageFile(file) {
+    return new Promise((resolve) => {
+      if (!file || !String(file.type || '').startsWith('image/')) {
+        resolve(file);
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            let { width, height } = img;
+            if (width > MAX_IMAGE_DIM || height > MAX_IMAGE_DIM) {
+              if (width > height) {
+                height = Math.round((height * MAX_IMAGE_DIM) / width);
+                width = MAX_IMAGE_DIM;
+              } else {
+                width = Math.round((width * MAX_IMAGE_DIM) / height);
+                height = MAX_IMAGE_DIM;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            canvas.toBlob(
+              (blob) => {
+                if (!blob) {
+                  resolve(file);
+                  return;
+                }
+                const outName = String(file.name || 'berkas.jpg').replace(/\.[^.]+$/, '') + '.jpg';
+                const compressed = new File([blob], outName, { type: 'image/jpeg', lastModified: Date.now() });
+                resolve(compressed.size < file.size ? compressed : file);
+              },
+              'image/jpeg',
+              IMAGE_QUALITY
             );
+          } catch (_) {
+            resolve(file);
           }
-        } else if (file.size > MAX_DOC_BYTES) {
-          input.value = '';
+        };
+        img.onerror = () => resolve(file);
+        img.src = ev.target.result;
+      };
+      reader.onerror = () => resolve(file);
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function attachUploadSizeGuard() {
+    document.addEventListener('change', async (ev) => {
+      const input = ev.target;
+      if (!input || input.tagName !== 'INPUT' || input.type !== 'file') return;
+      if (input.__ybProcessingUpload) return;
+      const files = input.files;
+      if (!files || !files.length) return;
+
+      const inForm = input.closest('form, #ppdbModal, #ppdb-section, [id*="ppdb" i], [id*="daftar" i]');
+      if (!inForm) return;
+
+      const file = files[0];
+      if (String(file.type || '').startsWith('image/')) {
+        if (file.size <= 350 * 1024) return;
+        const compressed = await compressImageFile(file);
+        if (compressed && compressed.size < file.size && typeof DataTransfer !== 'undefined') {
+          const dt = new DataTransfer();
+          dt.items.add(compressed);
+          input.__ybProcessingUpload = true;
+          input.files = dt.files;
+          input.dispatchEvent(new Event('change', { bubbles: true }));
+          setTimeout(() => { input.__ybProcessingUpload = false; }, 100);
           showGuardWarning(
-            `Ukuran berkas maksimal 1 MB (${Math.round(file.size / 1024)} KB terlalu besar). Silakan perkecil file terlebih dahulu.`
+            `Berkas diperkecil otomatis (${Math.round(file.size / 1024)} KB → ${Math.round(compressed.size / 1024)} KB) agar tersimpan aman.`
           );
         }
-      }, true);
-    }
-    return { role: 'super_admin', unitScope: null, email: key || null };
+      } else if (file.size > MAX_DOC_BYTES) {
+        input.value = '';
+        showGuardWarning(
+          `Ukuran berkas maksimal 1 MB (${Math.round(file.size / 1024)} KB terlalu besar). Silakan perkecil file terlebih dahulu.`
+        );
+      }
+    }, true);
   }
 
   function detectEmailFromStorage() {
     try {
-      // Prioritas: sesi Supabase Auth milik WIBSIRE V3.html
       const sbRaw = window.localStorage?.getItem('yabarro_sb_auth_v1') || '';
       if (sbRaw) {
         const parsed = JSON.parse(sbRaw);
@@ -260,12 +318,10 @@
         const token = String(parsed?.access_token || '');
         const parts = token.split('.');
         if (parts.length === 3) {
-    function start() {
-      installHooks();
-      attachUploadSizeGuard();
-      if (document.body) {
-        observer.observe(document.body, { childList: true, subtree: true });
-      }
+          const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
+          const tokenEmail = normalizeEmail(payload?.email);
+          if (tokenEmail) return tokenEmail;
+        }
       }
 
       const keys = Object.keys(window.localStorage || {});
@@ -394,14 +450,11 @@
       selectEl.appendChild(opt);
     }
 
-    const changed = selectEl.value !== unitCode;
     selectEl.value = unitCode;
     selectEl.disabled = true;
     selectEl.setAttribute('data-unit-locked', unitCode);
   }
 
-  // Kunci semua dropdown lembaga di dalam area Verifikasi PPDB
-  // (termasuk Pengaturan Arsip NIM & Upload Formulir Manual Khusus per Lembaga)
   function lockAllPPDBUnitSelects(unitCode) {
     const adminContent = document.querySelector('#admin-content, #adminPortal, .admin-content') || document;
     const selects = adminContent.querySelectorAll('select');
@@ -417,14 +470,12 @@
     });
   }
 
-  // Sembunyikan badge/chip file formulir manual milik lembaga lain (misal "MTs: ...", "MA: ...")
   function filterFormulirManualBadges(unitCode) {
     const targetPrefix = String(unitCode || '').trim().toLowerCase() + ':';
     const knownPrefixes = ['tk:', 'mts:', 'ma:', 'ponpes:', 'diniyah:', 'lksa:', 'tpq:'];
     const candidates = document.querySelectorAll('#admin-content span, #admin-content a, #admin-content div, .badge');
 
     candidates.forEach((el) => {
-      // Hanya cek elemen daun / chip kecil agar tidak menyembunyikan kontainer besar
       if (el.children.length > 2) return;
       const txt = (el.textContent || '').trim().toLowerCase();
       if (!txt || txt.length > 120) return;
@@ -440,7 +491,6 @@
     });
   }
 
-  // Deteksi apakah sebuah baris tabel / kartu mengandung badge unit milik lembaga lain
   function filterAdminRowsByUnit(unitCode) {
     const adminContent = document.querySelector('#admin-content, #adminPortal .admin-content');
     if (!adminContent) return;
@@ -448,7 +498,6 @@
     const target = String(unitCode || '').trim().toUpperCase();
     const otherUnits = ['TK', 'MTS', 'MA', 'PONPES', 'DINIYAH', 'LKSA', 'TPQ'].filter((u) => u !== target);
 
-    // 1. Saring baris tabel (Berkas & SK Guru, Berita, Galeri, Guru, PPDB, Buku Induk)
     const rows = adminContent.querySelectorAll('table tbody tr');
     rows.forEach((tr) => {
       const badges = Array.from(tr.querySelectorAll('.badge, span, td'));
@@ -471,10 +520,8 @@
       }
     });
 
-    // 2. Saring kartu grid (misal Galeri & Berita bila memakai card / kolom gambar)
     const cards = adminContent.querySelectorAll('.card, [class*="col-"]');
     cards.forEach((card) => {
-      // Abaikan kontainer besar yang membungkus form, tabel, atau banyak kolom lain
       if (card.querySelector('table, form, select')) return;
       if (card.classList.contains('card') === false && card.querySelectorAll('.card, img').length === 0) return;
       if (card.classList.contains('card') === false && card.querySelectorAll('img').length > 1) return;
@@ -484,8 +531,7 @@
         if (el.children.length > 0) return null;
         const raw = (el.textContent || '').trim().toUpperCase();
         if (!raw) return null;
-        const normalized = raw.replace(/^UNIT\s*:\s*/i, '').replace(/[\[\]()]/g, '').trim();
-        return normalized;
+        return raw.replace(/^UNIT\s*:\s*/i, '').replace(/[\[\]()]/g, '').trim();
       };
 
       const hasTarget = badgeEls.some((el) => {
@@ -660,6 +706,7 @@
 
   function start() {
     installHooks();
+    attachUploadSizeGuard();
     if (document.body) {
       observer.observe(document.body, { childList: true, subtree: true });
     }
@@ -674,7 +721,6 @@
         return;
       }
 
-      // Pastikan pendaftaran PPDB online langsung tersimpan & ter-sync agar tidak hilang saat F5
       const formText = String(ev.target?.id || '') + ' ' + String(ev.target?.getAttribute?.('onsubmit') || '');
       if (/ppdb|daftar|registr/i.test(formText)) {
         const triggerPersist = () => {
@@ -700,8 +746,6 @@
       const label = String(btn.textContent || btn.value || '').toLowerCase();
       if (/kirim.*ppdb|daftar sekarang|kirim pendaftaran|simpan pendaftaran/.test(label)) {
         setTimeout(() => {
-          // Memakai backupPPDBToLocal() versi IndexedDB di bagian atas
-          // sehingga SEMUA berkas (foto, ijazah, akta, KK, dll.) ikut tersimpan utuh
           backupPPDBToLocal();
           try {
             if (typeof window.syncToSupabase === 'function') window.syncToSupabase(true);
@@ -717,7 +761,7 @@
     setTimeout(restorePPDBFromLocal, 2200);
 
     // Tampilkan info ukuran file & peringatan jika terlalu besar (> 1 MB) pada semua upload berkas
-    const MAX_UPLOAD_BYTES = 1 * 1024 * 1024; // 1 MB
+    const MAX_UPLOAD_BYTES = 1 * 1024 * 1024;
     function formatFileSize(bytes) {
       if (bytes < 1024) return `${bytes} B`;
       if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
@@ -762,7 +806,6 @@
     setTimeout(applyUnitLocksAndMenuFilter, 100);
     setTimeout(applyUnitLocksAndMenuFilter, 600);
 
-    // Expose status singkat untuk cek cepat di Console
     window.__YB_GUARD_STATUS__ = function () {
       return {
         email: getActiveEmail(),
