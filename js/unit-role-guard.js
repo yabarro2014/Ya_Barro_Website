@@ -978,6 +978,7 @@
         };
         setTimeout(triggerPersist, 250);
         setTimeout(triggerPersist, 1200);
+        setTimeout(triggerPersist, 2500);
       }
     }, true);
 
@@ -994,6 +995,7 @@
             else if (typeof window.syncToCloud === 'function') window.syncToCloud(true);
           } catch (_) {}
         }, 400);
+        setTimeout(backupPPDBToLocal, 1800);
         return;
       }
 
@@ -1026,8 +1028,15 @@
     }, true);
 
     // Pulihkan dari IndexedDB (memuat foto, ijazah, akta, KK, & semua berkas lengkap)
-    setTimeout(restorePPDBFromLocal, 800);
-    setTimeout(restorePPDBFromLocal, 2200);
+    setTimeout(restorePPDBFromLocal, 400);
+    setTimeout(restorePPDBFromLocal, 1200);
+    setTimeout(restorePPDBFromLocal, 2500);
+    setTimeout(restorePPDBFromLocal, 4500);
+
+    // Simpan otomatis saat tab ditutup/di-refresh (F5)
+    window.addEventListener('beforeunload', () => {
+      backupPPDBToLocal();
+    });
 
     // Tampilkan info ukuran file & peringatan jika terlalu besar (> 1 MB) pada semua upload berkas
     const MAX_UPLOAD_BYTES = 1 * 1024 * 1024;
