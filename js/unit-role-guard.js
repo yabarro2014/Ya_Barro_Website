@@ -60,9 +60,11 @@
   // Backup & pulihkan otomatis data PPDB (termasuk foto/berkas) via IndexedDB
   // dengan fallback localStorage agar tidak hilang saat F5
   const PPDB_BACKUP_KEY = 'yabarro_ppdb_local_backup_v1';
+  const PPDB_DELETED_KEY = 'yabarro_ppdb_deleted_keys_v1';
   const PPDB_IDB_NAME = 'yabarro_ppdb_backup_db_v1';
   const PPDB_IDB_STORE = 'ppdb_store';
   const PPDB_IDB_KEY = 'latest_ppdb';
+  const PPDB_DELETED_IDB_KEY = 'deleted_ppdb_keys';
 
   function openPPDBBackupDB() {
     return new Promise((resolve, reject) => {
@@ -104,6 +106,90 @@
     });
   }
 
+  function getPPDBItemKeys(item) {
+    if (!item || typeof item !== 'object') return [];
+    const keys = [];
+    const id = String(item.id || '').trim();
+    const reg = String(item.regNo || item.noReg || item.reg_no || '').trim().toLowerCase();
+    const nik = String(item.nik || '').trim();
+    const nama = String(item.nama || item.name || item.namaLengkap || '').trim().toLowerCase();
+    const unit = String(item.unit || '').trim().toUpperCase();
+    if (id) keys.push('id:' + id);
+    if (reg) keys.push('reg:' + reg);
+    if (nik) keys.push('nik:' + nik);
+    if (nama) keys.push('nu:' + nama + '|' + unit);
+    return keys;
+  }
+
+  function getDeletedPPDBKeys() {
+    try {
+      const raw = window.localStorage?.getItem(PPDB_DELETED_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return new Set(Array.isArray(arr) ? arr.map(String) : []);
+    } catch (_) {
+      return new Set();
+    }
+  }
+
+  function recordDeletedPPDBItem(item) {
+    try {
+      const keys = getPPDBItemKeys(item);
+      if (!keys.length) return;
+      const set = getDeletedPPDBKeys();
+      keys.forEach((k) => set.add(k));
+      const list = Array.from(set).slice(-500);
+      window.localStorage?.setItem(PPDB_DELETED_KEY, JSON.stringify(list));
+
+      openPPDBBackupDB()
+        .then((db) => {
+          const tx = db.transaction(PPDB_IDB_STORE, 'readwrite');
+          tx.objectStore(PPDB_IDB_STORE).put(list, PPDB_DELETED_IDB_KEY);
+        })
+        .catch(() => {});
+    } catch (_) {}
+  }
+
+  function syncDeletedKeysFromIDB() {
+    return openPPDBBackupDB()
+      .then((db) => {
+        return new Promise((resolve) => {
+          const tx = db.transaction(PPDB_IDB_STORE, 'readonly');
+          const req = tx.objectStore(PPDB_IDB_STORE).get(PPDB_DELETED_IDB_KEY);
+          req.onsuccess = () => {
+            const idbKeys = Array.isArray(req.result) ? req.result : [];
+            const merged = getDeletedPPDBKeys();
+            idbKeys.forEach((k) => merged.add(String(k)));
+            const list = Array.from(merged).slice(-500);
+            try { window.localStorage?.setItem(PPDB_DELETED_KEY, JSON.stringify(list)); } catch (_) {}
+            resolve(new Set(list));
+          };
+          req.onerror = () => resolve(getDeletedPPDBKeys());
+        });
+      })
+      .catch(() => getDeletedPPDBKeys());
+  }
+
+  function isItemDeleted(item, deletedSet) {
+    const set = deletedSet || getDeletedPPDBKeys();
+    return getPPDBItemKeys(item).some((k) => set.has(k));
+  }
+
+  function purgeDeletedFromState() {
+    const s = window.state;
+    if (!s) return false;
+    const deletedSet = getDeletedPPDBKeys();
+    if (!deletedSet.size) return false;
+
+    let changed = false;
+    ['ppdb', 'ppdbList', 'registrations'].forEach((key) => {
+      if (!Array.isArray(s[key])) return;
+      const before = s[key].length;
+      s[key] = s[key].filter((item) => !isItemDeleted(item, deletedSet));
+      if (s[key].length !== before) changed = true;
+    });
+    return changed;
+  }
+
   function getPPDBArray() {
     const s = window.state;
     if (!s) return null;
@@ -132,8 +218,9 @@
 
   function backupPPDBToLocal() {
     try {
+      purgeDeletedFromState();
       const arr = getPPDBArray();
-      if (!arr || !arr.length) return;
+      if (!arr) return;
       // Simpan versi lengkap (termasuk foto & semua berkas) ke IndexedDB
       savePPDBBackupToIDB(arr)
         .then(() => console.info('[YB-BACKUP] Saved IDB:', arr.length, 'data'))
@@ -148,6 +235,7 @@
     if (!Array.isArray(backup) || !backup.length) return;
     const s = window.state;
     if (!s) return;
+    const deletedSet = getDeletedPPDBKeys();
     const targetKey = Array.isArray(s.ppdb)
       ? 'ppdb'
       : Array.isArray(s.ppdbList)
@@ -157,6 +245,11 @@
           : null;
     if (!targetKey) return;
 
+    // Bersihkan dulu item yang sudah dihapus di state saat ini
+    const beforeLen = s[targetKey].length;
+    s[targetKey] = s[targetKey].filter((item) => !isItemDeleted(item, deletedSet));
+    let changed = s[targetKey].length !== beforeLen;
+
     const current = s[targetKey];
     const byKey = new Map();
     current.forEach((item) => {
@@ -164,14 +257,14 @@
       if (k) byKey.set(k, item);
     });
 
-    let changed = 0;
     backup.forEach((item) => {
+      if (isItemDeleted(item, deletedSet)) return;
       const k = String(item?.id || item?.regNo || item?.noReg || item?.nik || item?.nama || '').trim();
       if (!k) return;
       if (!byKey.has(k)) {
         current.push(item);
         byKey.set(k, item);
-        changed++;
+        changed = true;
       } else {
         // Lengkapi foto/berkas yang hilang di data saat ini dari backup lengkap
         const targetItem = byKey.get(k);
@@ -180,43 +273,48 @@
           const bakVal = item[field];
           if ((curVal === '' || curVal == null) && bakVal) {
             targetItem[field] = bakVal;
-            changed++;
+            changed = true;
           }
         });
       }
     });
 
-    if (changed > 0 && typeof window.renderPPDBAdminRows === 'function') {
-      window.renderPPDBAdminRows();
+    if (changed) {
+      if (typeof window.renderPPDBAdminRows === 'function') window.renderPPDBAdminRows();
+      if (typeof window.renderPPDB === 'function') window.renderPPDB();
     }
   }
 
   function restorePPDBFromLocal() {
-    // Prioritas 1: pulihkan dari IndexedDB (memuat foto & berkas lengkap)
-    loadPPDBBackupFromIDB()
-      .then((idbData) => {
-        console.info('[YB-BACKUP] Load IDB:', Array.isArray(idbData) ? idbData.length : 0, 'data');
-        if (Array.isArray(idbData) && idbData.length) {
-          mergeBackupIntoState(idbData);
-          return;
-        }
-        // Prioritas 2: fallback dari localStorage
-        try {
-          const raw = window.localStorage?.getItem(PPDB_BACKUP_KEY);
-          if (!raw) return;
-          mergeBackupIntoState(JSON.parse(raw));
-        } catch (e) {
-          console.error('[YB-BACKUP] Fallback localStorage error:', e);
-        }
-      })
-      .catch((err) => {
-        console.error('[YB-BACKUP] Load IDB error:', err);
-        try {
-          const raw = window.localStorage?.getItem(PPDB_BACKUP_KEY);
-          if (!raw) return;
-          mergeBackupIntoState(JSON.parse(raw));
-        } catch (_) {}
-      });
+    syncDeletedKeysFromIDB().then(() => {
+      // Prioritas 1: pulihkan dari IndexedDB (memuat foto & berkas lengkap)
+      loadPPDBBackupFromIDB()
+        .then((idbData) => {
+          console.info('[YB-BACKUP] Load IDB:', Array.isArray(idbData) ? idbData.length : 0, 'data');
+          if (Array.isArray(idbData) && idbData.length) {
+            mergeBackupIntoState(idbData);
+            return;
+          }
+          purgeDeletedFromState();
+          // Prioritas 2: fallback dari localStorage
+          try {
+            const raw = window.localStorage?.getItem(PPDB_BACKUP_KEY);
+            if (!raw) return;
+            mergeBackupIntoState(JSON.parse(raw));
+          } catch (e) {
+            console.error('[YB-BACKUP] Fallback localStorage error:', e);
+          }
+        })
+        .catch((err) => {
+          console.error('[YB-BACKUP] Load IDB error:', err);
+          purgeDeletedFromState();
+          try {
+            const raw = window.localStorage?.getItem(PPDB_BACKUP_KEY);
+            if (!raw) return;
+            mergeBackupIntoState(JSON.parse(raw));
+          } catch (_) {}
+        });
+    });
   }
 
   // Batas ukuran & kompresi otomatis untuk SEMUA berkas upload di formulir PPDB
@@ -746,11 +844,15 @@
               arr.find((item) => String(item?.id || '') === String(idOrIdx)) ||
               (typeof idOrIdx === 'number' ? arr[idOrIdx] : null);
           }
+          if (candidate) {
+            recordDeletedPPDBItem(candidate);
+          }
 
           const result = orig.call(this, idOrIdx, ...rest);
 
           setTimeout(() => {
             if (candidate) {
+              recordDeletedPPDBItem(candidate);
               syncDeletePPDBToBukuInduk(candidate);
             } else {
               backupPPDBToLocal();
@@ -997,6 +1099,25 @@
         }, 400);
         setTimeout(backupPPDBToLocal, 1800);
         return;
+      }
+
+      // Tangkap tombol Hapus di baris tabel Verifikasi PPDB jika tidak memanggil wrapper langsung
+      if (/hapus|delete|tolak|batal/.test(label)) {
+        const inPPDB = btn.closest('#admin-content, #adminPortal, .admin-content');
+        const row = btn.closest('tr');
+        if (inPPDB && row) {
+          const list = getPPDBArray() || [];
+          const rowText = String(row.textContent || '').toLowerCase();
+          const matched = list.find((item) => {
+            const reg = String(item?.regNo || item?.noReg || item?.id || '').toLowerCase();
+            const nm = String(item?.nama || item?.name || '').toLowerCase();
+            return (reg && rowText.includes(reg)) || (nm && nm.length > 2 && rowText.includes(nm));
+          });
+          if (matched) {
+            recordDeletedPPDBItem(matched);
+            setTimeout(() => syncDeletePPDBToBukuInduk(matched), 180);
+          }
+        }
       }
 
       // Tangkap tombol Download Rekap & Download Formulir di menu Verifikasi PPDB
