@@ -891,55 +891,131 @@
         .replace(/\b\w/g, (m) => m.toUpperCase());
     }
 
-    // Download Rekap PPDB (Excel/CSV) - terpisah dari formulir satuan
+    function buildRekapRows(list) {
+      const headers = ['No', 'No Reg', 'Unit', 'Nama Lengkap', 'NIK', 'NISN', 'JK', 'Tempat Lahir', 'Tanggal Lahir', 'No HP/WA', 'Alamat', 'Asal Sekolah', 'Nama Ayah', 'Nama Ibu', 'Status'];
+      const rows = list.map((item, idx) => [
+        idx + 1,
+        item.regNo || item.noReg || item.reg_no || item.id || '',
+        item.unit || '',
+        item.nama || item.name || item.namaLengkap || '',
+        item.nik || '',
+        item.nisn || '',
+        item.jk || item.jenisKelamin || '',
+        item.tempatLahir || '',
+        item.tanggalLahir || item.tglLahir || '',
+        item.hp || item.noHp || item.telepon || item.wa || '',
+        item.alamat || '',
+        item.asalSekolah || '',
+        item.namaAyah || item.ayah || '',
+        item.namaIbu || item.ibu || '',
+        item.status || 'Menunggu'
+      ]);
+      return { headers, rows };
+    }
+
+    function ensurePreviewModal() {
+      let modal = document.getElementById('yb-ppdb-preview-modal');
+      if (modal) return modal;
+
+      modal = document.createElement('div');
+      modal.id = 'yb-ppdb-preview-modal';
+      modal.style.cssText =
+        'position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;background:rgba(15,23,42,0.6);padding:16px;';
+      modal.innerHTML = `
+        <div style="background:#fff;color:#0f172a;width:100%;max-width:920px;max-height:90vh;border-radius:10px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,0.3);">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid #e2e8f0;background:#f8fafc;">
+            <strong id="yb-preview-title" style="font-size:15px;">Preview Dokumen PPDB</strong>
+            <button type="button" id="yb-preview-close" style="border:none;background:#e2e8f0;color:#0f172a;border-radius:6px;padding:4px 10px;cursor:pointer;font-weight:600;">Tutup</button>
+          </div>
+          <div id="yb-preview-body" style="padding:18px;overflow:auto;flex:1;font-size:13px;"></div>
+          <div style="display:flex;gap:10px;justify-content:flex-end;padding:12px 18px;border-top:1px solid #e2e8f0;background:#f8fafc;">
+            <button type="button" id="yb-preview-cancel" style="padding:8px 14px;border:1px solid #cbd5e1;background:#fff;color:#334155;border-radius:6px;cursor:pointer;">Batal</button>
+            <button type="button" id="yb-preview-action" style="padding:8px 16px;border:none;background:#166534;color:#fff;border-radius:6px;cursor:pointer;font-weight:600;">Download / Cetak</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+
+      const closeModal = () => {
+        modal.style.display = 'none';
+        modal.__onAction = null;
+      };
+      modal.querySelector('#yb-preview-close').addEventListener('click', closeModal);
+      modal.querySelector('#yb-preview-cancel').addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+      modal.querySelector('#yb-preview-action').addEventListener('click', () => {
+        if (typeof modal.__onAction === 'function') {
+          modal.__onAction();
+        }
+      });
+      return modal;
+    }
+
+    function openPPDBPreviewModal({ title, bodyHtml, actionLabel, onAction }) {
+      const modal = ensurePreviewModal();
+      modal.querySelector('#yb-preview-title').textContent = title;
+      modal.querySelector('#yb-preview-body').innerHTML = bodyHtml;
+      const actionBtn = modal.querySelector('#yb-preview-action');
+      actionBtn.textContent = actionLabel || 'Download';
+      modal.__onAction = onAction;
+      modal.style.display = 'flex';
+    }
+
+    // Preview Rekap PPDB (tidak langsung download; download CSV setelah klik tombol di preview)
     window.__YB_DOWNLOAD_PPDB_REKAP__ = function () {
       try {
         const list = getFilteredPPDBForExport();
         if (!list.length) {
-          showGuardWarning('Tidak ada data PPDB untuk diunduh sebagai rekap.');
+          showGuardWarning('Tidak ada data PPDB untuk di-preview.');
           return;
         }
-        const headers = ['No', 'No Reg', 'Unit', 'Nama Lengkap', 'NIK', 'NISN', 'JK', 'Tempat Lahir', 'Tanggal Lahir', 'No HP/WA', 'Alamat', 'Asal Sekolah', 'Nama Ayah', 'Nama Ibu', 'Status'];
-        const rows = list.map((item, idx) => [
-          idx + 1,
-          item.regNo || item.noReg || item.reg_no || item.id || '',
-          item.unit || '',
-          item.nama || item.name || item.namaLengkap || '',
-          item.nik || '',
-          item.nisn || '',
-          item.jk || item.jenisKelamin || '',
-          item.tempatLahir || '',
-          item.tanggalLahir || item.tglLahir || '',
-          item.hp || item.noHp || item.telepon || item.wa || '',
-          item.alamat || '',
-          item.asalSekolah || '',
-          item.namaAyah || item.ayah || '',
-          item.namaIbu || item.ibu || '',
-          item.status || 'Menunggu'
-        ]);
-
-        const csv = [
-          headers.map(escapeCSV).join(','),
-          ...rows.map((r) => r.map(escapeCSV).join(','))
-        ].join('\r\n');
-
-        const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
+        const { headers, rows } = buildRekapRows(list);
         const unitLabel = isUnitAdmin() ? getRoleSession().unitScope : 'SEMUA';
-        a.href = url;
-        a.download = `Rekap_PPDB_${unitLabel}_${new Date().toISOString().slice(0, 10)}.csv`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
+
+        const previewTableHtml = `
+          <div style="margin-bottom:10px;color:#475569;">Unit: <strong>${unitLabel}</strong> &bull; Total Data: <strong>${rows.length}</strong></div>
+          <div style="overflow:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:12px;">
+              <thead>
+                <tr>${headers.map((h) => `<th style="border:1px solid #cbd5e1;padding:6px 8px;background:#f1f5f9;text-align:left;white-space:nowrap;">${h}</th>`).join('')}</tr>
+              </thead>
+              <tbody>
+                ${rows.map((r) => `<tr>${r.map((c) => `<td style="border:1px solid #e2e8f0;padding:6px 8px;white-space:nowrap;">${String(c || '')}</td>`).join('')}</tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+
+        openPPDBPreviewModal({
+          title: `Preview Rekap PPDB (${unitLabel})`,
+          bodyHtml: previewTableHtml,
+          actionLabel: 'Download CSV / Excel',
+          onAction: () => {
+            const csv = [
+              headers.map(escapeCSV).join(','),
+              ...rows.map((r) => r.map(escapeCSV).join(','))
+            ].join('\r\n');
+
+            const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Rekap_PPDB_${unitLabel}_${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+          }
+        });
       } catch (err) {
         console.error('[YB-REKAP] Error:', err);
-        showGuardWarning('Gagal membuat file rekap PPDB.');
+        showGuardWarning('Gagal membuka preview rekap PPDB.');
       }
     };
 
-    // Download/Cetak Formulir PPDB sesuai isian formulir online (PDF via Print)
+    // Preview Formulir PPDB sesuai isian formulir online (tidak langsung cetak; cetak/PDF setelah klik tombol di preview)
     window.__YB_DOWNLOAD_PPDB_FORM__ = function (idOrItem) {
       try {
         const list = getPPDBArray() || [];
@@ -964,33 +1040,50 @@
             if (typeof val === 'string' && val.startsWith('data:image/') && /foto|photo/i.test(k) && !fotoHtml) {
               fotoHtml = `<img src="${val}" alt="Foto" style="width:90px;height:120px;object-fit:cover;border:1px solid #cbd5e1;border-radius:4px;" />`;
             } else {
-              fieldRows.push(`<tr><th>${formatFieldLabel(k)}</th><td>${typeof val === 'string' && val.startsWith('data:') ? 'Terlampir' : String(val)}</td></tr>`);
+              fieldRows.push(`<tr><th style="border:1px solid #cbd5e1;padding:7px 10px;width:34%;background:#f8fafc;text-align:left;">${formatFieldLabel(k)}</th><td style="border:1px solid #cbd5e1;padding:7px 10px;">${typeof val === 'string' && val.startsWith('data:') ? 'Terlampir' : String(val)}</td></tr>`);
             }
             return;
           }
-          fieldRows.push(`<tr><th>${formatFieldLabel(k)}</th><td>${String(val)}</td></tr>`);
+          fieldRows.push(`<tr><th style="border:1px solid #cbd5e1;padding:7px 10px;width:34%;background:#f8fafc;text-align:left;">${formatFieldLabel(k)}</th><td style="border:1px solid #cbd5e1;padding:7px 10px;">${String(val)}</td></tr>`);
         });
 
         const nama = item.nama || item.name || item.namaLengkap || 'Pendaftar';
         const unit = item.unit || '-';
-        const win = window.open('', '_blank', 'width=850,height=950');
-        if (!win) {
-          showGuardWarning('Popup diblokir browser. Izinkan popup untuk mengunduh/mencetak formulir.');
-          return;
-        }
-        win.document.write(`<!DOCTYPE html>
+        const formHtml = `
+          <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #166534;padding-bottom:12px;margin-bottom:16px;">
+            <div>
+              <h3 style="margin:0 0 4px;color:#166534;font-size:17px;">FORMULIR PENDAFTARAN PPDB ONLINE</h3>
+              <div>YAYASAN YA-BARRO &bull; Unit: <strong>${unit}</strong></div>
+            </div>
+            <div>${fotoHtml}</div>
+          </div>
+          <table style="width:100%;border-collapse:collapse;">${fieldRows.join('')}</table>
+          <div style="margin-top:28px;display:flex;justify-content:flex-end;text-align:center;">
+            <div>
+              <div>Panitia PPDB / Orang Tua,</div>
+              <br /><br /><br />
+              <div>( ${nama} )</div>
+            </div>
+          </div>
+        `;
+
+        openPPDBPreviewModal({
+          title: `Preview Formulir PPDB - ${nama}`,
+          bodyHtml: formHtml,
+          actionLabel: 'Cetak / Simpan PDF',
+          onAction: () => {
+            const win = window.open('', '_blank', 'width=850,height=950');
+            if (!win) {
+              showGuardWarning('Popup diblokir browser. Izinkan popup untuk mengunduh/mencetak formulir.');
+              return;
+            }
+            win.document.write(`<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
   <title>Formulir PPDB - ${nama}</title>
   <style>
     body { font-family: Arial, sans-serif; color: #0f172a; margin: 28px; font-size: 13px; }
-    .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #166534; padding-bottom: 12px; margin-bottom: 18px; }
-    .header h2 { margin: 0 0 4px; color: #166534; font-size: 18px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-    th, td { border: 1px solid #cbd5e1; padding: 7px 10px; text-align: left; vertical-align: top; }
-    th { width: 34%; background: #f8fafc; font-weight: 600; }
-    .footer { margin-top: 32px; display: flex; justify-content: flex-end; text-align: center; }
     @media print { .no-print { display: none; } }
   </style>
 </head>
@@ -998,27 +1091,15 @@
   <div class="no-print" style="margin-bottom:14px;text-align:right;">
     <button onclick="window.print()" style="padding:8px 14px;background:#166534;color:#fff;border:none;border-radius:6px;cursor:pointer;">Cetak / Simpan PDF</button>
   </div>
-  <div class="header">
-    <div>
-      <h2>FORMULIR PENDAFTARAN PPDB ONLINE</h2>
-      <div>YAYASAN YA-BARRO &bull; Unit: <strong>${unit}</strong></div>
-    </div>
-    <div>${fotoHtml}</div>
-  </div>
-  <table>${fieldRows.join('')}</table>
-  <div class="footer">
-    <div>
-      <div>Panitia PPDB / Orang Tua,</div>
-      <br /><br /><br />
-      <div>( ${nama} )</div>
-    </div>
-  </div>
+  ${formHtml}
 </body>
 </html>`);
-        win.document.close();
+            win.document.close();
+          }
+        });
       } catch (err) {
         console.error('[YB-FORM] Error:', err);
-        showGuardWarning('Gagal membuka formulir PPDB.');
+        showGuardWarning('Gagal membuka preview formulir PPDB.');
       }
     };
 
@@ -1121,17 +1202,18 @@
       }
 
       // Tangkap tombol Download Rekap & Download Formulir di menu Verifikasi PPDB
-      if (/download|unduh|rekap|cetak.*formulir|export/.test(label)) {
+      if (/download|unduh|rekap|cetak.*formulir|export|preview|lihat/i.test(label)) {
         const inPPDB = btn.closest('#admin-content, #adminPortal, .admin-content');
         if (!inPPDB) return;
         const row = btn.closest('tr');
         if (/rekap|excel|csv|semua/.test(label) || !row) {
           ev.preventDefault();
           ev.stopPropagation();
+          ev.stopImmediatePropagation?.();
           window.__YB_DOWNLOAD_PPDB_REKAP__();
           return;
         }
-        if (/formulir|form|cetak|pdf|download|unduh/.test(label) && row) {
+        if (/formulir|form|cetak|pdf|download|unduh|preview|lihat/.test(label) && row) {
           const list = getFilteredPPDBForExport();
           const rowText = String(row.textContent || '').toLowerCase();
           const matched = list.find((item) => {
@@ -1139,11 +1221,10 @@
             const nm = String(item?.nama || item?.name || '').toLowerCase();
             return (reg && rowText.includes(reg)) || (nm && nm.length > 2 && rowText.includes(nm));
           });
-          if (matched) {
-            ev.preventDefault();
-            ev.stopPropagation();
-            window.__YB_DOWNLOAD_PPDB_FORM__(matched);
-          }
+          ev.preventDefault();
+          ev.stopPropagation();
+          ev.stopImmediatePropagation?.();
+          window.__YB_DOWNLOAD_PPDB_FORM__(matched || list[0]);
         }
       }
     }, true);
