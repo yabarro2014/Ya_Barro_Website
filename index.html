@@ -4229,65 +4229,164 @@ ON CONFLICT (id) DO NOTHING;</div>
         }
 
         function exportPPDBPDF() {
-            const tbody = document.getElementById('admin-ppdb-tbody');
-            const table = tbody ? tbody.closest('table') : document.querySelector('.table-responsive table');
-            if (!table) {
-                window.print();
+            const filterUnit = document.getElementById('admin-ppdb-filter')?.value || 'ALL';
+            const list = (state.ppdbList || []).filter(p => filterUnit === 'ALL' || p.unit === filterUnit);
+            if (list.length === 0) {
+                showToast('Tidak ada data pendaftar PPDB untuk dicetak.', 'warning');
                 return;
             }
 
-            const cloned = table.cloneNode(true);
-
-            // Ganti <select> dengan teks status terpilih agar hasil cetak rapi
-            cloned.querySelectorAll('select').forEach((sel) => {
-                const txt = sel.options[sel.selectedIndex]?.text || sel.value || '';
-                const span = document.createElement('span');
-                span.textContent = txt;
-                sel.replaceWith(span);
-            });
-
-            // Ganti <input> catatan dengan teks nilainya
-            cloned.querySelectorAll('input').forEach((inp) => {
-                const span = document.createElement('span');
-                span.textContent = inp.value || '-';
-                inp.replaceWith(span);
-            });
-
-            // Hapus kolom "Ubah Status" dan "Hapus" saat cetak
-            cloned.querySelectorAll('tr').forEach((tr) => {
-                if (tr.children.length >= 8) {
-                    tr.children[tr.children.length - 1].remove();
-                    tr.children[tr.children.length - 2].remove();
-                }
-            });
-
-            const filterUnit = document.getElementById('admin-ppdb-filter')?.value || 'ALL';
-            const win = window.open('', '_blank', 'width=1024,height=720');
+            const win = window.open('', '_blank', 'width=900,height=800');
             if (!win) {
                 showToast('Izinkan popup browser untuk mencetak / menyimpan PDF.', 'warning');
                 return;
             }
+
+            const v = (val) => (val !== undefined && val !== null && String(val).trim() !== '') ? String(val) : '-';
+            const chk = (f) => (f && f.dataUrl) ? '&#9745; Ada' : '&#9744; Belum';
+
+            const pagesHTML = list.map((p, idx) => {
+                const files = p.files || {};
+                const photoUrl = files.photo?.dataUrl || '';
+                const alamatLengkap = [p.address, p.desa, p.kecamatan, p.kabupaten, p.provinsi].filter(Boolean).join(', ') || '-';
+                const jk = p.gender === 'P' ? 'Perempuan' : (p.gender === 'L' ? 'Laki-laki' : '-');
+                const pageBreak = idx < list.length - 1 ? '<div class="page-break"></div>' : '';
+                return `
+                    <div class="form-page">
+                        <div class="kop">
+                            ${state.identity?.logo ? `<img src="${state.identity.logo}" alt="Logo" class="kop-logo">` : ''}
+                            <div class="kop-text">
+                                <h2>${v(state.identity?.name || 'YAYASAN YA-BARRO')}</h2>
+                                <div class="kop-sub">${v(state.identity?.address)}</div>
+                                <div class="kop-sub">Telp: ${v(state.identity?.phone)} &bull; Email: ${v(state.identity?.email)} &bull; NPSN: ${v(state.identity?.npsn)}</div>
+                            </div>
+                        </div>
+
+                        <div class="form-header">
+                            <div class="form-title">
+                                <h3>FORMULIR PPDB ONLINE 2027/2028</h3>
+                                <div class="meta-line">
+                                    No. Registrasi: <strong>${v(p.regNo)}</strong> &bull;
+                                    NIM Otomatis: <strong>${v(p.nim)}</strong> &bull;
+                                    PIN: <strong>${v(p.pin)}</strong>
+                                </div>
+                                <div class="meta-line">
+                                    Tanggal Daftar: <strong>${v(p.date)}</strong> &bull;
+                                    Status: <strong>${v(p.status)}</strong>
+                                </div>
+                            </div>
+                            <div class="foto-box">
+                                ${photoUrl ? `<img src="${photoUrl}" alt="Pas Foto">` : 'Pas Foto<br>3 x 4'}
+                            </div>
+                        </div>
+
+                        <div class="section">
+                            <div class="section-title">1. Pilihan Pendaftaran &amp; NIM</div>
+                            <table class="tbl">
+                                <tr><td class="lbl">Unit Lembaga</td><td class="col">:</td><td><strong>${v(p.unit)}</strong></td><td class="lbl">Jalur Pendaftaran</td><td class="col">:</td><td>${v(p.path)}</td></tr>
+                                <tr><td class="lbl">Jenis Pendaftaran</td><td class="col">:</td><td>${v(p.regType || 'Siswa Baru')}</td><td class="lbl">Program Asrama</td><td class="col">:</td><td>${v(p.program || 'Non-Mukim')}</td></tr>
+                                <tr><td class="lbl">NIM Otomatis</td><td class="col">:</td><td><strong>${v(p.nim)}</strong></td><td class="lbl">NIM Lanjutan</td><td class="col">:</td><td>${v(p.prevNim)}</td></tr>
+                            </table>
+                        </div>
+
+                        <div class="section">
+                            <div class="section-title">2. Identitas Calon Santri / Siswa</div>
+                            <table class="tbl">
+                                <tr><td class="lbl">Nama Lengkap</td><td class="col">:</td><td colspan="4"><strong>${v(p.name)}</strong></td></tr>
+                                <tr><td class="lbl">Jenis Kelamin</td><td class="col">:</td><td>${jk}</td><td class="lbl">No. WA / HP</td><td class="col">:</td><td>${v(p.phone)}</td></tr>
+                                <tr><td class="lbl">NIK (16 Digit)</td><td class="col">:</td><td>${v(p.nik)}</td><td class="lbl">NISN</td><td class="col">:</td><td>${v(p.nisn)}</td></tr>
+                                <tr><td class="lbl">No. KK (16 Digit)</td><td class="col">:</td><td>${v(p.kk)}</td><td class="lbl">Tempat, Tgl Lahir</td><td class="col">:</td><td>${v(p.pob)}, ${v(p.dob)}</td></tr>
+                                <tr><td class="lbl">Alamat Lengkap</td><td class="col">:</td><td colspan="4">${alamatLengkap}</td></tr>
+                                <tr><td class="lbl">Sekolah Asal</td><td class="col">:</td><td colspan="4">${v(p.prevSchool)}</td></tr>
+                            </table>
+                        </div>
+
+                        <div class="section">
+                            <div class="section-title">3. Data Orang Tua / Wali</div>
+                            <table class="tbl">
+                                <tr><td class="lbl">Nama Ayah</td><td class="col">:</td><td>${v(p.fatherName)}</td><td class="lbl">NIK Ayah</td><td class="col">:</td><td>${v(p.fatherNik)}</td></tr>
+                                <tr><td class="lbl">Nama Ibu</td><td class="col">:</td><td>${v(p.motherName)}</td><td class="lbl">NIK Ibu</td><td class="col">:</td><td>${v(p.motherNik)}</td></tr>
+                                <tr><td class="lbl">Penghasilan Ortu</td><td class="col">:</td><td>${v(p.income)}</td><td class="lbl">Nama Wali</td><td class="col">:</td><td>${v(p.guardianName)}</td></tr>
+                            </table>
+                        </div>
+
+                        <div class="section">
+                            <div class="section-title">4. Kelengkapan Berkas Persyaratan</div>
+                            <table class="tbl">
+                                <tr>
+                                    <td class="lbl">Pas Foto</td><td class="col">:</td><td>${chk(files.photo)}</td>
+                                    <td class="lbl">Kartu Keluarga (KK)</td><td class="col">:</td><td>${chk(files.kk)}</td>
+                                </tr>
+                                <tr>
+                                    <td class="lbl">Akta Kelahiran</td><td class="col">:</td><td>${chk(files.akta)}</td>
+                                    <td class="lbl">Ijazah / SKL</td><td class="col">:</td><td>${chk(files.ijazah)}</td>
+                                </tr>
+                                <tr>
+                                    <td class="lbl">Berkas Pendukung</td><td class="col">:</td><td colspan="4">${chk(files.extra)}</td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        ${p.notes ? `<div class="note-box"><strong>Catatan Panitia:</strong> ${v(p.notes)}</div>` : ''}
+
+                        <div class="sign-row">
+                            <div class="sign-box">
+                                <div>Orang Tua / Wali / Pendaftar,</div>
+                                <div class="sign-space"></div>
+                                <div><strong>( ${v(p.name)} )</strong></div>
+                            </div>
+                            <div class="sign-box">
+                                <div>Panitia PPDB ${v(state.identity?.name || 'YAYASAN YA-BARRO')},</div>
+                                <div class="sign-space"></div>
+                                <div>( ________________________ )</div>
+                            </div>
+                        </div>
+                    </div>
+                    ${pageBreak}
+                `;
+            }).join('');
 
             win.document.write(`
                 <!DOCTYPE html>
                 <html lang="id">
                 <head>
                     <meta charset="UTF-8">
-                    <title>Rekap Verifikasi PPDB - ${filterUnit}</title>
+                    <title>Formulir PPDB Online 2027/2028 - ${filterUnit}</title>
                     <style>
-                        body { font-family: Arial, sans-serif; padding: 20px; color: #0f172a; }
-                        h3 { margin: 0 0 4px; color: #065f46; }
-                        .meta { font-size: 12px; color: #475569; margin-bottom: 14px; }
-                        table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
-                        th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
-                        thead th { background: #ecfdf5; color: #064e3b; }
-                        .btn, button { display: none; }
+                        * { box-sizing: border-box; }
+                        body { font-family: Arial, sans-serif; padding: 18px 24px; color: #0f172a; font-size: 12px; line-height: 1.4; }
+                        .form-page { max-width: 780px; margin: 0 auto; border: 2px solid #065f46; border-radius: 10px; padding: 18px 22px; }
+                        .kop { display: flex; align-items: center; gap: 14px; border-bottom: 3px double #065f46; padding-bottom: 10px; margin-bottom: 12px; }
+                        .kop-logo { width: 64px; height: 64px; object-fit: contain; flex-shrink: 0; }
+                        .kop-text { flex: 1; text-align: center; }
+                        .kop-text h2 { margin: 0 0 2px; font-size: 17px; color: #065f46; text-transform: uppercase; }
+                        .kop-sub { font-size: 11px; color: #475569; }
+                        .form-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+                        .form-title h3 { margin: 0 0 4px; font-size: 15px; color: #064e3b; }
+                        .meta-line { font-size: 11.5px; color: #334155; margin-bottom: 2px; }
+                        .foto-box { width: 84px; height: 110px; border: 1px solid #065f46; border-radius: 4px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 10px; color: #64748b; flex-shrink: 0; overflow: hidden; }
+                        .foto-box img { width: 100%; height: 100%; object-fit: cover; }
+                        .section { border: 1px solid #cbd5e1; border-radius: 6px; margin-bottom: 10px; overflow: hidden; }
+                        .section-title { background: #ecfdf5; color: #065f46; font-weight: bold; font-size: 11.5px; padding: 5px 10px; border-bottom: 1px solid #cbd5e1; }
+                        table.tbl { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+                        table.tbl td { padding: 4px 8px; vertical-align: top; border-bottom: 1px dashed #e2e8f0; }
+                        table.tbl tr:last-child td { border-bottom: none; }
+                        td.lbl { width: 125px; color: #334155; font-weight: 600; white-space: nowrap; }
+                        td.col { width: 10px; text-align: center; }
+                        .note-box { background: #fef3c7; border: 1px solid #f59e0b; border-radius: 6px; padding: 6px 10px; font-size: 11.5px; margin-bottom: 12px; }
+                        .sign-row { display: flex; justify-content: space-between; margin-top: 22px; font-size: 11.5px; text-align: center; }
+                        .sign-box { width: 45%; }
+                        .sign-space { height: 52px; }
+                        .page-break { page-break-after: always; margin: 18px 0; }
+                        @media print {
+                            body { padding: 0; }
+                            .form-page { border-radius: 0; max-width: 100%; }
+                            .page-break { margin: 0; }
+                        }
                     </style>
                 </head>
                 <body>
-                    <h3>REKAP VERIFIKASI PPDB — ${state.identity?.name || 'YAYASAN YA-BARRO'}</h3>
-                    <div class="meta">Filter Unit: <strong>${filterUnit}</strong></div>
-                    ${cloned.outerHTML}
+                    ${pagesHTML}
                     <script>window.onload = function () { window.print(); };<\/script>
                 </body>
                 </html>
