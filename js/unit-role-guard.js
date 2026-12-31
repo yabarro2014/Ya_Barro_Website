@@ -133,6 +133,19 @@
     }
   }
 
+  function clearAdminLoginForm() {
+    const modal = document.getElementById('adminLoginModal');
+    if (!modal) return;
+    const form = modal.querySelector('form');
+    if (form) {
+      form.setAttribute('autocomplete', 'off');
+    }
+    modal.querySelectorAll('input[type="email"], input[type="text"], input[type="password"]').forEach((input) => {
+      input.value = '';
+      input.setAttribute('autocomplete', input.type === 'password' ? 'new-password' : 'off');
+    });
+  }
+
   function lockSelectToUnit(selectEl, unitCode) {
     if (!selectEl) return;
 
@@ -398,6 +411,8 @@
         if (window.state) {
           window.state.roleSession = { role: 'super_admin', unitScope: null, email: null };
         }
+        clearAdminLoginForm();
+        setTimeout(clearAdminLoginForm, 100);
         return result;
       };
     });
@@ -420,6 +435,12 @@
         setTimeout(applyUnitLocksAndMenuFilter, 900);
       }
     }, true);
+    document.addEventListener('show.bs.modal', (ev) => {
+      if (ev.target && ev.target.id === 'adminLoginModal') {
+        clearAdminLoginForm();
+      }
+    }, true);
+    setTimeout(clearAdminLoginForm, 150);
     setTimeout(applyUnitLocksAndMenuFilter, 100);
     setTimeout(applyUnitLocksAndMenuFilter, 600);
 
