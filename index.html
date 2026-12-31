@@ -3909,16 +3909,7 @@ ON CONFLICT (id) DO NOTHING;</div>
                             <tr><td class="num">17</td><td class="sub">a.</td><td class="label">Tinggi badan</td><td class="colon">:</td><td class="val">${val(b.height)}</td></tr>
                             <tr><td></td><td class="sub">b.</td><td class="label">Berat badan</td><td class="colon">:</td><td class="val">${val(b.weight)}</td></tr>
                         </table>
-                        <div class="bi-footer-note">
-                            <span>Lembar 1 dari 2 &mdash; ${namaSiswa}</span>
-                            <span>NIS: ${nisSiswa}</span>
-                        </div>
-                    </div>
-
-                    <!-- LEMBAR 2 (HALAMAN 2) -->
-                    <div class="bi-page">
-                        <table class="induk"><colgroup><col style="width:32px;"><col style="width:26px;"><col style="width:215px;"><col style="width:16px;"><col style="width:auto;"></colgroup>
-                            <tr><td colspan="5" class="sec-title">D. KETERANGAN PENDIDIKAN</td></tr>
+                                                    <tr><td colspan="5" class="sec-title">D. KETERANGAN PENDIDIKAN</td></tr>
                             <tr><td class="num">18</td><td colspan="2" class="label">Pendidikan sebelumnya</td><td class="colon">:</td><td></td></tr>
                             <tr><td></td><td class="sub">a.</td><td class="label">Lulusan dari</td><td class="colon">:</td><td class="val">${val(b.prevSchool)}</td></tr>
                             <tr><td></td><td class="sub">b.</td><td class="label">Tanggal &amp; Nomor Ijazah</td><td class="colon">:</td><td class="val">${val(b.prevCertNo)}</td></tr>
@@ -3929,7 +3920,15 @@ ON CONFLICT (id) DO NOTHING;</div>
                             <tr><td class="num">20</td><td colspan="2" class="label">Diterima di sekolah ini</td><td class="colon">:</td><td></td></tr>
                             <tr><td></td><td class="sub">a.</td><td class="label">Di kelas</td><td class="colon">:</td><td class="val">${val(b.unit)}</td></tr>
                             <tr><td></td><td class="sub">b.</td><td class="label">Pada tanggal</td><td class="colon">:</td><td class="val">${val(b.dateIn)}</td></tr>
+                        <div class="bi-footer-note">
+                            <span>Lembar 1 dari 2 &mdash; ${namaSiswa}</span>
+                            <span>NIS: ${nisSiswa}</span>
+                        </div>
+                    </div>
 
+                    <!-- LEMBAR 2 (HALAMAN 2) -->
+                    <div class="bi-page">
+                        <table class="induk"><colgroup><col style="width:32px;"><col style="width:26px;"><col style="width:215px;"><col style="width:16px;"><col style="width:auto;"></colgroup>
                             <tr><td colspan="5" class="sec-title">E. KETERANGAN ORANG TUA KANDUNG</td></tr>
                             <tr><td class="num">21</td><td colspan="2" class="label">Ayah Kandung</td><td class="colon">:</td><td></td></tr>
                             <tr><td></td><td class="sub">a.</td><td class="label">Nama</td><td class="colon">:</td><td class="val">${val(b.fatherName)}</td></tr>
@@ -3991,9 +3990,9 @@ ON CONFLICT (id) DO NOTHING;</div>
                         width: 100% !important;
                         height: auto !important;
                         min-height: 0 !important;
-                        max-height: 310mm !important;
+                        max-height: none !important;
                         display: block !important;
-                        overflow: hidden !important;
+                        overflow: visible !important;
                         page-break-inside: avoid !important;
                         break-inside: avoid !important;
                     }
@@ -4009,6 +4008,13 @@ ON CONFLICT (id) DO NOTHING;</div>
                         page-break-after: always !important;
                         break-after: page !important;
                     }
+                    table.induk { font-size: 9.2pt !important; line-height: 1.08 !important; }
+                    table.induk td { padding: 1px 4px !important; }
+                    table.induk td.sec-title { padding: 2px 6px !important; font-size: 9.8pt !important; }
+                    .header-wrap { margin-bottom: 4px !important; padding-bottom: 3px !important; }
+                    .title-box h2 { font-size: 13.5pt !important; margin-bottom: 2px !important; }
+                    .foto-box { width: 70px !important; height: 88px !important; }
+                    .bi-footer-note { margin-top: 4px !important; padding-top: 3px !important; font-size: 8.5pt !important; }
                     table.induk tr { page-break-inside: avoid; break-inside: avoid; }
                 }
                 * { box-sizing: border-box; }
