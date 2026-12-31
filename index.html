@@ -2793,6 +2793,7 @@
                             </div>
                             <div class="d-flex flex-wrap gap-2">
                                 <button type="button" onclick="openBukuIndukFormModal(-1)" class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold"><i class="bi bi-person-plus-fill me-1"></i> Tambah Siswa Manual</button>
+                                <button type="button" onclick="printBukuIndukCoverOnly()" class="btn btn-sm btn-dark rounded-pill px-3 fw-semibold"><i class="bi bi-journal-bookmark-fill me-1"></i> Cetak Cover</button>
                                 <button type="button" onclick="exportBukuIndukCSV()" class="btn btn-sm btn-success rounded-pill px-3"><i class="bi bi-file-earmark-excel me-1"></i> Export Excel (CSV)</button>
                                 <button type="button" onclick="exportBukuIndukPDF()" class="btn btn-sm btn-danger rounded-pill px-3"><i class="bi bi-file-earmark-pdf me-1"></i> Cetak / PDF</button>
                             </div>
@@ -3842,10 +3843,10 @@ ON CONFLICT (id) DO NOTHING;</div>
                     width: 100%; max-width: 580px; border-collapse: collapse; margin: 0 auto;
                     text-align: left; font-size: 15px; font-weight: bold; line-height: 1.75;
                 }
-                .cover-id-table td { padding: 4px 6px; vertical-align: top; border: none; }
-                .cover-id-table td.lbl { width: 205px; }
+                .cover-id-table td.lbl { width: 205px; white-space: nowrap; }
                 .cover-id-table td.col { width: 16px; text-align: center; }
                 .cover-id-table td.val-line { border-bottom: 1px dotted #64748b; }
+                .cover-id-table td.val-nowrap { white-space: nowrap; font-size: 14px; }
                 .header-wrap { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
                 .title-box { flex: 1; }
                 .title-box h2 { margin: 0 0 8px 0; font-size: 16px; letter-spacing: 0.5px; text-decoration: underline; }
@@ -3909,18 +3910,32 @@ ON CONFLICT (id) DO NOTHING;</div>
 
                             <div style="width:100%;">
                                 <table class="cover-id-table">
-                                    <tr><td class="lbl">NAMA MADRASAH</td><td class="col">:</td><td class="val-line">${lembagaName}</td></tr>
+                                    <tr><td class="lbl">NAMA MADRASAH</td><td class="col">:</td><td class="val-line val-nowrap">${lembagaName}</td></tr>
                                     <tr><td class="lbl">ALAMAT MADRASAH</td><td class="col">:</td><td class="val-line">${addressRaw || '&nbsp;'}</td></tr>
-                                    <tr><td class="lbl">DESA / KELURAHAN</td><td class="col">:</td><td class="val-line">&nbsp;</td></tr>
-                                    <tr><td class="lbl">KECAMATAN</td><td class="col">:</td><td class="val-line">&nbsp;</td></tr>
-                                    <tr><td class="lbl">KABUPATEN / KOTA</td><td class="col">:</td><td class="val-line">&nbsp;</td></tr>
-                                    <tr><td class="lbl">PROVINSI</td><td class="col">:</td><td class="val-line">&nbsp;</td></tr>
+                                    <tr><td class="lbl">DESA / KELURAHAN</td><td class="col">:</td><td class="val-line">${state.identity.desa || '&nbsp;'}</td></tr>
+                                    <tr><td class="lbl">KECAMATAN</td><td class="col">:</td><td class="val-line">${state.identity.kecamatan || '&nbsp;'}</td></tr>
+                                    <tr><td class="lbl">KABUPATEN / KOTA</td><td class="col">:</td><td class="val-line">${state.identity.kabupaten || '&nbsp;'}</td></tr>
+                                    <tr><td class="lbl">PROVINSI</td><td class="col">:</td><td class="val-line">${state.identity.provinsi || '&nbsp;'}</td></tr>
                                 </table>
                             </div>
                         </div>
                     </div>
                 </div>
             `;
+        }
+
+        function printBukuIndukCoverOnly() {
+            const unitFilter = document.getElementById('bi-unit-filter')?.value || 'ALL';
+            const win = window.open('', '_blank', 'width=850,height=800');
+            if (!win) { showToast('Izinkan popup browser untuk mencetak Cover Buku Induk.', 'warning'); return; }
+            win.document.write(`
+                <!DOCTYPE html><html><head><title>Cover Buku Induk Register - ${unitFilter === 'ALL' ? state.identity.name : unitFilter}</title>
+                <style>${getBukuIndukPrintStyles()}</style></head><body>
+                ${buildBukuIndukCoverHTML(unitFilter)}
+                <script>window.onload = function() { window.print(); };<\/script>
+                </body></html>
+            `);
+            win.document.close();
         }
 
         function printBukuIndukIndividual(idx) {
@@ -3931,8 +3946,6 @@ ON CONFLICT (id) DO NOTHING;</div>
             win.document.write(`
                 <!DOCTYPE html><html><head><title>Lembar Buku Induk Register - ${b.name || ''}</title>
                 <style>${getBukuIndukPrintStyles()}</style></head><body>
-                ${buildBukuIndukCoverHTML(b.unit)}
-                <div class="page-break"></div>
                 ${buildBukuIndukPagesHTML(b)}
                 <script>window.onload = function() { window.print(); };<\/script>
                 </body></html>
@@ -3977,8 +3990,6 @@ ON CONFLICT (id) DO NOTHING;</div>
             win.document.write(`
                 <!DOCTYPE html><html><head><title>Lembar Buku Induk Register - ${state.identity.name}</title>
                 <style>${getBukuIndukPrintStyles()}</style></head><body>
-                ${buildBukuIndukCoverHTML(unitFilter)}
-                <div class="page-break"></div>
                 ${allPages}
                 <script>window.onload = function() { window.print(); };<\/script>
                 </body></html>
