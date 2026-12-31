@@ -151,49 +151,49 @@
     selectEl.value = unitCode;
     selectEl.disabled = true;
     selectEl.setAttribute('data-unit-locked', unitCode);
-
-    // Paksa filter bawaan halaman ikut jalan jika nilainya baru berubah
-    if (changed) {
-      selectEl.dispatchEvent(new Event('change', { bubbles: true }));
-    }
   }
 
-  const ALL_UNIT_CODES = ['MA', 'MTs', 'TK', 'PONPES', 'DINIYAH', 'LKSA', 'TPQ'];
-
-  function rowMatchesOtherUnit(text, myUnit) {
-    const upper = String(text || '').toUpperCase();
-    const myUpper = String(myUnit || '').toUpperCase();
-    const otherUnits = ALL_UNIT_CODES.filter((u) => u.toUpperCase() !== myUpper);
-    return otherUnits.some((u) => {
-      const re = new RegExp(`\\b${u}\\b`, 'i');
-      return re.test(upper);
-    }) && !new RegExp(`\\b${myUpper}\\b`, 'i').test(upper);
-  }
-
-  function filterDataTablesByUnit(unitCode) {
-    const mainArea =
-      document.getElementById('admin-content') ||
-      document.querySelector('#adminPortal main, #admin-portal main, .admin-content, main');
-    if (!mainArea) return;
-
-    const rows = mainArea.querySelectorAll('table tbody tr');
-    rows.forEach((tr) => {
-      const txt = (tr.textContent || '').trim();
-      if (!txt || tr.querySelectorAll('td').length <= 1) return;
-      if (rowMatchesOtherUnit(txt, unitCode)) {
-        tr.style.setProperty('display', 'none', 'important');
-        tr.setAttribute('data-yb-hidden-unit', '1');
-      } else if (tr.getAttribute('data-yb-hidden-unit') === '1') {
-        tr.style.removeProperty('display');
-        tr.removeAttribute('data-yb-hidden-unit');
+  // Kunci semua dropdown lembaga di dalam area Verifikasi PPDB
+  // (termasuk Pengaturan Arsip NIM & Upload Formulir Manual Khusus per Lembaga)
+  function lockAllPPDBUnitSelects(unitCode) {
+    const adminContent = document.querySelector('#admin-content, #adminPortal, .admin-content') || document;
+    const selects = adminContent.querySelectorAll('select');
+    selects.forEach((sel) => {
+      if (sel.getAttribute('data-unit-locked') === unitCode) return;
+      const optionValues = Array.from(sel.options || []).map((o) => String(o.value || '').trim().toUpperCase());
+      const looksLikeUnitSelect =
+        optionValues.includes('MA') &&
+        (optionValues.includes('MTS') || optionValues.includes('TK'));
+      if (looksLikeUnitSelect) {
+        lockSelectToUnit(sel, unitCode);
       }
     });
   }
 
-  function applyUnitLocksAndMenuFilter() {
-    if (!isUnitAdmin()) return;
+  // Sembunyikan badge/chip file formulir manual milik lembaga lain (misal "MTs: ...", "MA: ...")
+  function filterFormulirManualBadges(unitCode) {
+    const targetPrefix = String(unitCode || '').trim().toLowerCase() + ':';
+    const knownPrefixes = ['tk:', 'mts:', 'ma:', 'ponpes:', 'diniyah:', 'lksa:', 'tpq:'];
+    const candidates = document.querySelectorAll('#admin-content span, #admin-content a, #admin-content div, .badge');
 
-    const unitCode = getRoleSession().unitScope;
+    candidates.forEach((el) => {
+      // Hanya cek elemen daun / chip kecil agar tidak menyembunyikan kontainer besar
+      if (el.children.length > 2) return;
+      const txt = (el.textContent || '').trim().toLowerCase();
+      if (!txt || txt.length > 120) return;
+
+      const matchedPrefix = knownPrefixes.find((p) => txt.startsWith(p));
+      if (!matchedPrefix) return;
+
+      if (matchedPrefix !== targetPrefix) {
+        el.style.setProperty('display', 'none', 'important');
+      } else {
+        el.style.removeProperty('display');
+      }
+    });
+  }
+
+  function isAllowedMenuElement(el) {
     filterSidebarMenus();
 
     Object.keys(UNIT_SELECT_ROUTE_MAP).forEach((id) => {
@@ -203,7 +203,8 @@
       }
     });
 
-    filterDataTablesByUnit(unitCode);
+    lockAllPPDBUnitSelects(unitCode);
+    filterFormulirManualBadges(unitCode);
 
     const titleEl = document.getElementById('admin-page-title');
     if (titleEl && !titleEl.querySelector('[data-yb-unit-badge]')) {
