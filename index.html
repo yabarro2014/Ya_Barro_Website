@@ -2077,6 +2077,69 @@
             `;
         }
 
+        function renderBerita(el) {
+            el.innerHTML = `
+                <div class="container py-5">
+                    <h2 class="fw-extrabold mb-4">Berita &amp; Pengumuman</h2>
+                    <div class="row g-4">
+                        ${(state.news || []).length > 0 ? state.news.map(n => `
+                            <div class="col-md-4">
+                                <div class="yb-card p-4 bg-white h-100">
+                                    <span class="badge bg-success-subtle text-success mb-2">${n.unit} &bull; ${n.category}</span>
+                                    <h6 class="fw-bold mb-2">${n.title}</h6>
+                                    <p class="small text-muted mb-2">${n.summary}</p>
+                                    <div class="small text-secondary">${n.date}</div>
+                                </div>
+                            </div>
+                        `).join('') : `<div class="col-12"><div class="yb-card p-4 bg-white text-muted small">Belum ada berita.</div></div>`}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderGaleriPublic(el) {
+            el.innerHTML = `
+                <div class="container py-5">
+                    <h2 class="fw-extrabold mb-4">Galeri Foto Kegiatan</h2>
+                    <div class="row g-4">
+                        ${(state.galleries || []).length > 0 ? state.galleries.map(g => `
+                            <div class="col-md-4">
+                                <div class="yb-card overflow-hidden bg-white h-100">
+                                    <img src="${g.image}" alt="${g.title}" class="gallery-thumb">
+                                    <div class="p-3">
+                                        <span class="badge bg-success-subtle text-success mb-1">${g.unit}</span>
+                                        <div class="fw-bold small">${g.title}</div>
+                                        <div class="small text-muted">${g.date || ''}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('') : `<div class="col-12"><div class="yb-card p-4 bg-white text-muted small">Belum ada foto galeri.</div></div>`}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderGuruPublic(el, unitFilter = 'ALL') {
+            const list = (state.teachers || []).filter(t => unitFilter === 'ALL' || t.unit === unitFilter);
+            el.innerHTML = `
+                <div class="container py-5">
+                    <h2 class="fw-extrabold mb-4">Data Guru &amp; Tenaga Kependidikan</h2>
+                    <div class="row g-4">
+                        ${list.length > 0 ? list.map(t => `
+                            <div class="col-md-4 col-lg-3">
+                                <div class="yb-card p-3 bg-white text-center h-100">
+                                    <img src="${t.photo || 'https://placehold.co/180x200/065f46/ffffff?text=Guru'}" alt="${t.name}" class="rounded-3 mb-2 mx-auto d-block" style="width:96px;height:110px;object-fit:cover;object-position:top center;">
+                                    <div class="fw-bold small">${t.name}</div>
+                                    <div class="text-success small">${t.role}</div>
+                                    <span class="badge bg-success-subtle text-success mt-1">${t.unit}</span>
+                                </div>
+                            </div>
+                        `).join('') : `<div class="col-12"><div class="yb-card p-4 bg-white text-muted small">Belum ada data guru &amp; tendik.</div></div>`}
+                    </div>
+                </div>
+            `;
+        }
+
         function openAdminPortal() {
             if (state.isAdminLoggedIn) {
                 document.getElementById('public-app').classList.add('d-none');
