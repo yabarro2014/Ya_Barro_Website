@@ -1,316 +1,235 @@
 // ... existing code ...
-    // Preview Rekap PPDB (tidak langsung download; download CSV setelah klik tombol di preview)
-    window.__YB_DOWNLOAD_PPDB_REKAP__ = function () {
-      try {
-        const list = getFilteredPPDBForExport();
-        if (!list.length) {
-          showGuardWarning('Tidak ada data PPDB untuk di-preview.');
-          return;
-        }
-        const { headers, rows } = buildRekapRows(list);
-        const unitLabel = isUnitAdmin() ? getRoleSession().unitScope : 'SEMUA';
-
-        const previewTableHtml = `
-          <div style="margin-bottom:10px;color:#475569;">Unit: <strong>${unitLabel}</strong> &bull; Total Data: <strong>${rows.length}</strong></div>
-          <div style="overflow:auto;">
-            <table style="width:100%;border-collapse:collapse;font-size:12px;">
-              <thead>
-                <tr>${headers.map((h) => `<th style="border:1px solid #cbd5e1;padding:6px 8px;background:#f1f5f9;text-align:left;white-space:nowrap;">${h}</th>`).join('')}</tr>
-              </thead>
-              <tbody>
-                ${rows.map((r) => `<tr>${r.map((c) => `<td style="border:1px solid #e2e8f0;padding:6px 8px;white-space:nowrap;">${String(c || '')}</td>`).join('')}</tr>`).join('')}
-              </tbody>
-            </table>
-          </div>
-        `;
-
-        openPPDBPreviewModal({
-          title: `Preview Rekap PPDB (${unitLabel})`,
-          bodyHtml: previewTableHtml,
-          actionLabel: 'Download CSV / Excel',
-          onAction: () => {
-            const csv = [
-              headers.map(escapeCSV).join(','),
-              ...rows.map((r) => r.map(escapeCSV).join(','))
-            ].join('\r\n');
-
-            const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `Rekap_PPDB_${unitLabel}_${new Date().toISOString().slice(0, 10)}.csv`;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            URL.revokeObjectURL(url);
-          }
-        });
-      } catch (err) {
-        console.error('[YB-REKAP] Error:', err);
-        showGuardWarning('Gagal membuka preview rekap PPDB.');
-      }
-    };
-
-    // Helper: ambil nilai field pertama yang terisi dari beberapa kemungkinan nama properti
-    function pickField(item, keys) {
-      if (!item || typeof item !== 'object') return '';
-      for (const k of keys) {
-        const v = item[k];
-        if (v !== undefined && v !== null && String(v).trim() !== '' && typeof v !== 'object') {
-          return String(v).trim();
-        }
-      }
-      return '';
+    // Helper: cetak / simpan PDF langsung dari modal preview (seragam lintas browser & HP)
+    function printFormHtmlWithFallback(nama, formHtml) {
+      window.__YB_PRINT_DOCUMENT__(`Formulir PPDB - ${nama}`, formHtml, {
+        pageSize: 'A4 portrait',
+        margin: '12mm'
+      });
     }
 
-    function pickFileObj(item, keys) {
-      if (!item || typeof item !== 'object') return null;
-      const filesObj = item.files && typeof item.files === 'object' ? item.files : null;
-      for (const k of keys) {
-        if (filesObj && filesObj[k]) {
-          if (typeof filesObj[k] === 'string' && filesObj[k].startsWith('data:')) {
-            return { name: k, dataUrl: filesObj[k] };
-          }
-          if (filesObj[k] && filesObj[k].dataUrl) return filesObj[k];
-        }
-        const v = item[k];
-        if (typeof v === 'string' && v.startsWith('data:')) return { name: k, dataUrl: v };
-        if (v && typeof v === 'object' && v.dataUrl) return v;
-      }
-      return null;
+    // Mesin cetak seragam lintas browser (Microsoft Edge, Chrome, Firefox, dan browser HP)
+    function buildUnifiedPrintDocument(title, bodyHtml, opts = {}) {
+      const pageSize = opts.pageSize || 'A4 portrait';
+      const margin = opts.margin || '12mm';
+      const safeTitle = String(title || 'Dokumen Cetak').replace(/[<>]/g, '');
+
+      return `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${safeTitle}</title>
+  <style>
+    @page { size: ${pageSize}; margin: ${margin}; }
+    * {
+      box-sizing: border-box !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      background: #ffffff !important;
+      color: #0f172a !important;
+      font-family: 'Plus Jakarta Sans', Arial, Helvetica, sans-serif !important;
+      font-size: 11.5pt !important;
+      line-height: 1.45 !important;
+      overflow: visible !important;
+    }
+    .yb-print-sheet {
+      width: 190mm;
+      max-width: 100%;
+      margin: 0 auto;
+      background: #ffffff;
+    }
+    .yb-print-sheet table {
+      width: 100% !important;
+      border-collapse: collapse !important;
+      table-layout: fixed !important;
+      word-wrap: break-word !important;
+      overflow-wrap: anywhere !important;
+    }
+    .yb-print-sheet th,
+    .yb-print-sheet td {
+      border: 1px solid #cbd5e1 !important;
+      padding: 6px 8px !important;
+      vertical-align: top !important;
+    }
+    .yb-print-sheet img {
+      max-width: 100% !important;
+      height: auto !important;
+      page-break-inside: avoid !important;
+      break-inside: avoid !important;
+    }
+    .yb-print-sheet tr,
+    .yb-print-sheet .page-break-avoid {
+      page-break-inside: avoid !important;
+      break-inside: avoid !important;
+    }
+    .no-print { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="yb-print-sheet">${bodyHtml}</div>
+</body>
+</html>`;
     }
 
-    // Build layout Formulir PPDB sama persis dengan struktur isian formulir online
-    function buildOnlineFormSheetHtml(item) {
-      const regNo = pickField(item, ['regNo', 'noReg', 'reg_no', 'id']) || '-';
-      const nim = pickField(item, ['nim', 'nis']) || '-';
-      const status = pickField(item, ['status']) || 'Menunggu verifikasi';
-      const unit = pickField(item, ['unit', 'lembaga']) || '-';
-      const path = pickField(item, ['path', 'jalur']) || '-';
-      const regType = pickField(item, ['regType', 'jenisPendaftaran']) || 'Siswa Baru';
-      const program = pickField(item, ['program', 'asrama']) || 'Non-Mukim';
-      const prevNim = pickField(item, ['prevNim', 'nimLanjutan']) || '-';
-
-      const nama = pickField(item, ['name', 'nama', 'namaLengkap']) || 'Pendaftar';
-      const genderRaw = pickField(item, ['gender', 'jk', 'jenisKelamin']);
-      const gender = genderRaw === 'P' || /perempuan/i.test(genderRaw) ? 'Perempuan' : 'Laki-laki';
-      const nik = pickField(item, ['nik']) || '-';
-      const nisn = pickField(item, ['nisn']) || '-';
-      const kk = pickField(item, ['kk', 'noKk']) || '-';
-      const pob = pickField(item, ['pob', 'tempatLahir']) || '-';
-      const dob = pickField(item, ['dob', 'tanggalLahir', 'tglLahir']) || '-';
-      const phone = pickField(item, ['phone', 'hp', 'noHp', 'wa', 'telepon']) || '-';
-      const alamatGabung = [
-        pickField(item, ['address', 'alamat']),
-        pickField(item, ['desa', 'kelurahan']),
-        pickField(item, ['kecamatan']),
-        pickField(item, ['kabupaten', 'kota']),
-        pickField(item, ['provinsi'])
-      ].filter(Boolean).join(', ') || '-';
-      const prevSchool = pickField(item, ['prevSchool', 'asalSekolah']) || '-';
-
-      const fatherName = pickField(item, ['fatherName', 'namaAyah', 'ayah']) || '-';
-      const fatherNik = pickField(item, ['fatherNik', 'nikAyah']) || '-';
-      const motherName = pickField(item, ['motherName', 'namaIbu', 'ibu']) || '-';
-      const motherNik = pickField(item, ['motherNik', 'nikIbu']) || '-';
-      const income = pickField(item, ['income', 'penghasilan']) || '-';
-      const guardianName = pickField(item, ['guardianName', 'namaWali', 'wali']) || '-';
-
-      const photoObj = pickFileObj(item, ['photo', 'foto', 'pasFoto']);
-      const kkObj = pickFileObj(item, ['kk', 'kartuKeluarga']);
-      const aktaObj = pickFileObj(item, ['akta', 'aktaKelahiran']);
-      const ijazahObj = pickFileObj(item, ['ijazah', 'skl']);
-      const extraObj = pickFileObj(item, ['extra', 'berkasPendukung', 'lampiran']);
-
-      const fotoHtml = photoObj && photoObj.dataUrl && String(photoObj.dataUrl).startsWith('data:image/')
-        ? `<img src="${photoObj.dataUrl}" alt="Pas Foto" style="width:94px;height:122px;object-fit:cover;border:1px solid #94a3b8;border-radius:6px;" />`
-        : `<div style="width:94px;height:122px;border:1px dashed #94a3b8;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#64748b;text-align:center;">Pas Foto<br>3x4</div>`;
-
-      const row = (label, value) => `<tr><th style="border:1px solid #cbd5e1;padding:6px 10px;width:34%;background:#f8fafc;text-align:left;font-weight:600;">${label}</th><td style="border:1px solid #cbd5e1;padding:6px 10px;">${value}</td></tr>`;
-      const sec = (title) => `<div style="background:#ecfdf5;color:#065f46;font-weight:800;font-size:12px;padding:6px 10px;border-left:4px solid #065f46;margin:14px 0 8px;text-transform:uppercase;">${title}</div>`;
-      const fileLabel = (f) => (f && f.dataUrl ? `Terlampir (${f.name || 'berkas'})` : 'Belum di-upload');
-
-      return `
-        <div style="background:#ffffff;border:2px solid #065f46;border-radius:12px;padding:20px;color:#0f172a;">
-          <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #f59e0b;padding-bottom:12px;margin-bottom:14px;gap:12px;">
-            <div>
-              <div style="display:inline-block;background:#065f46;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;margin-bottom:4px;">FORMULIR PENDAFTARAN ONLINE</div>
-              <h3 style="margin:0 0 2px;color:#065f46;font-size:17px;">YAYASAN YA-BARRO</h3>
-              <div style="font-size:12px;color:#475569;">No. Reg: <strong>${regNo}</strong> &bull; NIM: <strong style="color:#065f46;">${nim}</strong> &bull; Status: <strong>${status}</strong></div>
-            </div>
-            <div>${fotoHtml}</div>
-          </div>
-
-          ${sec('1. Pilihan Pendaftaran & NIM')}
-          <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
-            ${row('Unit Lembaga', unit)}
-            ${row('Jalur Pendaftaran', path)}
-            ${row('Jenis Pendaftaran', regType)}
-            ${row('Program Asrama', program)}
-            ${row('NIM Lanjutan (Opsional)', prevNim)}
-          </table>
-
-          ${sec('2. Identitas Calon Santri / Siswa')}
-          <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
-            ${row('Nama Lengkap', `<strong>${nama}</strong>`)}
-            ${row('Jenis Kelamin', gender)}
-            ${row('NIK (16 Digit)', nik)}
-            ${row('NISN', nisn)}
-            ${row('No. KK (16 Digit)', kk)}
-            ${row('Tempat, Tanggal Lahir', `${pob}, ${dob}`)}
-            ${row('No. WA / HP', phone)}
-            ${row('Alamat Lengkap', alamatGabung)}
-            ${row('Sekolah Asal', prevSchool)}
-          </table>
-
-          ${sec('3. Data Orang Tua / Wali')}
-          <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
-            ${row('Nama Ayah / NIK Ayah', `${fatherName} / ${fatherNik}`)}
-            ${row('Nama Ibu / NIK Ibu', `${motherName} / ${motherNik}`)}
-            ${row('Penghasilan Orang Tua', income)}
-            ${row('Nama Wali', guardianName)}
-          </table>
-
-          ${sec('4. Berkas Persyaratan Terlampir')}
-          <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
-            ${row('Pas Foto', fileLabel(photoObj))}
-            ${row('Kartu Keluarga', fileLabel(kkObj))}
-            ${row('Akta Kelahiran', fileLabel(aktaObj))}
-            ${row('Ijazah / SKL', fileLabel(ijazahObj))}
-            ${row('Berkas Pendukung', fileLabel(extraObj))}
-          </table>
-
-          <div style="margin-top:26px;display:flex;justify-content:flex-end;text-align:center;font-size:12.5px;">
-            <div>
-              <div>Panitia PPDB / Orang Tua,</div>
-              <br /><br /><br />
-              <div>( ${nama} )</div>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    // Preview Formulir PPDB sesuai isian formulir online (tidak langsung cetak; cetak/PDF setelah klik tombol di preview)
-    window.__YB_DOWNLOAD_PPDB_FORM__ = function (idOrItem) {
-      try {
-        const list = getFilteredPPDBForExport();
-        const allList = getPPDBArray() || [];
-        const pool = list.length ? list : allList;
-
-        const item =
-          (idOrItem && typeof idOrItem === 'object')
-            ? idOrItem
-            : pool.find((r) => String(r?.id || '') === String(idOrItem) || String(r?.regNo || r?.noReg || '') === String(idOrItem)) ||
-              pool[Number(idOrItem)] ||
-              pool[0] ||
-              null;
-
-        if (!item) {
-          showGuardWarning('Data pendaftar tidak ditemukan.');
-          return;
-        }
-
-        const nama = pickField(item, ['name', 'nama', 'namaLengkap']) || 'Pendaftar';
-        const formHtml = buildOnlineFormSheetHtml(item);
-
-        openPPDBPreviewModal({
-          title: `Preview Formulir PPDB - ${nama}`,
-          bodyHtml: formHtml,
-          actionLabel: 'Cetak / Simpan PDF',
-          onAction: () => printFormHtmlWithFallback(nama, formHtml)
-        });
-      } catch (err) {
-        console.error('[YB-FORM] Error:', err);
-        showGuardWarning('Gagal membuka preview formulir PPDB.');
+    function triggerUnifiedPrint(title, bodyHtml, opts = {}) {
+      const docHtml = buildUnifiedPrintDocument(title, bodyHtml, opts);
+      let frame = document.getElementById('yb-unified-print-frame');
+      if (!frame) {
+        frame = document.createElement('iframe');
+        frame.id = 'yb-unified-print-frame';
+        frame.setAttribute('aria-hidden', 'true');
+        frame.style.cssText =
+          'position:fixed;left:-9999px;top:0;width:210mm;height:297mm;border:0;opacity:0;pointer-events:none;';
+        document.body.appendChild(frame);
       }
-    };
-// ... existing code ...
-      // Tangkap tombol Download Rekap & Download Formulir di menu Verifikasi PPDB
-      const targetEl = ev.target && ev.target.closest ? ev.target.closest('button, a, [role="button"], input[type="submit"], input[type="button"]') : null;
-      const clickEl = targetEl || btn;
-      const rawHint = [
-        clickEl.textContent || '',
-        clickEl.value || '',
-        clickEl.title || '',
-        clickEl.getAttribute('aria-label') || '',
-        clickEl.getAttribute('data-action') || '',
-        clickEl.getAttribute('onclick') || '',
-        clickEl.className || '',
-        clickEl.innerHTML || ''
-      ].join(' ').toLowerCase();
 
-      if (/download|unduh|rekap|cetak|pdf|export|preview|print|formulir|fa-file-pdf|fa-download|fa-print/i.test(rawHint)) {
-        const inAdminOrPPDB = Boolean(
-          clickEl.closest('#admin-content, #adminPortal, #admin-portal, .admin-content, #ppdb-admin, [id*="ppdb" i], [id*="verifikasi" i]') ||
-          document.getElementById('admin-sidebar-menu')
-        );
-        const hasPPDBData = Array.isArray(getPPDBArray()) && getPPDBArray().length > 0;
-        if (!inAdminOrPPDB && !hasPPDBData) return;
-
-        const row = clickEl.closest('tr, .card, [data-ppdb-id], [data-id]');
-        const isTableRow = Boolean(clickEl.closest('tr'));
-
-        if (/rekap|excel|csv|semua/.test(rawHint)) {
-          ev.preventDefault();
-          ev.stopPropagation();
-          ev.stopImmediatePropagation?.();
-          window.__YB_DOWNLOAD_PPDB_REKAP__();
-          return;
-        }
-
-        const list = getFilteredPPDBForExport();
-        const hintId =
-          clickEl.getAttribute('data-id') ||
-          clickEl.getAttribute('data-ppdb-id') ||
-          row?.getAttribute?.('data-id') ||
-          row?.getAttribute?.('data-ppdb-id') ||
-          '';
-        const onclickMatch = String(clickEl.getAttribute('onclick') || '').match(/['"]([^'"]+)['"]/);
-        const targetKey = String(hintId || (onclickMatch ? onclickMatch[1] : '') || '').toLowerCase();
-        const rowText = String(row?.textContent || '').toLowerCase();
-
-        const matched =
-          (isTableRow && list.find((item) => {
-            const id = String(item?.id || '').toLowerCase();
-            const reg = String(item?.regNo || item?.noReg || item?.reg_no || '').toLowerCase();
-            const nm = String(item?.nama || item?.name || item?.namaLengkap || '').toLowerCase();
-            if (targetKey && ((id && id === targetKey) || (reg && reg === targetKey))) return true;
-            return (reg && rowText.includes(reg)) || (nm && nm.length > 2 && rowText.includes(nm));
-          })) || null;
-
-        ev.preventDefault();
-        ev.stopPropagation();
-        ev.stopImmediatePropagation?.();
-        window.__YB_DOWNLOAD_PPDB_FORM__(matched || list[0]);
+      const win = frame.contentWindow;
+      if (!win || !win.document) {
+        window.print();
+        return;
       }
-    }, true);
-// ... existing code ...
-    // Tangkap pemanggilan fungsi export/PDF bawaan halaman (jika ada) agar tetap memunculkan preview
-    ['exportPPDBPDF', 'downloadPPDBPDF', 'printPPDBForm', 'printPPDB', 'cetakPPDB', 'exportPPDB', 'exportPPDBCSV'].forEach((fnName) => {
-      wrapFunction(fnName, (orig) => {
-        return function (arg, ...rest) {
+
+      win.document.open();
+      win.document.write(docHtml);
+      win.document.close();
+
+      let printed = false;
+      const runPrint = () => {
+        if (printed) return;
+        printed = true;
+        try {
+          win.focus();
+          win.print();
+        } catch (_) {
           try {
-            if (/csv/i.test(fnName)) {
-              window.__YB_DOWNLOAD_PPDB_REKAP__();
+            window.print();
+          } catch (_) {}
+        }
+      };
+
+      frame.onload = () => {
+        const imgs = Array.from(win.document.images || []);
+        if (!imgs.length) {
+          setTimeout(runPrint, 180);
+          return;
+        }
+        let pending = imgs.length;
+        const done = () => {
+          pending -= 1;
+          if (pending <= 0) setTimeout(runPrint, 180);
+        };
+        imgs.forEach((img) => {
+          if (img.complete) return done();
+          img.addEventListener('load', done, { once: true });
+          img.addEventListener('error', done, { once: true });
+        });
+        setTimeout(runPrint, 1200);
+      };
+
+      setTimeout(runPrint, 900);
+    }
+
+    window.__YB_PRINT_DOCUMENT__ = triggerUnifiedPrint;
+
+    // Ekstrak isi Buku Induk (cover / lembar / gambar print) agar tidak membawa style layar HP
+    function extractBukuIndukPrintPayload(targetEl) {
+      const container =
+        (targetEl && targetEl.closest && targetEl.closest('#bi-print-area, #buku-induk-print, .buku-induk-sheet, .bi-sheet, .modal.show .modal-body, #admin-content')) ||
+        document.querySelector('#bi-print-area, #buku-induk-print, .buku-induk-sheet, .bi-sheet') ||
+        document.getElementById('admin-content');
+
+      if (!container) return null;
+
+      const clone = container.cloneNode(true);
+      clone.querySelectorAll('button, input, select, textarea, .no-print, .btn, .modal-footer, .modal-header .btn-close').forEach((el) => {
+        el.remove();
+      });
+
+      // Normalisasi lebar/overflow inline yang sering bikin berantakan di browser HP
+      clone.querySelectorAll('*').forEach((el) => {
+        if (el.style) {
+          el.style.maxWidth = '100%';
+          el.style.overflow = 'visible';
+          el.style.overflowX = 'visible';
+          if (el.style.width && /px|vw|rem/.test(el.style.width) && parseFloat(el.style.width) > 900) {
+            el.style.width = '100%';
+          }
+        }
+      });
+
+      const title =
+        clone.querySelector('h1, h2, h3, h4, .doc-title')?.textContent?.trim() ||
+        'Buku Induk Siswa - Yayasan Ya-Barro';
+
+      return { title, html: clone.innerHTML };
+    }
+
+    // Bungkus fungsi cetak Buku Induk bawaan jika ada
+    ['printBukuInduk', 'printBukuIndukCover', 'printBukuIndukLembar', 'cetakBukuInduk', 'exportBukuIndukPDF'].forEach((fnName) => {
+      wrapFunction(fnName, (orig) => {
+        return function (...args) {
+          try {
+            const payload = extractBukuIndukPrintPayload(document.getElementById('admin-content'));
+            if (payload && payload.html && payload.html.trim().length > 40) {
+              const isLandscape = /lembar|rekap|tabel/i.test(fnName);
+              triggerUnifiedPrint(payload.title, payload.html, {
+                pageSize: isLandscape ? 'A4 landscape' : 'A4 portrait',
+                margin: '10mm'
+              });
               return;
             }
-            window.__YB_DOWNLOAD_PPDB_FORM__(arg);
-            return;
-          } catch (_) {
-            return orig.call(this, arg, ...rest);
-          }
+          } catch (_) {}
+          return orig.apply(this, args);
         };
       });
     });
 
-    // Fallback global jika tombol di halaman memanggil exportPPDBPDF() saat belum terdefinisi
-    if (typeof window.exportPPDBPDF !== 'function') {
-      window.exportPPDBPDF = function (arg) {
-        window.__YB_DOWNLOAD_PPDB_FORM__(arg);
-      };
-    }
+    // Cegat klik tombol cetak/PDF/gambar print khusus di area Buku Induk Siswa
+    document.addEventListener('click', (ev) => {
+      try {
+        const btn = ev.target && ev.target.closest ? ev.target.closest('button, a, [role="button"]') : null;
+        if (!btn) return;
+
+        const hint = [
+          btn.textContent || '',
+          btn.title || '',
+          btn.getAttribute('aria-label') || '',
+          btn.getAttribute('onclick') || '',
+          btn.className || ''
+        ].join(' ').toLowerCase();
+
+        const inBukuInduk = Boolean(
+          btn.closest('#buku-induk-section, #bi-section, [id*="buku-induk" i], [id*="buku_induk" i]') ||
+          /buku.?induk|bi-print|cover.?bi|lembar.?bi/i.test(hint) ||
+          (btn.closest('#admin-content, .modal') &&
+            /buku induk/i.test(document.getElementById('admin-page-title')?.textContent || ''))
+        );
+
+        if (!inBukuInduk) return;
+        if (!/cetak|pdf|print|gambar|cover|lembar/i.test(hint)) return;
+        if (/ppdb|rekap|csv|excel|hapus|edit/i.test(hint)) return;
+
+        const payload = extractBukuIndukPrintPayload(btn);
+        if (!payload || !payload.html || payload.html.trim().length < 40) return;
+
+        ev.preventDefault();
+        ev.stopPropagation();
+        ev.stopImmediatePropagation?.();
+
+        const isLandscape = /lembar|landscape|tabel/i.test(hint);
+        triggerUnifiedPrint(payload.title, payload.html, {
+          pageSize: isLandscape ? 'A4 landscape' : 'A4 portrait',
+          margin: '10mm'
+        });
+      } catch (_) {}
+    }, true);
 // ... existing code ...
 ```eof
 
-Perubahan ini menyelaraskan tombol merah **Cetak / PDF** di toolbar Verifikasi PPDB (baik Admin maupun Lembaga) agar selalu membuka modal preview formulir yang menyerupai isian pendaftaran online (dengan pas foto, data orang tua, dan berkas terlampir), lalu mencetak/menyimpan PDF setelah tombol di preview diklik.
+Saya menambahkan mesin cetak terpusat (`triggerUnifiedPrint`) di `js/unit-role-guard.js` yang memakai iframe A4/F4 dengan normalisasi lebar dan gambar agar hasil cetak **Buku Induk Siswa** (cover, lembar, maupun gambar print) tetap konsisten di Microsoft Edge maupun browser HP. Jika ingin cetak lembar tabel Buku Induk selalu memanjang (landscape) atau memakai kertas F4/Legal, beri tahu saja.
