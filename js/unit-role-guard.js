@@ -309,6 +309,9 @@
 
   function detectEmailFromStorage() {
     try {
+      const lastSessionEmail = normalizeEmail(window.sessionStorage?.getItem('yabarro_active_email_v1'));
+      if (lastSessionEmail) return lastSessionEmail;
+
       const sbRaw = window.localStorage?.getItem('yabarro_sb_auth_v1') || '';
       if (sbRaw) {
         const parsed = JSON.parse(sbRaw);
@@ -341,10 +344,11 @@
   function getActiveEmail() {
     const s = window.state;
     const candidates = [
+      window.__YB_AUTH_EMAIL__,
+      window.sessionStorage?.getItem('yabarro_active_email_v1'),
       s?.adminAuth?.email,
       s?.authUser?.email,
       s?.user?.email,
-      window.__YB_AUTH_EMAIL__,
       detectEmailFromStorage()
     ];
     for (const c of candidates) {
@@ -688,6 +692,8 @@
     wrapFunction('logoutAdmin', (orig) => {
       return function (...args) {
         const result = orig.apply(this, args);
+        window.__YB_AUTH_EMAIL__ = '';
+        try { window.sessionStorage?.removeItem('yabarro_active_email_v1'); } catch (_) {}
         if (window.state) {
           window.state.roleSession = { role: 'super_admin', unitScope: null, email: null };
         }
@@ -714,9 +720,13 @@
       if (ev.target && ev.target.closest && ev.target.closest('#adminLoginModal')) {
         const emailEl = ev.target.querySelector('input[type="email"], input[type="text"]');
         if (emailEl && emailEl.value) {
-          saveLoginEmail(emailEl.value);
+          const cleanEmail = normalizeEmail(emailEl.value);
+          window.__YB_AUTH_EMAIL__ = cleanEmail;
+          try { window.sessionStorage?.setItem('yabarro_active_email_v1', cleanEmail); } catch (_) {}
+          saveLoginEmail(cleanEmail);
         }
-        setTimeout(applyUnitLocksAndMenuFilter, 300);
+        setTimeout(applyUnitLocksAndMenuFilter, 150);
+        setTimeout(applyUnitLocksAndMenuFilter, 400);
         setTimeout(applyUnitLocksAndMenuFilter, 900);
         return;
       }
