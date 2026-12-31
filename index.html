@@ -3103,21 +3103,16 @@ ON CONFLICT (id) DO NOTHING;</div>
             if (!resultBox) return;
 
             const allDocs = state.teacherDocs || [];
-            // Cari SK Privat yang cocok dengan NUPTK & PIN (utamakan unit yang sama, fallback lintas unit jika ada)
-            const exactUnitMatches = allDocs.filter(d =>
+            // Kunci ketat: hanya cocokkan SK Privat yang terdaftar pada lembaga (unitCode) ini saja
+            const matches = allDocs.filter(d =>
                 String(d.unit || '').toUpperCase() === String(unitCode || '').toUpperCase() &&
-                d.visibility === 'private_sk' &&
-                String(d.nuptk || '').replace(/\s+/g, '') === nuptk &&
-                String(d.pin || '').replace(/\s+/g, '') === pin
-            );
-            const matches = exactUnitMatches.length > 0 ? exactUnitMatches : allDocs.filter(d =>
                 d.visibility === 'private_sk' &&
                 String(d.nuptk || '').replace(/\s+/g, '') === nuptk &&
                 String(d.pin || '').replace(/\s+/g, '') === pin
             );
 
             if (matches.length === 0) {
-                resultBox.innerHTML = `<div class="alert alert-danger small py-2 mb-0 rounded-3">SK tidak ditemukan. Pastikan NUPTK dan PIN 6-Digit benar (dan pastikan Admin sudah menekan Sync Cloud setelah upload).</div>`;
+                resultBox.innerHTML = `<div class="alert alert-danger small py-2 mb-0 rounded-3">Akses ditolak: SK tidak ditemukan untuk lembaga <strong>${unitCode}</strong>. Pastikan Anda membuka di halaman lembaga yang sesuai, serta NUPTK dan PIN 6-Digit benar.</div>`;
                 return;
             }
 
@@ -3127,10 +3122,74 @@ ON CONFLICT (id) DO NOTHING;</div>
                     <div class="small text-muted mb-2">Unit: <strong>${d.unit}</strong></div>
                     <div class="d-flex flex-wrap gap-2">
                         ${d.linkUrl ? `<a href="${d.linkUrl}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary rounded-pill px-3">Buka Link</a>` : ''}
-                        ${d.file && d.file.dataUrl ? `<button type="button" onclick="downloadTeacherSKFile(${d.id})" class="btn btn-sm btn-success rounded-pill px-3"><i class="bi bi-download me-1"></i>Download SK</button>` : ''}
+                        ${d.file && d.file.dataUrl ? `
+                            <button type="button" onclick="previewTeacherSKFile(${d.id})" class="btn btn-sm btn-outline-success rounded-pill px-3"><i class="bi bi-eye me-1"></i>Lihat / Tinjau SK</button>
+                            <button type="button" onclick="downloadTeacherSKFile(${d.id})" class="btn btn-sm btn-success rounded-pill px-3"><i class="bi bi-download me-1"></i>Download SK</button>
+                        ` : ''}
                     </div>
                 </div>
             `).join('');
+        }
+
+        function previewTeacherSKFile(docId) {
+            const doc = (state.teacherDocs || []).find(d => d.id === docId);
+            if (!doc || !doc.file || !doc.file.dataUrl) {
+                showToast('File SK tidak ditemukan atau belum di-upload.', 'warning');
+                return;
+            }
+            const fileObj = doc.file;
+            const mime = fileObj.type || (fileObj.dataUrl.match(/^data:([^;]+);/)?.[1]) || 'application/octet-stream';
+            const fileName = fileObj.name || doc.title || 'SK-Guru';
+            const blob = dataUrlToBlob(fileObj.dataUrl, mime);
+            if (!blob) {
+                showToast('Format file SK tidak valid.', 'danger');
+                return;
+            }
+            const blobUrl = URL.createObjectURL(blob);
+            const isImage = mime.startsWith('image/');
+            const isPdf = mime.includes('pdf') || fileName.toLowerCase().endsWith('.pdf');
+
+            let modalEl = document.getElementById('ppdbFilePreviewModal');
+            if (!modalEl) {
+                document.body.insertAdjacentHTML('beforeend', `
+                    <div class="modal fade" id="ppdbFilePreviewModal" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+                            <div class="modal-content border-0 shadow-lg rounded-4">
+                                <div class="modal-header bg-success text-white border-0 rounded-top-4">
+                                    <h6 class="modal-title fw-bold text-truncate" id="ppdbPreviewTitle">Pratinjau</h6>
+                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body p-2 p-md-3 text-center bg-light" id="ppdbPreviewBody"></div>
+                                <div class="modal-footer border-0 bg-white rounded-bottom-4 d-flex justify-content-between">
+                                    <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">Tutup</button>
+                                    <button type="button" class="btn btn-success btn-sm rounded-pill px-4 fw-semibold" id="ppdbPreviewDownloadBtn">
+                                        <i class="bi bi-download me-1"></i> Download File
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `);
+                modalEl = document.getElementById('ppdbFilePreviewModal');
+            }
+
+            document.getElementById('ppdbPreviewTitle').textContent = `Pratinjau SK: ${doc.title}`;
+            const body = document.getElementById('ppdbPreviewBody');
+            const dlBtn = document.getElementById('ppdbPreviewDownloadBtn');
+            if (dlBtn) {
+                dlBtn.classList.remove('d-none');
+                dlBtn.onclick = () => downloadTeacherSKFile(docId);
+            }
+
+            if (isImage) {
+                body.innerHTML = `<img src="${blobUrl}" alt="${fileName}" class="img-fluid rounded shadow-sm" style="max-height:75vh; object-fit:contain;">`;
+            } else if (isPdf) {
+                body.innerHTML = `<iframe src="${blobUrl}" class="w-100 rounded border bg-white" style="height:75vh;"></iframe>`;
+            } else {
+                body.innerHTML = `<div class="p-4 text-muted small">Format file (<strong>${fileName}</strong>) tidak dapat dipratinjau langsung di browser.<br>Silakan klik tombol <strong>Download File</strong> di bawah.</div>`;
+            }
+
+            bootstrap.Modal.getOrCreateInstance(modalEl).show();
         }
 
         function downloadTeacherSKFile(docId) {
