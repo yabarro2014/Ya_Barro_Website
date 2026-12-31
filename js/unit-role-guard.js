@@ -147,54 +147,46 @@
       selectEl.appendChild(opt);
     }
 
+    const changed = selectEl.value !== unitCode;
     selectEl.value = unitCode;
     selectEl.disabled = true;
     selectEl.setAttribute('data-unit-locked', unitCode);
+
+    // Paksa filter bawaan halaman ikut jalan jika nilainya baru berubah
+    if (changed) {
+      selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+    }
   }
 
-  function isAllowedMenuElement(el) {
-    const onclickAttr = el.getAttribute('onclick') || '';
-    const routeMatch = onclickAttr.match(/navigateAdmin\(\s*['"]([^'"]+)['"]\s*\)/);
-    if (routeMatch) {
-      return ALLOWED_ROUTES.has(routeMatch[1]);
-    }
+  const ALL_UNIT_CODES = ['MA', 'MTs', 'TK', 'PONPES', 'DINIYAH', 'LKSA', 'TPQ'];
 
-    const dataRoute = el.getAttribute('data-route') || el.dataset?.route || '';
-    if (dataRoute) {
-      return ALLOWED_ROUTES.has(dataRoute);
-    }
-
-    const text = (el.textContent || '').trim().toLowerCase();
-    if (!text) return true;
-    return ALLOWED_KEYWORDS.some((kw) => text.includes(kw));
+  function rowMatchesOtherUnit(text, myUnit) {
+    const upper = String(text || '').toUpperCase();
+    const myUpper = String(myUnit || '').toUpperCase();
+    const otherUnits = ALL_UNIT_CODES.filter((u) => u.toUpperCase() !== myUpper);
+    return otherUnits.some((u) => {
+      const re = new RegExp(`\\b${u}\\b`, 'i');
+      return re.test(upper);
+    }) && !new RegExp(`\\b${myUpper}\\b`, 'i').test(upper);
   }
 
-  function filterSidebarMenus() {
-    const containers = [
-      document.getElementById('admin-sidebar-menu'),
-      document.querySelector('#adminPortal .sidebar, #admin-portal .sidebar, aside.admin-sidebar, .admin-sidebar')
-    ].filter(Boolean);
+  function filterDataTablesByUnit(unitCode) {
+    const mainArea =
+      document.getElementById('admin-content') ||
+      document.querySelector('#adminPortal main, #admin-portal main, .admin-content, main');
+    if (!mainArea) return;
 
-    const seen = new Set();
-    containers.forEach((container) => {
-      if (seen.has(container)) return;
-      seen.add(container);
-
-      const items = container.querySelectorAll('li, a.nav-link, button.nav-link, a[onclick*="navigateAdmin"], button[onclick*="navigateAdmin"]');
-      items.forEach((item) => {
-        const target = item.tagName === 'LI' ? item : (item.closest('li') || item);
-        const link = item.tagName === 'LI'
-          ? item.querySelector('a, button') || item
-          : item;
-
-        if (!isAllowedMenuElement(link)) {
-          target.style.setProperty('display', 'none', 'important');
-          if (link !== target) link.style.setProperty('display', 'none', 'important');
-        } else {
-          target.style.removeProperty('display');
-          if (link !== target) link.style.removeProperty('display');
-        }
-      });
+    const rows = mainArea.querySelectorAll('table tbody tr');
+    rows.forEach((tr) => {
+      const txt = (tr.textContent || '').trim();
+      if (!txt || tr.querySelectorAll('td').length <= 1) return;
+      if (rowMatchesOtherUnit(txt, unitCode)) {
+        tr.style.setProperty('display', 'none', 'important');
+        tr.setAttribute('data-yb-hidden-unit', '1');
+      } else if (tr.getAttribute('data-yb-hidden-unit') === '1') {
+        tr.style.removeProperty('display');
+        tr.removeAttribute('data-yb-hidden-unit');
+      }
     });
   }
 
@@ -210,6 +202,8 @@
         lockSelectToUnit(el, unitCode);
       }
     });
+
+    filterDataTablesByUnit(unitCode);
 
     const titleEl = document.getElementById('admin-page-title');
     if (titleEl && !titleEl.querySelector('[data-yb-unit-badge]')) {
