@@ -490,17 +490,98 @@
       if (/ppdb|daftar|registr/i.test(formText)) {
         const triggerPersist = () => {
           try {
+            backupPPDBToLocal();
             if (typeof window.saveState === 'function') window.saveState();
             if (typeof window.persistState === 'function') window.persistState();
             if (typeof window.syncToSupabase === 'function') window.syncToSupabase(true);
             else if (typeof window.pushToSupabase === 'function') window.pushToSupabase(true);
             else if (typeof window.syncCloud === 'function') window.syncCloud(true);
+            else if (typeof window.syncToCloud === 'function') window.syncToCloud(true);
+            else if (typeof window.manualSync === 'function') window.manualSync(true);
           } catch (_) {}
         };
         setTimeout(triggerPersist, 250);
         setTimeout(triggerPersist, 1200);
       }
     }, true);
+
+    // Backup & pulihkan otomatis data PPDB dari localStorage agar tidak hilang saat F5
+    const PPDB_BACKUP_KEY = 'yabarro_ppdb_local_backup_v1';
+
+    function getPPDBArray() {
+      const s = window.state;
+      if (!s) return null;
+      if (Array.isArray(s.ppdb)) return s.ppdb;
+      if (Array.isArray(s.ppdbList)) return s.ppdbList;
+      if (Array.isArray(s.registrations)) return s.registrations;
+      return null;
+    }
+
+    function backupPPDBToLocal() {
+      try {
+        const arr = getPPDBArray();
+        if (!arr || !arr.length) return;
+        window.localStorage?.setItem(PPDB_BACKUP_KEY, JSON.stringify(arr));
+      } catch (_) {}
+    }
+
+    function restorePPDBFromLocal() {
+      try {
+        const raw = window.localStorage?.getItem(PPDB_BACKUP_KEY);
+        if (!raw) return;
+        const backup = JSON.parse(raw);
+        if (!Array.isArray(backup) || !backup.length) return;
+
+        const s = window.state;
+        if (!s) return;
+        const targetKey = Array.isArray(s.ppdb)
+          ? 'ppdb'
+          : Array.isArray(s.ppdbList)
+            ? 'ppdbList'
+            : Array.isArray(s.registrations)
+              ? 'registrations'
+              : null;
+        if (!targetKey) return;
+
+        const current = s[targetKey];
+        const existingKeys = new Set(
+          current.map((item) => String(item?.id || item?.regNo || item?.noReg || item?.nik || item?.nama || '').trim())
+        );
+
+        let added = 0;
+        backup.forEach((item) => {
+          const k = String(item?.id || item?.regNo || item?.noReg || item?.nik || item?.nama || '').trim();
+          if (k && !existingKeys.has(k)) {
+            current.push(item);
+            existingKeys.add(k);
+            added++;
+          }
+        });
+
+        if (added > 0 && typeof window.renderPPDBAdminRows === 'function') {
+          window.renderPPDBAdminRows();
+        }
+      } catch (_) {}
+    }
+
+    document.addEventListener('click', (ev) => {
+      const btn = ev.target && ev.target.closest ? ev.target.closest('button, input[type="submit"]') : null;
+      if (!btn) return;
+      const label = String(btn.textContent || btn.value || '').toLowerCase();
+      if (/kirim.*ppdb|daftar sekarang|kirim pendaftaran|simpan pendaftaran/.test(label)) {
+        setTimeout(() => {
+          backupPPDBToLocal();
+          try {
+            if (typeof window.syncToSupabase === 'function') window.syncToSupabase(true);
+            else if (typeof window.syncCloud === 'function') window.syncCloud(true);
+            else if (typeof window.syncToCloud === 'function') window.syncToCloud(true);
+          } catch (_) {}
+        }, 400);
+      }
+    }, true);
+
+    setTimeout(restorePPDBFromLocal, 800);
+    setTimeout(restorePPDBFromLocal, 2200);
     document.addEventListener('show.bs.modal', (ev) => {
       if (ev.target && ev.target.id === 'adminLoginModal') {
         clearAdminLoginForm();
