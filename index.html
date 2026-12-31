@@ -427,12 +427,14 @@
             <div class="yb-admin-main d-flex flex-column">
                 <header class="bg-white border-bottom px-4 py-3 d-flex justify-content-between align-items-center shadow-sm">
                     <h5 class="fw-bold mb-0" id="admin-page-title">Dashboard KPI</h5>
-                    <button onclick="closeAdminPortal()" class="btn btn-sm btn-primary rounded-pill px-3">
-                        <i class="bi bi-globe me-1"></i> Portal Publik
-                    </button>
-                    <button onclick="syncNowToCloud()" class="btn btn-sm btn-success rounded-pill px-3">
-                        <i class="bi bi-cloud-arrow-up me-1"></i> Sync Cloud
-                    </button>
+                    <div class="d-flex gap-2">
+                        <button onclick="closeAdminPortal()" class="btn btn-sm btn-primary rounded-pill px-3">
+                            <i class="bi bi-globe me-1"></i> Portal Publik
+                        </button>
+                        <button onclick="syncNowToCloud()" class="btn btn-sm btn-success rounded-pill px-3">
+                            <i class="bi bi-cloud-arrow-up me-1"></i> Sync Cloud
+                        </button>
+                    </div>
                 </header>
                 <main id="admin-content" class="p-4 flex-grow-1"></main>
             </div>
@@ -534,7 +536,7 @@
         async function restorePPDBInfoFromIDB() {
             try {
                 const db = await openPPDBFilesDB();
-                const fields = ['bannerImage', 'brochureFile', 'manualFormFile'];
+                const fields = ['bannerImage', 'brochureFile', 'manualFormFile', 'manualFormsByUnit'];
                 let changed = false;
                 for (const field of fields) {
                     const val = await new Promise((resolve) => {
@@ -616,19 +618,29 @@
             teacherDocs: [],
             teachers: [],
             ppdbList: [
-                { regNo: 'YB-2027-001', nim: '270001', pin: '482910', name: 'Ahmad Rizki Pratama', unit: 'MA', gender: 'L', path: 'Prestasi', status: 'Lulus seleksi', date: '2026-12-26', phone: '081234567890' },
-                { regNo: 'YB-2027-002', nim: '270002', pin: '739104', name: 'Siti Nurhaliza', unit: 'MTs', gender: 'P', path: 'Reguler', status: 'Menunggu verifikasi', date: '2026-12-27', phone: '085234567891' },
-                { regNo: 'YB-2027-003', nim: '270003', pin: '192837', name: 'Lalu Muhammad Iqbal', unit: 'PONPES', gender: 'L', path: 'Tahfidz', status: 'Terverifikasi', date: '2026-12-28', phone: '087834567892' },
-                { regNo: 'YB-2027-004', nim: '270004', pin: '554012', name: 'Baiq Aulia Rahma', unit: 'TK', gender: 'P', path: 'Reguler', status: 'Perlu perbaikan dokumen', date: '2026-12-29', phone: '081934567893' }
+                { regNo: 'YB-2027-001', nim: '27.MA.0001', pin: '482910', name: 'Ahmad Rizki Pratama', unit: 'MA', gender: 'L', path: 'Prestasi', status: 'Lulus seleksi', date: '2026-12-26', phone: '081234567890' },
+                { regNo: 'YB-2027-002', nim: '27.MTS.0001', pin: '739104', name: 'Siti Nurhaliza', unit: 'MTs', gender: 'P', path: 'Reguler', status: 'Menunggu verifikasi', date: '2026-12-27', phone: '085234567891' },
+                { regNo: 'YB-2027-003', nim: '27.PP.0001', pin: '192837', name: 'Lalu Muhammad Iqbal', unit: 'PONPES', gender: 'L', path: 'Tahfidz', status: 'Terverifikasi', date: '2026-12-28', phone: '087834567892' },
+                { regNo: 'YB-2027-004', nim: '27.TK.0001', pin: '554012', name: 'Baiq Aulia Rahma', unit: 'TK', gender: 'P', path: 'Reguler', status: 'Perlu perbaikan dokumen', date: '2026-12-29', phone: '081934567893' }
             ],
             ppdbInfo: {
                 bannerImage: '',
                 brochureFile: null,
-                manualFormFile: null
+                manualFormFile: null,
+                manualFormsByUnit: {}
             },
             ppdbCounter: 4,
             nimEntryYear: '27',
             nimLastSequence: 4,
+            unitNimConfig: {
+                TK: { year: '27', prefix: 'TK', lastSeq: 1 },
+                MTs: { year: '27', prefix: 'MTS', lastSeq: 1 },
+                MA: { year: '27', prefix: 'MA', lastSeq: 1 },
+                PONPES: { year: '27', prefix: 'PP', lastSeq: 1 },
+                DINIYAH: { year: '27', prefix: 'MD', lastSeq: 0 },
+                LKSA: { year: '27', prefix: 'LK', lastSeq: 0 },
+                TPQ: { year: '27', prefix: 'TPQ', lastSeq: 0 }
+            },
             navItems: [
                 { label: 'Beranda', route: 'beranda' },
                 { label: 'Profil & Visi Misi', route: 'profil' },
@@ -672,27 +684,24 @@
                 ppdbInfo: state.ppdbInfo,
                 ppdbCounter: state.ppdbCounter,
                 nimEntryYear: state.nimEntryYear,
-                nimLastSequence: state.nimLastSequence
+                nimLastSequence: state.nimLastSequence,
+                unitNimConfig: state.unitNimConfig
             };
         }
 
         function saveStateToStorage() {
             const payload = buildStatePayload();
             try {
-                // Simpan metadata ringan ke localStorage tanpa file besar ppdbInfo
-                // agar localStorage tidak pernah penuh/gagal simpan saat F5.
-                const lightPayload = { ...payload, ppdbInfo: { bannerImage: '', brochureFile: null, manualFormFile: null } };
+                const lightPayload = { ...payload, ppdbInfo: { bannerImage: '', brochureFile: null, manualFormFile: null, manualFormsByUnit: {} } };
                 localStorage.setItem(YB_STORAGE_KEY, JSON.stringify(lightPayload));
             } catch (err) {
                 console.warn('localStorage penuh, data tetap disimpan ke memori & disinkronkan ke Supabase:', err);
             }
-            // Langsung kirim ke Supabase secara otomatis tanpa harus klik Sync Cloud manual
             if (typeof window.queueAutoSyncToCloud === 'function') {
                 window.queueAutoSyncToCloud();
             }
         }
 
-        // Helper kompresi gambar otomatis agar ukuran kecil & selalu lolos simpan ke Supabase
         function compressImageFile(file, maxWidth = 1000, quality = 0.72) {
             return new Promise((resolve) => {
                 if (!file || !file.type.startsWith('image/')) {
@@ -741,6 +750,7 @@
                 if (typeof saved.ppdbCounter === 'number') state.ppdbCounter = saved.ppdbCounter;
                 if (saved.nimEntryYear) state.nimEntryYear = saved.nimEntryYear;
                 if (typeof saved.nimLastSequence === 'number') state.nimLastSequence = saved.nimLastSequence;
+                if (saved.unitNimConfig) state.unitNimConfig = { ...state.unitNimConfig, ...saved.unitNimConfig };
             } catch (err) {
                 console.warn('Gagal memuat state dari localStorage:', err);
             }
@@ -761,6 +771,11 @@
                 localStorage.removeItem(YB_ADMIN_SESSION_KEY);
                 saveViewState();
             } catch (err) {}
+        }
+
+        function handleGlobalSearch(e) {
+            e.preventDefault();
+            navigatePublic('berita');
         }
 
         function handlePPDBInfoUpload(e, field) {
@@ -848,7 +863,7 @@
             return new Blob([decodeURIComponent(base64)], { type: mime });
         }
 
-        function previewPPDBInfoFile(field) {
+        function previewPPDBInfoFile(field, unitCodeOverride = null) {
             const info = state.ppdbInfo || {};
             let title = 'Pratinjau Dokumen PPDB';
             let dataUrl = '';
@@ -865,12 +880,15 @@
                 mime = 'image/jpeg';
                 fileName = 'Banner-PPDB-2027.jpg';
             } else {
-                const fileObj = info[field];
+                const selectedUnit = unitCodeOverride || document.getElementById('ppdb-unit')?.value || 'TK';
+                const fileObj = (field === 'manualFormFile' && info.manualFormsByUnit?.[selectedUnit])
+                    ? info.manualFormsByUnit[selectedUnit]
+                    : info[field];
                 if (!fileObj || !fileObj.dataUrl) {
                     showToast('File belum tersedia di server/Admin.', 'warning');
                     return;
                 }
-                title = fileObj.name || (field === 'brochureFile' ? 'Brosur PPDB' : 'Formulir Manual PPDB');
+                title = fileObj.name || (field === 'brochureFile' ? 'Brosur PPDB' : `Formulir Manual PPDB (${selectedUnit})`);
                 dataUrl = fileObj.dataUrl;
                 mime = fileObj.type || (dataUrl.match(/^data:([^;]+);/)?.[1]) || 'application/octet-stream';
                 fileName = title;
@@ -950,15 +968,18 @@
             }
 
             if (dlBtn && !isBanner) {
-                dlBtn.onclick = () => downloadPPDBInfoFile(field);
+                dlBtn.onclick = () => downloadPPDBInfoFile(field, unitCodeOverride);
             }
 
             bootstrap.Modal.getOrCreateInstance(modalEl).show();
         }
 
-        function downloadPPDBInfoFile(field) {
+        function downloadPPDBInfoFile(field, unitCodeOverride = null) {
             const info = state.ppdbInfo || {};
-            const fileObj = info[field];
+            const selectedUnit = unitCodeOverride || document.getElementById('ppdb-unit')?.value || 'TK';
+            const fileObj = (field === 'manualFormFile' && info.manualFormsByUnit?.[selectedUnit])
+                ? info.manualFormsByUnit[selectedUnit]
+                : info[field];
             if (!fileObj || !fileObj.dataUrl) {
                 showToast('File belum tersedia di server/Admin.', 'warning');
                 return;
@@ -969,7 +990,7 @@
                     showToast('Format file tidak valid.', 'danger');
                     return;
                 }
-                const safeName = (fileObj.name || (field === 'brochureFile' ? 'Brosur-PPDB.pdf' : 'Formulir-Manual-PPDB.pdf')).replace(/[\\/:*?"<>|]+/g, '_');
+                const safeName = (fileObj.name || (field === 'brochureFile' ? 'Brosur-PPDB.pdf' : `Formulir-Manual-${selectedUnit}.pdf`)).replace(/[\\/:*?"<>|]+/g, '_');
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = url;
@@ -997,26 +1018,151 @@
             showToast('Banner syarat, brosur, dan formulir manual PPDB berhasil disimpan!');
         }
 
-        function generateNextPPDBNumbers() {
+        function generateNextPPDBNumbers(unitCode = null) {
+            const unit = unitCode || document.getElementById('ppdb-unit')?.value || state.units?.[0]?.code || 'TK';
+            const cfg = (state.unitNimConfig && state.unitNimConfig[unit]) || { year: state.nimEntryYear || '27', prefix: unit, lastSeq: 0 };
             const nextRegSeq = state.ppdbCounter + 1;
-            const nextNimSeq = state.nimLastSequence + 1;
-            const yearShort = String(state.nimEntryYear || '27').slice(-2);
+            const nextNimSeq = (Number(cfg.lastSeq) || 0) + 1;
+            const yearShort = String(cfg.year || state.nimEntryYear || '27').slice(-2);
+            const prefix = String(cfg.prefix || unit).toUpperCase().replace(/\s+/g, '');
             const regNo = `YB-20${yearShort}-${String(nextRegSeq).padStart(3, '0')}`;
-            const nim = `${yearShort}${String(nextNimSeq).padStart(4, '0')}`;
-            return { nextRegSeq, nextNimSeq, regNo, nim };
+            const nim = `${yearShort}.${prefix}.${String(nextNimSeq).padStart(4, '0')}`;
+            return { nextRegSeq, nextNimSeq, regNo, nim, unit, yearShort, prefix };
+        }
+
+        function onPPDBUnitChange(unitCode) {
+            const next = generateNextPPDBNumbers(unitCode);
+            const nimInput = document.getElementById('ppdb-nim');
+            const badge = document.getElementById('preview-nim-badge');
+            if (nimInput) nimInput.value = next.nim;
+            if (badge) badge.textContent = next.nim;
+            updateManualFormButtonLabel(unitCode);
+        }
+
+        function updateManualFormButtonLabel(unitCode) {
+            const btn = document.getElementById('ppdb-manual-form-btn');
+            if (!btn) return;
+            const info = state.ppdbInfo || {};
+            const unitFile = info.manualFormsByUnit?.[unitCode];
+            if (unitFile && unitFile.dataUrl) {
+                btn.innerHTML = `<i class="bi bi-eye me-1"></i> Formulir Manual ${unitCode} (${unitFile.name})`;
+                btn.onclick = () => previewPPDBInfoFile('manualFormFile', unitCode);
+            } else if (info.manualFormFile && info.manualFormFile.dataUrl) {
+                btn.innerHTML = `<i class="bi bi-eye me-1"></i> Formulir Manual PPDB (${info.manualFormFile.name})`;
+                btn.onclick = () => previewPPDBInfoFile('manualFormFile', unitCode);
+            } else {
+                btn.innerHTML = `<i class="bi bi-file-earmark-text me-1"></i> Formulir Manual PPDB (Cek Dokumen)`;
+                btn.onclick = () => navigatePublic('dokumen');
+            }
+        }
+
+        function handlePPDBManualFormByUnitUpload(e) {
+            const file = e.target.files[0];
+            const unit = document.getElementById('cfg-manual-unit')?.value;
+            if (!file || !unit) return;
+            if (file.size > 12 * 1024 * 1024) {
+                showToast('Ukuran file maksimal 12 MB.', 'danger');
+                e.target.value = '';
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = async ev => {
+                if (!state.ppdbInfo.manualFormsByUnit) state.ppdbInfo.manualFormsByUnit = {};
+                state.ppdbInfo.manualFormsByUnit[unit] = {
+                    name: file.name,
+                    type: file.type || 'application/octet-stream',
+                    dataUrl: ev.target.result
+                };
+                await savePPDBInfoToIDB('manualFormsByUnit', state.ppdbInfo.manualFormsByUnit);
+                showToast(`Formulir manual khusus ${unit} (${file.name}) berhasil tersimpan!`);
+                navigateAdmin('ppdb_admin');
+                if (typeof window.queueAutoSyncToCloud === 'function') window.queueAutoSyncToCloud();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function removePPDBManualFormByUnit(unit) {
+            if (!state.ppdbInfo.manualFormsByUnit) return;
+            delete state.ppdbInfo.manualFormsByUnit[unit];
+            await savePPDBInfoToIDB('manualFormsByUnit', state.ppdbInfo.manualFormsByUnit);
+            showToast(`Formulir khusus ${unit} dihapus.`, 'warning');
+            navigateAdmin('ppdb_admin');
+        }
+
+        async function loadWilayahProvinsi() {
+            const provEl = document.getElementById('ppdb-provinsi');
+            if (!provEl) return;
+            try {
+                const res = await fetch('https://www.emsifa.com/api-wilayah-indonesia/api/provinces.json');
+                const data = await res.json();
+                provEl.innerHTML = '<option value="">-- Pilih Provinsi --</option>' +
+                    data.map(p => `<option value="${p.id}" data-name="${p.name}">${p.name}</option>`).join('');
+            } catch {
+                provEl.innerHTML = '<option value="">-- Pilih Provinsi --</option><option value="52" data-name="NUSA TENGGARA BARAT">NUSA TENGGARA BARAT</option><option value="35" data-name="JAWA TIMUR">JAWA TIMUR</option><option value="32" data-name="JAWA BARAT">JAWA BARAT</option>';
+            }
+        }
+
+        async function onProvinsiChange(provId) {
+            const kabEl = document.getElementById('ppdb-kabupaten');
+            const kecEl = document.getElementById('ppdb-kecamatan');
+            const desaEl = document.getElementById('ppdb-desa');
+            if (kecEl) kecEl.innerHTML = '<option value="">-- Pilih Kecamatan --</option>';
+            if (desaEl) desaEl.innerHTML = '<option value="">-- Pilih Desa/Kelurahan --</option>';
+            if (!kabEl || !provId) return;
+            kabEl.innerHTML = '<option value="">Memuat...</option>';
+            try {
+                const res = await fetch(`https://www.emsifa.com/api-wilayah-indonesia/api/regencies/${provId}.json`);
+                const data = await res.json();
+                kabEl.innerHTML = '<option value="">-- Pilih Kabupaten/Kota --</option>' +
+                    data.map(k => `<option value="${k.id}" data-name="${k.name}">${k.name}</option>`).join('');
+            } catch {
+                kabEl.innerHTML = '<option value="">Gagal memuat</option>';
+            }
+        }
+
+        async function onKabupatenChange(kabId) {
+            const kecEl = document.getElementById('ppdb-kecamatan');
+            const desaEl = document.getElementById('ppdb-desa');
+            if (desaEl) desaEl.innerHTML = '<option value="">-- Pilih Desa/Kelurahan --</option>';
+            if (!kecEl || !kabId) return;
+            kecEl.innerHTML = '<option value="">Memuat...</option>';
+            try {
+                const res = await fetch(`https://www.emsifa.com/api-wilayah-indonesia/api/districts/${kabId}.json`);
+                const data = await res.json();
+                kecEl.innerHTML = '<option value="">-- Pilih Kecamatan --</option>' +
+                    data.map(k => `<option value="${k.id}" data-name="${k.name}">${k.name}</option>`).join('');
+            } catch {
+                kecEl.innerHTML = '<option value="">Gagal memuat</option>';
+            }
+        }
+
+        async function onKecamatanChange(kecId) {
+            const desaEl = document.getElementById('ppdb-desa');
+            if (!desaEl || !kecId) return;
+            desaEl.innerHTML = '<option value="">Memuat...</option>';
+            try {
+                const res = await fetch(`https://www.emsifa.com/api-wilayah-indonesia/api/villages/${kecId}.json`);
+                const data = await res.json();
+                desaEl.innerHTML = '<option value="">-- Pilih Desa/Kelurahan --</option>' +
+                    data.map(d => `<option value="${d.id}" data-name="${d.name}">${d.name}</option>`).join('');
+            } catch {
+                desaEl.innerHTML = '<option value="">Gagal memuat</option>';
+            }
         }
 
         function saveNimArchiveSetting(e) {
             e.preventDefault();
+            const unit = document.getElementById('cfg-nim-unit').value;
             const yr = String(document.getElementById('cfg-nim-year').value || '27').replace(/[^0-9]/g, '').slice(-2);
+            const prefix = String(document.getElementById('cfg-nim-prefix').value || unit).toUpperCase().replace(/[^A-Z0-9]/g, '');
             const lastSeq = parseInt(document.getElementById('cfg-nim-last-seq').value, 10);
             if (!yr || yr.length !== 2) { showToast('Tahun masuk harus 2 digit angka (contoh: 27)!', 'danger'); return; }
             if (isNaN(lastSeq) || lastSeq < 0) { showToast('Nomor urut terakhir tidak valid!', 'danger'); return; }
-            state.nimEntryYear = yr;
-            state.nimLastSequence = lastSeq;
+            if (!state.unitNimConfig) state.unitNimConfig = {};
+            state.unitNimConfig[unit] = { year: yr, prefix, lastSeq };
             saveStateToStorage();
-            const next = generateNextPPDBNumbers();
-            showToast(`Pengaturan NIM disimpan! Pendaftar baru berikutnya otomatis mendapat NIM: ${next.nim}`);
+            const next = generateNextPPDBNumbers(unit);
+            showToast(`Arsip NIM ${unit} disimpan! Pendaftar ${unit} berikutnya: ${next.nim}`);
             navigateAdmin('ppdb_admin');
         }
 
@@ -1521,7 +1667,7 @@
                                                 <i class="bi bi-1-circle-fill me-1"></i> Pilihan Pendaftaran &amp; NIM
                                             </div>
                                             <div class="row g-3">
-                                                <div class="col-md-6"><label class="form-label small fw-semibold">Unit Lembaga *</label><select id="ppdb-unit" class="form-select form-select-sm">${state.units.map(u => `<option value="${u.code}">${u.name} (${u.code})</option>`).join('')}</select></div>
+                                                <div class="col-md-6"><label class="form-label small fw-semibold">Unit Lembaga *</label><select id="ppdb-unit" class="form-select form-select-sm" onchange="onPPDBUnitChange(this.value)">${state.units.map(u => `<option value="${u.code}">${u.name} (${u.code})</option>`).join('')}</select></div>
                                                 <div class="col-md-6"><label class="form-label small fw-semibold">Jalur *</label><select id="ppdb-path" class="form-select form-select-sm"><option value="Reguler">Reguler</option><option value="Prestasi">Prestasi</option><option value="Tahfidz">Tahfidz</option><option value="Afirmasi">Afirmasi</option></select></div>
                                                 <div class="col-md-6"><label class="form-label small fw-semibold">Jenis Pendaftaran</label><select id="ppdb-reg-type" class="form-select form-select-sm"><option value="Siswa Baru">Siswa Baru</option><option value="Pindahan">Pindahan</option></select></div>
                                                 <div class="col-md-6"><label class="form-label small fw-semibold">Program Asrama</label><select id="ppdb-program" class="form-select form-select-sm"><option value="Non-Mukim">Non-Mukim</option><option value="Mukim">Mukim (Asrama)</option></select></div>
@@ -1546,6 +1692,10 @@
                                                 <div class="col-md-4"><label class="form-label small fw-semibold">Tempat Lahir</label><input type="text" id="ppdb-pob" class="form-control form-control-sm"></div>
                                                 <div class="col-md-4"><label class="form-label small fw-semibold">Tanggal Lahir</label><input type="date" id="ppdb-dob" class="form-control form-control-sm"></div>
                                                 <div class="col-md-4"><label class="form-label small fw-semibold">No. WA / HP *</label><input type="text" id="ppdb-phone" class="form-control form-control-sm" oninput="enforceNumericOnly(this,15,'err-hp')" required><div id="err-hp" class="text-danger small d-none"></div></div>
+                                                <div class="col-md-6"><label class="form-label small fw-semibold">Provinsi</label><select id="ppdb-provinsi" class="form-select form-select-sm" onchange="onProvinsiChange(this.value)"><option value="">Memuat provinsi...</option></select></div>
+                                                <div class="col-md-6"><label class="form-label small fw-semibold">Kabupaten / Kota</label><select id="ppdb-kabupaten" class="form-select form-select-sm" onchange="onKabupatenChange(this.value)"><option value="">-- Pilih Kabupaten/Kota --</option></select></div>
+                                                <div class="col-md-6"><label class="form-label small fw-semibold">Kecamatan</label><select id="ppdb-kecamatan" class="form-select form-select-sm" onchange="onKecamatanChange(this.value)"><option value="">-- Pilih Kecamatan --</option></select></div>
+                                                <div class="col-md-6"><label class="form-label small fw-semibold">Desa / Kelurahan</label><select id="ppdb-desa" class="form-select form-select-sm"><option value="">-- Pilih Desa/Kelurahan --</option></select></div>
                                                 <div class="col-md-6"><label class="form-label small fw-semibold">Alamat Lengkap</label><input type="text" id="ppdb-address" class="form-control form-control-sm"></div>
                                                 <div class="col-md-6"><label class="form-label small fw-semibold">Sekolah Asal</label><input type="text" id="ppdb-prev-school" class="form-control form-control-sm"></div>
                                             </div>
@@ -1560,7 +1710,9 @@
                                             </div>
                                             <div class="row g-3">
                                                 <div class="col-md-6"><label class="form-label small fw-semibold">Nama Ayah</label><input type="text" id="ppdb-father-name" class="form-control form-control-sm"></div>
+                                                <div class="col-md-6"><label class="form-label small fw-semibold">NIK Ayah (16 Digit)</label><input type="text" id="ppdb-father-nik" class="form-control form-control-sm" oninput="enforceNumericOnly(this,16,'err-father-nik')" placeholder="16 digit NIK Ayah"><div id="err-father-nik" class="text-danger small d-none"></div></div>
                                                 <div class="col-md-6"><label class="form-label small fw-semibold">Nama Ibu</label><input type="text" id="ppdb-mother-name" class="form-control form-control-sm"></div>
+                                                <div class="col-md-6"><label class="form-label small fw-semibold">NIK Ibu (16 Digit)</label><input type="text" id="ppdb-mother-nik" class="form-control form-control-sm" oninput="enforceNumericOnly(this,16,'err-mother-nik')" placeholder="16 digit NIK Ibu"><div id="err-mother-nik" class="text-danger small d-none"></div></div>
                                                 <div class="col-md-6"><label class="form-label small fw-semibold">Penghasilan Orang Tua</label><select id="ppdb-income" class="form-select form-select-sm"><option value="< Rp 1.500.000">&lt; Rp 1.500.000</option><option value="Rp 1.500.000 - 3.000.000">Rp 1.500.000 - 3.000.000</option><option value="> Rp 3.000.000">&gt; Rp 3.000.000</option></select></div>
                                                 <div class="col-md-6"><label class="form-label small fw-semibold">Nama Wali (Opsional)</label><input type="text" id="ppdb-guardian-name" class="form-control form-control-sm"></div>
                                             </div>
@@ -1618,15 +1770,9 @@
                                             <i class="bi bi-file-earmark-pdf me-1"></i> Brosur PPDB (Cek Dokumen)
                                         </button>
                                     `}
-                                    ${info.manualFormFile && info.manualFormFile.dataUrl ? `
-                                        <button type="button" onclick="previewPPDBInfoFile('manualFormFile')" class="btn btn-sm btn-outline-primary rounded-pill px-3 text-start text-truncate fw-semibold">
-                                            <i class="bi bi-eye me-1"></i> Formulir Manual PPDB (${info.manualFormFile.name})
-                                        </button>
-                                    ` : `
-                                        <button type="button" onclick="navigatePublic('dokumen')" class="btn btn-sm btn-outline-primary rounded-pill px-3 text-start">
-                                            <i class="bi bi-file-earmark-text me-1"></i> Formulir Manual PPDB (Cek Dokumen)
-                                        </button>
-                                    `}
+                                    <button type="button" id="ppdb-manual-form-btn" onclick="previewPPDBInfoFile('manualFormFile')" class="btn btn-sm btn-outline-primary rounded-pill px-3 text-start text-truncate fw-semibold">
+                                        <i class="bi bi-eye me-1"></i> Formulir Manual PPDB
+                                    </button>
                                 </div>
                             </div>
 
@@ -1648,6 +1794,8 @@
                     </div>
                 </div>
             `;
+            loadWilayahProvinsi();
+            updateManualFormButtonLabel(document.getElementById('ppdb-unit')?.value || state.units?.[0]?.code || 'TK');
         }
 
         function renderGuruPublic(el, unitFilter = 'ALL') {
@@ -1842,9 +1990,19 @@
             const dob = document.getElementById('ppdb-dob').value;
             const phone = document.getElementById('ppdb-phone').value.trim();
             const address = document.getElementById('ppdb-address').value.trim();
+            const provinsiEl = document.getElementById('ppdb-provinsi');
+            const kabEl = document.getElementById('ppdb-kabupaten');
+            const kecEl = document.getElementById('ppdb-kecamatan');
+            const desaEl = document.getElementById('ppdb-desa');
+            const provinsi = provinsiEl?.selectedOptions?.[0]?.dataset?.name || '';
+            const kabupaten = kabEl?.selectedOptions?.[0]?.dataset?.name || '';
+            const kecamatan = kecEl?.selectedOptions?.[0]?.dataset?.name || '';
+            const desa = desaEl?.selectedOptions?.[0]?.dataset?.name || '';
             const prevSchool = document.getElementById('ppdb-prev-school').value.trim();
             const fatherName = document.getElementById('ppdb-father-name').value.trim();
+            const fatherNik = (document.getElementById('ppdb-father-nik')?.value || '').trim();
             const motherName = document.getElementById('ppdb-mother-name').value.trim();
+            const motherNik = (document.getElementById('ppdb-mother-nik')?.value || '').trim();
             const income = document.getElementById('ppdb-income').value;
             const guardianName = document.getElementById('ppdb-guardian-name').value.trim();
 
@@ -1860,21 +2018,23 @@
                 readFileAsDataURL('ppdb-file-extra')
             ]);
 
-            const gen = generateNextPPDBNumbers();
+            const gen = generateNextPPDBNumbers(unit);
             state.ppdbCounter = gen.nextRegSeq;
             let finalNim = gen.nim;
             if (prevNim) {
                 finalNim = prevNim;
             } else {
-                state.nimLastSequence = gen.nextNimSeq;
+                if (!state.unitNimConfig) state.unitNimConfig = {};
+                if (!state.unitNimConfig[unit]) state.unitNimConfig[unit] = { year: gen.yearShort, prefix: gen.prefix, lastSeq: 0 };
+                state.unitNimConfig[unit].lastSeq = gen.nextNimSeq;
             }
             const pin = String(Math.floor(100000 + Math.random() * 900000));
             const today = new Date().toISOString().slice(0, 10);
 
             state.ppdbList.unshift({
                 regNo: gen.regNo, nim: finalNim, prevNim, pin, name, unit, gender, path, regType, program,
-                nik, nisn, kk, pob, dob, phone, address, prevSchool,
-                fatherName, motherName, income, guardianName,
+                nik, nisn, kk, pob, dob, phone, address, provinsi, kabupaten, kecamatan, desa, prevSchool,
+                fatherName, fatherNik, motherName, motherNik, income, guardianName,
                 files: { photo: photoFile, kk: kkFile, akta: aktaFile, ijazah: ijazahFile, extra: extraFile },
                 status: 'Menunggu verifikasi',
                 notes: '',
@@ -1895,12 +2055,12 @@
                 </div>
             `;
             e.target.reset();
-            const after = generateNextPPDBNumbers();
+            const after = generateNextPPDBNumbers(unit);
             const nimInput = document.getElementById('ppdb-nim');
             const regPreview = document.getElementById('ppdb-reg-preview');
             const badge = document.getElementById('preview-nim-badge');
             if (nimInput) nimInput.value = after.nim;
-            if (regPreview) regPreview.value = after.regNo;
+            if (regPreview) regPreview.textContent = after.regNo;
             if (badge) badge.textContent = after.nim;
             showToast(`Pendaftaran ${name} berhasil! NIM: ${finalNim}`);
         }
@@ -2491,25 +2651,37 @@
                     </div>
                 `;
             } else if (route === 'ppdb_admin') {
-                const nextNimPreview = generateNextPPDBNumbers().nim;
+                const selectedCfgUnit = state.units?.[0]?.code || 'TK';
+                const uCfg = (state.unitNimConfig && state.unitNimConfig[selectedCfgUnit]) || { year: '27', prefix: selectedCfgUnit, lastSeq: 0 };
+                const nextNimPreview = generateNextPPDBNumbers(selectedCfgUnit).nim;
                 title.textContent = 'Manajemen & Verifikasi PPDB Online';
                 el.innerHTML = `
                     <div class="yb-card p-3 bg-success bg-opacity-10 border-success border-opacity-25 mb-3">
                         <form onsubmit="saveNimArchiveSetting(event)" class="row g-2 align-items-end">
-                            <div class="col-md-4">
-                                <div class="small fw-bold text-success"><i class="bi bi-journal-bookmark-fill me-1"></i>Pengaturan NIM Berkelanjutan (Arsip Madrasah)</div>
-                                <div class="text-muted" style="font-size:0.75rem;">Format: 2 digit Tahun + 4 digit Urut &rarr; Berikutnya: <strong class="text-success">${nextNimPreview}</strong></div>
+                            <div class="col-md-3">
+                                <div class="small fw-bold text-success"><i class="bi bi-journal-bookmark-fill me-1"></i>Arsip NIM per Lembaga</div>
+                                <div class="text-muted" style="font-size:0.75rem;">Preview: <strong class="text-success" id="cfg-nim-preview">${nextNimPreview}</strong></div>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label small fw-semibold mb-0">Unit Lembaga</label>
+                                <select id="cfg-nim-unit" class="form-select form-select-sm" onchange="const c=state.unitNimConfig[this.value]||{year:'27',prefix:this.value,lastSeq:0};document.getElementById('cfg-nim-year').value=c.year;document.getElementById('cfg-nim-prefix').value=c.prefix;document.getElementById('cfg-nim-last-seq').value=c.lastSeq;document.getElementById('cfg-nim-preview').textContent=generateNextPPDBNumbers(this.value).nim;">
+                                    ${state.units.map(u => `<option value="${u.code}">${u.code}</option>`).join('')}
+                                </select>
                             </div>
                             <div class="col-md-2">
                                 <label class="form-label small fw-semibold mb-0">Tahun (2 digit)</label>
-                                <input type="text" id="cfg-nim-year" class="form-control form-control-sm" maxlength="2" value="${state.nimEntryYear}" required>
+                                <input type="text" id="cfg-nim-year" class="form-control form-control-sm" maxlength="2" value="${uCfg.year}" required>
                             </div>
-                            <div class="col-md-3">
-                                <label class="form-label small fw-semibold mb-0">Nomor Urut Terakhir Arsip NIM</label>
-                                <input type="number" id="cfg-nim-last-seq" class="form-control form-control-sm" min="0" value="${state.nimLastSequence}" required>
+                            <div class="col-md-2">
+                                <label class="form-label small fw-semibold mb-0">Kode Prefix</label>
+                                <input type="text" id="cfg-nim-prefix" class="form-control form-control-sm" value="${uCfg.prefix}" required>
                             </div>
-                            <div class="col-md-3">
-                                <button type="submit" class="btn btn-success btn-sm rounded-pill w-100 fw-semibold">Simpan Urutan NIM</button>
+                            <div class="col-md-1">
+                                <label class="form-label small fw-semibold mb-0">Urut</label>
+                                <input type="number" id="cfg-nim-last-seq" class="form-control form-control-sm" min="0" value="${uCfg.lastSeq}" required>
+                            </div>
+                            <div class="col-md-2">
+                                <button type="submit" class="btn btn-success btn-sm rounded-pill w-100 fw-semibold">Simpan</button>
                             </div>
                         </form>
                     </div>
@@ -2533,9 +2705,27 @@
                                 ${state.ppdbInfo.brochureFile ? `<div class="d-flex justify-content-between align-items-center mt-1"><span class="badge bg-success-subtle text-success text-truncate" style="max-width:160px;">${state.ppdbInfo.brochureFile.name}</span><button type="button" onclick="removePPDBInfoFile('brochureFile')" class="btn btn-link btn-sm text-danger p-0">Hapus</button></div>` : `<div class="small text-muted mt-1">Belum ada brosur.</div>`}
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label small fw-semibold mb-1">File Formulir Manual (PDF/DOCX)</label>
+                                <label class="form-label small fw-semibold mb-1">File Formulir Manual Default (PDF/DOCX)</label>
                                 <input type="file" accept=".pdf,.doc,.docx,image/*" class="form-control form-control-sm" onchange="handlePPDBInfoUpload(event, 'manualFormFile')">
                                 ${state.ppdbInfo.manualFormFile ? `<div class="d-flex justify-content-between align-items-center mt-1"><span class="badge bg-success-subtle text-success text-truncate" style="max-width:160px;">${state.ppdbInfo.manualFormFile.name}</span><button type="button" onclick="removePPDBInfoFile('manualFormFile')" class="btn btn-link btn-sm text-danger p-0">Hapus</button></div>` : `<div class="small text-muted mt-1">Belum ada formulir manual.</div>`}
+                            </div>
+                            <div class="col-12 border-top pt-2 mt-2">
+                                <div class="row g-2 align-items-end">
+                                    <div class="col-md-3">
+                                        <label class="form-label small fw-semibold mb-1">Formulir Manual Khusus per Lembaga</label>
+                                        <select id="cfg-manual-unit" class="form-select form-select-sm">
+                                            ${state.units.map(u => `<option value="${u.code}">${u.name} (${u.code})</option>`).join('')}
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <input type="file" accept=".pdf,.doc,.docx,image/*" class="form-control form-control-sm" onchange="handlePPDBManualFormByUnitUpload(event)">
+                                    </div>
+                                    <div class="col-md-5 small">
+                                        ${Object.keys(state.ppdbInfo.manualFormsByUnit || {}).length > 0
+                                            ? Object.entries(state.ppdbInfo.manualFormsByUnit).map(([u, f]) => `<span class="badge bg-primary-subtle text-primary me-1 mb-1">${u}: ${f.name} <a href="javascript:void(0)" onclick="removePPDBManualFormByUnit('${u}')" class="text-danger ms-1 text-decoration-none">&times;</a></span>`).join('')
+                                            : '<span class="text-muted">Belum ada formulir khusus per lembaga.</span>'}
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -2925,10 +3115,10 @@ ON CONFLICT (id) DO NOTHING;</div>
                             <tr><th class="bg-light">No. Kartu Keluarga (KK)</th><td>${p.kk || '-'}</td></tr>
                             <tr><th class="bg-light">Tempat, Tanggal Lahir</th><td>${p.pob || '-'}, ${p.dob || '-'}</td></tr>
                             <tr><th class="bg-light">Jenis Kelamin / No. WA</th><td>${p.gender} / ${p.phone || '-'}</td></tr>
-                            <tr><th class="bg-light">Alamat Lengkap</th><td>${p.address || '-'}</td></tr>
+                            <tr><th class="bg-light">Alamat Lengkap</th><td>${p.address || '-'} ${p.desa || p.kecamatan || p.kabupaten || p.provinsi ? `<br><span class="text-muted">${[p.desa, p.kecamatan, p.kabupaten, p.provinsi].filter(Boolean).join(', ')}</span>` : ''}</td></tr>
                             <tr><th class="bg-light">Sekolah Asal</th><td>${p.prevSchool || '-'}</td></tr>
-                            <tr><th class="bg-light">Nama Ayah Kandung</th><td>${p.fatherName || '-'}</td></tr>
-                            <tr><th class="bg-light">Nama Ibu Kandung</th><td>${p.motherName || '-'}</td></tr>
+                            <tr><th class="bg-light">Nama / NIK Ayah Kandung</th><td>${p.fatherName || '-'} ${p.fatherNik ? `(NIK: ${p.fatherNik})` : ''}</td></tr>
+                            <tr><th class="bg-light">Nama / NIK Ibu Kandung</th><td>${p.motherName || '-'} ${p.motherNik ? `(NIK: ${p.motherNik})` : ''}</td></tr>
                             <tr><th class="bg-light">Penghasilan Orang Tua</th><td>${p.income || '-'}</td></tr>
                             <tr><th class="bg-light">Nama Wali</th><td>${p.guardianName || '-'}</td></tr>
                         </tbody>
@@ -2952,11 +3142,12 @@ ON CONFLICT (id) DO NOTHING;</div>
         }
 
         function exportPPDBCSV() {
-            const header = ['No_Reg', 'NIM', 'PIN', 'Nama_Lengkap', 'NIK', 'NISN', 'No_KK', 'Unit', 'Jalur', 'Jenis', 'Program', 'JK', 'No_WA', 'Alamat', 'Asal_Sekolah', 'Nama_Ayah', 'Nama_Ibu', 'Penghasilan', 'Status', 'Catatan_Panitia', 'Tanggal'];
+            const header = ['No_Reg', 'NIM', 'PIN', 'Nama_Lengkap', 'NIK', 'NISN', 'No_KK', 'Unit', 'Jalur', 'Jenis', 'Program', 'JK', 'No_WA', 'Alamat', 'Desa', 'Kecamatan', 'Kabupaten', 'Provinsi', 'Asal_Sekolah', 'Nama_Ayah', 'NIK_Ayah', 'Nama_Ibu', 'NIK_Ibu', 'Penghasilan', 'Status', 'Catatan_Panitia', 'Tanggal'];
             const rows = state.ppdbList.map(p => [
                 p.regNo, p.nim || '', p.pin, p.name, p.nik || '', p.nisn || '', p.kk || '', p.unit, p.path,
                 p.regType || 'Siswa Baru', p.program || 'Non-Mukim', p.gender, p.phone || '',
-                p.address || '', p.prevSchool || '', p.fatherName || '', p.motherName || '',
+                p.address || '', p.desa || '', p.kecamatan || '', p.kabupaten || '', p.provinsi || '',
+                p.prevSchool || '', p.fatherName || '', p.fatherNik || '', p.motherName || '', p.motherNik || '',
                 p.income || '', p.status, p.notes || '', p.date
             ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(';'));
             const csv = '\uFEFF' + [header.join(';'), ...rows].join('\n');
@@ -3159,7 +3350,6 @@ ON CONFLICT (id) DO NOTHING;</div>
                 if (rawView) savedView = JSON.parse(rawView);
             } catch (err) {}
 
-            // Selalu pulihkan sesi login admin selama user belum klik Logout
             let hasSession = false;
             try {
                 const rawSession = localStorage.getItem(YB_ADMIN_SESSION_KEY);
@@ -3196,7 +3386,6 @@ ON CONFLICT (id) DO NOTHING;</div>
 
         async function pullRemoteStateFallback(rerenderPublic = true) {
             try {
-                // Pastikan file ppdbInfo dari IndexedDB sudah selalu diprioritaskan
                 await restorePPDBInfoFromIDB();
                 const localPPDBBackup = { ...(state.ppdbInfo || {}) };
                 if (window.YB_SUPABASE_SYNC && typeof window.YB_SUPABASE_SYNC.pullRemoteState === 'function') {
@@ -3206,7 +3395,8 @@ ON CONFLICT (id) DO NOTHING;</div>
                         state.ppdbInfo = {
                             bannerImage: localPPDBBackup.bannerImage || state.ppdbInfo.bannerImage || '',
                             brochureFile: localPPDBBackup.brochureFile || state.ppdbInfo.brochureFile || null,
-                            manualFormFile: localPPDBBackup.manualFormFile || state.ppdbInfo.manualFormFile || null
+                            manualFormFile: localPPDBBackup.manualFormFile || state.ppdbInfo.manualFormFile || null,
+                            manualFormsByUnit: localPPDBBackup.manualFormsByUnit || state.ppdbInfo.manualFormsByUnit || {}
                         };
                         syncIdentityUI();
                         if (rerenderPublic) navigatePublic(state.publicRoute || 'beranda');
@@ -3227,9 +3417,10 @@ ON CONFLICT (id) DO NOTHING;</div>
                     const mergedInfo = {
                         bannerImage: localPPDBBackup.bannerImage || (remotePayload.ppdbInfo && remotePayload.ppdbInfo.bannerImage) || '',
                         brochureFile: localPPDBBackup.brochureFile || (remotePayload.ppdbInfo && remotePayload.ppdbInfo.brochureFile) || null,
-                        manualFormFile: localPPDBBackup.manualFormFile || (remotePayload.ppdbInfo && remotePayload.ppdbInfo.manualFormFile) || null
+                        manualFormFile: localPPDBBackup.manualFormFile || (remotePayload.ppdbInfo && remotePayload.ppdbInfo.manualFormFile) || null,
+                        manualFormsByUnit: localPPDBBackup.manualFormsByUnit || (remotePayload.ppdbInfo && remotePayload.ppdbInfo.manualFormsByUnit) || {}
                     };
-                    localStorage.setItem(YB_STORAGE_KEY, JSON.stringify({ ...remotePayload, ppdbInfo: { bannerImage: '', brochureFile: null, manualFormFile: null } }));
+                    localStorage.setItem(YB_STORAGE_KEY, JSON.stringify({ ...remotePayload, ppdbInfo: { bannerImage: '', brochureFile: null, manualFormFile: null, manualFormsByUnit: {} } }));
                     loadStateFromStorage();
                     state.ppdbInfo = mergedInfo;
                     syncIdentityUI();
@@ -3240,7 +3431,6 @@ ON CONFLICT (id) DO NOTHING;</div>
             }
         }
 
-        // Ekspos fungsi & state agar js/supabase-sync.js dapat menarik & me-render ulang data multi-device
         window.state = state;
         window.loadStateFromStorage = loadStateFromStorage;
         window.saveStateToStorage = saveStateToStorage;
@@ -3255,13 +3445,12 @@ ON CONFLICT (id) DO NOTHING;</div>
                 }
             }, 150);
         };
-        // Opsional: isi jika ingin fallback langsung di index.html (tetap utamakan js/config.js)
+
         window.YB_SUPABASE_CONFIG = {
             SUPABASE_URL: 'https://qkpxrlglfetlqgyxlzfg.supabase.co',
             SUPABASE_ANON_KEY: 'sb_publishable_kpjcBDvYMQQLHhiArkISiA_vSXeYhPY'
         };
 
-        // Fallback Supabase Auth langsung di index.html (agar jalan walau hanya upload 1 file index.html)
         if (!window.YB_SUPABASE_SYNC) {
             const _YB_AUTH_KEY = 'yabarro_sb_auth_v1';
             const _getCfg = () => {
@@ -3342,7 +3531,7 @@ ON CONFLICT (id) DO NOTHING;</div>
         window.syncNowToCloud = async function (silent = false) {
             const payload = buildStatePayload();
             try {
-                localStorage.setItem(YB_STORAGE_KEY, JSON.stringify(payload));
+                localStorage.setItem(YB_STORAGE_KEY, JSON.stringify({ ...payload, ppdbInfo: { bannerImage: '', brochureFile: null, manualFormFile: null, manualFormsByUnit: {} } }));
             } catch (err) {}
 
             if (window.YB_SUPABASE_SYNC && typeof window.YB_SUPABASE_SYNC.pushLocalState === 'function') {
@@ -3357,7 +3546,6 @@ ON CONFLICT (id) DO NOTHING;</div>
                 return;
             }
 
-            // Fallback jika modul ES (js/supabase-sync.js) gagal termuat di hosting/path tertentu
             try {
                 const cfg = window.YB_SUPABASE_CONFIG || {};
                 const url = String(cfg.SUPABASE_URL || '').replace(/\/+$/, '');
