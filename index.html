@@ -2252,7 +2252,7 @@
 
             const uploadedFiles = { photo: photoFile, kk: kkFile, akta: aktaFile, ijazah: ijazahFile, extra: extraFile };
             await saveStudentPPDBFilesToIDB(gen.regNo, uploadedFiles);
-            const newRegistration = {
+            const newEntry = {
                 regNo: gen.regNo, nim: finalNim, prevNim, pin, name, unit, gender, path, regType, program,
                 nik, nisn, kk, pob, dob, phone, address, provinsi, kabupaten, kecamatan, desa, prevSchool,
                 fatherName, fatherNik, motherName, motherNik, income, guardianName,
@@ -2261,10 +2261,16 @@
                 notes: '',
                 date: today
             };
-            state.ppdbList.unshift(newRegistration);
+            state.ppdbList.unshift(newEntry);
             saveStateToStorage();
-            if (typeof window.queuePPDBRegistrationSync === 'function') {
-                window.queuePPDBRegistrationSync(newRegistration);
+            const cloudOk = await submitPPDBToCloudDirect(newEntry);
+            if (!cloudOk) {
+                try {
+                    const qKey = 'yabarro_ppdb_pending_queue_v1';
+                    const q = JSON.parse(localStorage.getItem(qKey) || '[]');
+                    q.push(sanitizePPDBListForStorage([newEntry])[0]);
+                    localStorage.setItem(qKey, JSON.stringify(q));
+                } catch {}
             }
 
             document.getElementById('ppdb-result-box').innerHTML = `
@@ -2314,7 +2320,7 @@
                         ${kopLogo ? `<img src="${kopLogo}" alt="Logo ${kopTitle}" style="height:56px;object-fit:contain;margin-bottom:6px;">` : ''}
                         <h2 style="margin:0;font-size:19px;font-weight:700;color:#065f46;text-transform:uppercase;">${yayasanName}</h2>
                         ${unitObj?.name ? `<div style="margin:2px 0 0 0;font-size:15px;font-weight:700;color:#064e3b;text-transform:uppercase;">${unitObj.name}</div>` : ''}
-                        <div style="font-size:12px;color:#475569;margin-top:2px;">${state.identity?.address || ''}</div>
+                        <div style="font-size:12px;color:#475569;margin-top:2px;">${v(state.identity?.address)}</div>
                         <h4 style="margin:8px 0 0 0;">BUKTI PENDAFTARAN PPDB ONLINE 2027/2028</h4>
                     </div>
                     <div class="row"><span><strong>NIM</strong></span><span style="color:#065f46;font-weight:bold;">${p.nim || '-'}</span></div>
@@ -4399,7 +4405,7 @@ ON CONFLICT (id) DO NOTHING;</div>
                 const yayasanName = v(state.identity?.name || 'YAYASAN YA-BARRO');
                 const lembagaName = unitObj?.name ? v(unitObj.name) : yayasanName;
                 const kopLogo = unitObj?.logo || state.identity?.logo || '';
-                const kopSubYayasan = unitObj?.name ? `${yayasanName} &bull; ${state.identity?.address || ''}` : v(state.identity?.address);
+                const kopSubYayasan = unitObj?.name ? `${yayasanName} &bull; ${v(state.identity?.address)}` : v(state.identity?.address);
                 const kopMeta = [
                     unitObj?.npsn ? `NPSN: ${v(unitObj.npsn)}` : (state.identity?.npsn ? `NPSN: ${v(state.identity.npsn)}` : ''),
                     unitObj?.accreditation ? `Akreditasi: ${v(unitObj.accreditation)}` : '',
@@ -4415,7 +4421,7 @@ ON CONFLICT (id) DO NOTHING;</div>
                             <div class="kop-text">
                                 <h2 class="kop-yayasan">${yayasanName}</h2>
                                 ${unitObj?.name ? `<div class="kop-madrasah">${lembagaName}</div>` : ''}
-                                <div class="kop-sub">${state.identity?.address || ''}</div>
+                                <div class="kop-sub">${v(state.identity?.address)}</div>
                                 <div class="kop-sub">${kopMeta}</div>
                             </div>
                         </div>
@@ -4603,61 +4609,52 @@ ON CONFLICT (id) DO NOTHING;</div>
 
         async function pullRemoteStateFallback(rerenderPublic = true) {
             try {
-                await Promise.all([restorePPDBInfoFromIDB(), restoreAllStudentPPDBFilesFromIDB(), flushPPDBOutboxToState()]);
+                await Promise.all([restorePPDBInfoFromIDB(), restoreAllStudentPPDBFilesFromIDB()]);
                 const localPPDBBackup = { ...(state.ppdbInfo || {}) };
-                const localPPDBListBackup = Array.isArray(state.ppdbList) ? [...state.ppdbList] : [];
-                const outboxBackup = readPPDBOutbox();
-
-                const applyRemotePayload = async (remotePayload) => {
-                    if (!remotePayload || !remotePayload.identity) return false;
+                if (window.YB_SUPABASE_SYNC && typeof window.YB_SUPABASE_SYNC.pullRemoteState === 'function') {
+                    const remote = await window.YB_SUPABASE_SYNC.pullRemoteState();
+                    if (remote && remote.identity) {
+                        loadStateFromStorage();
+                        state.ppdbInfo = {
+                            bannerImage: localPPDBBackup.bannerImage || state.ppdbInfo.bannerImage || '',
+                            brochureFile: localPPDBBackup.brochureFile || state.ppdbInfo.brochureFile || null,
+                            manualFormFile: localPPDBBackup.manualFormFile || state.ppdbInfo.manualFormFile || null,
+                            manualFormsByUnit: localPPDBBackup.manualFormsByUnit || state.ppdbInfo.manualFormsByUnit || {}
+                        };
+                        await restoreAllStudentPPDBFilesFromIDB();
+                        syncIdentityUI();
+                        if (rerenderPublic) navigatePublic(state.publicRoute || 'beranda');
+                        else if (state.isAdminLoggedIn && state.adminRoute === 'ppdb_admin') navigateAdmin('ppdb_admin');
+                        return;
+                    }
+                }
+                const cfg = window.YB_SUPABASE_CONFIG || {};
+                const url = String(cfg.SUPABASE_URL || '').replace(/\/+$/, '');
+                const key = String(cfg.SUPABASE_ANON_KEY || '');
+                if (!url || url.includes('YOUR-PROJECT-ID') || !key || key.includes('YOUR-SUPABASE-ANON-PUBLIC-KEY')) return;
+                const res = await fetch(`${url}/rest/v1/portal_state_sync?id=eq.yabarro_main&select=payload`, {
+                    headers: { apikey: key, Authorization: `Bearer ${key}` }
+                });
+                if (!res.ok) return;
+                const rows = await res.json();
+                const remotePayload = Array.isArray(rows) ? rows[0]?.payload : null;
+                if (remotePayload && remotePayload.identity) {
                     const mergedInfo = {
                         bannerImage: localPPDBBackup.bannerImage || (remotePayload.ppdbInfo && remotePayload.ppdbInfo.bannerImage) || '',
                         brochureFile: localPPDBBackup.brochureFile || (remotePayload.ppdbInfo && remotePayload.ppdbInfo.brochureFile) || null,
                         manualFormFile: localPPDBBackup.manualFormFile || (remotePayload.ppdbInfo && remotePayload.ppdbInfo.manualFormFile) || null,
                         manualFormsByUnit: localPPDBBackup.manualFormsByUnit || (remotePayload.ppdbInfo && remotePayload.ppdbInfo.manualFormsByUnit) || {}
                     };
-                    const mergedPPDB = mergePPDBLists(
-                        mergePPDBLists(remotePayload.ppdbList || [], localPPDBListBackup),
-                        outboxBackup
-                    );
-                    const mergedPayload = {
-                        ...remotePayload,
-                        ppdbList: mergedPPDB,
-                        ppdbCounter: Math.max(Number(remotePayload.ppdbCounter || 0), Number(state.ppdbCounter || 0), mergedPPDB.length)
-                    };
-                    try {
-                        localStorage.setItem(YB_STORAGE_KEY, JSON.stringify({ ...mergedPayload, ppdbList: sanitizePPDBListForStorage(mergedPPDB), ppdbInfo: { bannerImage: '', brochureFile: null, manualFormFile: null, manualFormsByUnit: {} } }));
-                    } catch {}
+                    const localPayload = buildStatePayload();
+                    const finalMerged = mergeStatePayloads(localPayload, remotePayload);
+                    localStorage.setItem(YB_STORAGE_KEY, JSON.stringify({ ...finalMerged, ppdbList: sanitizePPDBListForStorage(finalMerged.ppdbList), ppdbInfo: { bannerImage: '', brochureFile: null, manualFormFile: null, manualFormsByUnit: {} } }));
                     loadStateFromStorage();
-                    state.ppdbList = mergedPPDB;
                     state.ppdbInfo = mergedInfo;
                     await restoreAllStudentPPDBFilesFromIDB();
                     syncIdentityUI();
                     if (rerenderPublic) navigatePublic(state.publicRoute || 'beranda');
                     else if (state.isAdminLoggedIn && state.adminRoute === 'ppdb_admin') navigateAdmin('ppdb_admin');
-                    if (outboxBackup.length > 0 && typeof window.syncNowToCloud === 'function') {
-                        window.syncNowToCloud(true);
-                    }
-                    return true;
-                };
-
-                if (window.YB_SUPABASE_SYNC && typeof window.YB_SUPABASE_SYNC.pullRemoteState === 'function') {
-                    const remote = await window.YB_SUPABASE_SYNC.pullRemoteState();
-                    if (remote && await applyRemotePayload(remote)) return;
                 }
-                const cfg = window.YB_SUPABASE_CONFIG || {};
-                const url = String(cfg.SUPABASE_URL || '').replace(/\/+$/, '');
-                const key = String(cfg.SUPABASE_ANON_KEY || '');
-                if (!url || url.includes('YOUR-PROJECT-ID') || !key || key.includes('YOUR-SUPABASE-ANON-PUBLIC-KEY')) return;
-                const authSess = window.YB_SUPABASE_SYNC?.getAuthSession?.();
-                const bearerToken = authSess?.access_token || key;
-                const res = await fetch(`${url}/rest/v1/portal_state_sync?id=eq.yabarro_main&select=payload`, {
-                    headers: { apikey: key, Authorization: `Bearer ${bearerToken}` }
-                });
-                if (!res.ok) return;
-                const rows = await res.json();
-                const remotePayload = Array.isArray(rows) ? rows[0]?.payload : null;
-                await applyRemotePayload(remotePayload);
             } catch (err) {
                 console.warn('[YB-PULL-FALLBACK]', err);
             }
@@ -4760,150 +4757,150 @@ ON CONFLICT (id) DO NOTHING;</div>
             };
         }
 
-
-        const YB_PPDB_OUTBOX_KEY = 'yabarro_ppdb_outbox_v1';
-
-        function readPPDBOutbox() {
-            try {
-                const raw = localStorage.getItem(YB_PPDB_OUTBOX_KEY);
-                const arr = raw ? JSON.parse(raw) : [];
-                return Array.isArray(arr) ? arr : [];
-            } catch { return []; }
-        }
-
-        function writePPDBOutbox(list) {
-            try { localStorage.setItem(YB_PPDB_OUTBOX_KEY, JSON.stringify(list || [])); } catch {}
-        }
-
-        function mergePPDBLists(baseList, incomingList) {
+        function mergePPDBLists(localList, remoteList) {
             const map = new Map();
-            const putItem = (item) => {
-                if (!item || !item.regNo) return;
-                const key = String(item.regNo);
-                const existing = map.get(key);
-                if (!existing) {
-                    map.set(key, { ...item });
-                    return;
-                }
-                const mergedFiles = { ...(existing.files || {}) };
-                if (item.files) {
+            const score = (item) => {
+                if (!item) return 0;
+                let s = 0;
+                if (item.nik) s += 2;
+                if (item.kk) s += 2;
+                if (item.phone) s += 1;
+                if (item.address) s += 1;
+                if (item.status && item.status !== 'Menunggu verifikasi') s += 3;
+                if (item.notes) s += 2;
+                return s;
+            };
+            (remoteList || []).forEach(p => {
+                if (p && p.regNo) map.set(String(p.regNo), { ...p });
+            });
+            (localList || []).forEach(p => {
+                if (!p || !p.regNo) return;
+                const key = String(p.regNo);
+                const prev = map.get(key);
+                if (!prev) {
+                    map.set(key, { ...p });
+                } else {
+                    const mergedFiles = { ...(prev.files || {}), ...(p.files || {}) };
                     ['photo', 'kk', 'akta', 'ijazah', 'extra'].forEach(k => {
-                        if (item.files[k] && item.files[k].dataUrl) {
-                            mergedFiles[k] = item.files[k];
-                        } else if (!mergedFiles[k] && item.files[k]) {
-                            mergedFiles[k] = item.files[k];
+                        if (!(mergedFiles[k] && mergedFiles[k].dataUrl) && prev.files && prev.files[k] && prev.files[k].dataUrl) {
+                            mergedFiles[k] = prev.files[k];
                         }
                     });
+                    const chosen = score(p) >= score(prev) ? { ...prev, ...p } : { ...p, ...prev };
+                    chosen.files = mergedFiles;
+                    map.set(key, chosen);
                 }
-                map.set(key, {
-                    ...existing,
-                    ...item,
-                    files: mergedFiles,
-                    notes: item.notes || existing.notes || '',
-                    status: item.status || existing.status || 'Menunggu verifikasi'
-                });
-            };
-            (baseList || []).forEach(putItem);
-            (incomingList || []).forEach(putItem);
+            });
             return Array.from(map.values()).sort((a, b) => String(b.regNo || '').localeCompare(String(a.regNo || '')));
         }
 
-        window.queuePPDBRegistrationSync = async function (entry) {
-            if (!entry || !entry.regNo) return;
-            const outbox = readPPDBOutbox();
-            if (!outbox.some(x => x && x.regNo === entry.regNo)) {
-                outbox.unshift(entry);
-                writePPDBOutbox(outbox);
-            }
-            const ok = await window.syncNowToCloud(true);
-            if (ok) {
-                const remaining = readPPDBOutbox().filter(x => x.regNo !== entry.regNo);
-                writePPDBOutbox(remaining);
-            }
-        };
+        function mergeStatePayloads(localPayload, remotePayload) {
+            if (!remotePayload || !remotePayload.identity) return localPayload;
+            const mergedPPDB = mergePPDBLists(localPayload.ppdbList || [], remotePayload.ppdbList || []);
+            const localBuku = Array.isArray(localPayload.bukuInduk) ? localPayload.bukuInduk : [];
+            const remoteBuku = Array.isArray(remotePayload.bukuInduk) ? remotePayload.bukuInduk : [];
+            const bukuMap = new Map();
+            remoteBuku.forEach(b => { if (b) bukuMap.set(String(b.regNo || b.nim || Math.random()), b); });
+            localBuku.forEach(b => { if (b) bukuMap.set(String(b.regNo || b.nim || Math.random()), { ...bukuMap.get(String(b.regNo || b.nim || '')), ...b }); });
+            return {
+                ...remotePayload,
+                ...localPayload,
+                identity: { ...(remotePayload.identity || {}), ...(localPayload.identity || {}) },
+                ppdbList: mergedPPDB,
+                bukuInduk: Array.from(bukuMap.values()),
+                ppdbCounter: Math.max(Number(localPayload.ppdbCounter || 0), Number(remotePayload.ppdbCounter || 0), mergedPPDB.length)
+            };
+        }
 
-        async function flushPPDBOutboxToState() {
-            const outbox = readPPDBOutbox();
-            if (!outbox.length) return false;
-            state.ppdbList = mergePPDBLists(state.ppdbList, outbox);
-            for (const item of outbox) {
-                if (item.files) await saveStudentPPDBFilesToIDB(item.regNo, item.files);
+        async function submitPPDBToCloudDirect(entry) {
+            try {
+                const cfg = window.YB_SUPABASE_CONFIG || {};
+                const url = String(cfg.SUPABASE_URL || '').replace(/\/+$/, '');
+                const key = String(cfg.SUPABASE_ANON_KEY || '');
+                if (!url || url.includes('YOUR-PROJECT-ID') || !key || key.includes('YOUR-SUPABASE-ANON-PUBLIC-KEY')) return false;
+                const session = window.YB_SUPABASE_SYNC?.getAuthSession?.();
+                const bearer = session?.access_token || key;
+                const headers = {
+                    apikey: key,
+                    Authorization: `Bearer ${bearer}`,
+                    'Content-Type': 'application/json',
+                    Prefer: 'resolution=merge-duplicates,return=representation'
+                };
+                // 1) Coba pull payload terbaru dulu agar tidak menimpa pendaftar dari browser/HP lain
+                let remotePayload = null;
+                try {
+                    const gRes = await fetch(`${url}/rest/v1/portal_state_sync?id=eq.yabarro_main&select=payload`, { headers });
+                    if (gRes.ok) {
+                        const rows = await gRes.json();
+                        remotePayload = Array.isArray(rows) ? rows[0]?.payload : null;
+                    }
+                } catch {}
+                const slimEntry = { ...entry, files: sanitizePPDBListForStorage([entry])[0] };
+                const basePayload = buildStatePayload();
+                const mergedList = mergePPDBLists(
+                    [...(basePayload.ppdbList || []), slimEntry],
+                    (remotePayload && remotePayload.ppdbList) || []
+                );
+                const mergedPayload = {
+                    ...(remotePayload || basePayload),
+                    ppdbList: mergedList,
+                    ppdbCounter: Math.max(Number(basePayload.ppdbCounter || 0), Number((remotePayload && remotePayload.ppdbCounter) || 0), mergedList.length)
+                };
+                const pRes = await fetch(`${url}/rest/v1/portal_state_sync?on_conflict=id`, {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify([{ id: 'yabarro_main', payload: mergedPayload, updated_at: new Date().toISOString() }])
+                });
+                return pRes.ok;
+            } catch (err) {
+                console.warn('[YB-PPDB-DIRECT-SYNC]', err);
+                return false;
             }
-            return true;
         }
 
         window.syncNowToCloud = async function (silent = false) {
-            await flushPPDBOutboxToState();
             const payload = buildStatePayload();
             try {
-                localStorage.setItem(YB_STORAGE_KEY, JSON.stringify({ ...payload, ppdbList: sanitizePPDBListForStorage(payload.ppdbList), ppdbInfo: { bannerImage: '', brochureFile: null, manualFormFile: null, manualFormsByUnit: {} } }));
+                localStorage.setItem(YB_STORAGE_KEY, JSON.stringify({ ...payload, ppdbInfo: { bannerImage: '', brochureFile: null, manualFormFile: null, manualFormsByUnit: {} } }));
             } catch (err) {}
 
-            // Tarik state remote terbaru dulu lalu gabungkan ppdbList agar pendaftar dari browser lain tidak tertimpa
-            let mergedPayload = payload;
-            const cfg = window.YB_SUPABASE_CONFIG || {};
-            const url = String(cfg.SUPABASE_URL || '').replace(/\/+$/, '');
-            const key = String(cfg.SUPABASE_ANON_KEY || '');
-            const authSess = window.YB_SUPABASE_SYNC?.getAuthSession?.();
-            const bearerToken = authSess?.access_token || key;
-
-            try {
-                if (url && !url.includes('YOUR-PROJECT-ID') && key && !key.includes('YOUR-SUPABASE-ANON-PUBLIC-KEY')) {
-                    const getRes = await fetch(`${url}/rest/v1/portal_state_sync?id=eq.yabarro_main&select=payload`, {
-                        headers: { apikey: key, Authorization: `Bearer ${bearerToken}` }
-                    });
-                    if (getRes.ok) {
-                        const rows = await getRes.json();
-                        const remotePayload = Array.isArray(rows) ? rows[0]?.payload : null;
-                        if (remotePayload && Array.isArray(remotePayload.ppdbList)) {
-                            const combinedPPDB = mergePPDBLists(remotePayload.ppdbList, payload.ppdbList);
-                            mergedPayload = {
-                                ...remotePayload,
-                                ...payload,
-                                ppdbList: combinedPPDB,
-                                ppdbCounter: Math.max(Number(remotePayload.ppdbCounter || 0), Number(payload.ppdbCounter || 0), combinedPPDB.length)
-                            };
-                            state.ppdbList = combinedPPDB;
-                        }
+            if (window.YB_SUPABASE_SYNC && typeof window.YB_SUPABASE_SYNC.pushLocalState === 'function') {
+                const ok = await window.YB_SUPABASE_SYNC.pushLocalState(payload);
+                if (!silent) {
+                    if (ok) {
+                        showToast('Data berhasil di-sync ke Supabase (tampil di HP & browser lain)!');
+                    } else {
+                        showToast('Gagal sync ke Supabase. Cek URL/Key di js/config.js & policy RLS.', 'warning');
                     }
                 }
-            } catch (mergeErr) {
-                console.warn('[YB-MERGE-PRE-PUSH]', mergeErr);
-            }
-
-            if (window.YB_SUPABASE_SYNC && typeof window.YB_SUPABASE_SYNC.pushLocalState === 'function') {
-                const ok = await window.YB_SUPABASE_SYNC.pushLocalState(mergedPayload);
-                if (ok) {
-                    writePPDBOutbox([]);
-                    if (!silent) showToast('Data berhasil di-sync ke Supabase (tampil di HP & browser lain)!');
-                    return true;
-                }
-                if (!silent) showToast('Gagal sync ke Supabase. Cek URL/Key di js/config.js & policy RLS.', 'warning');
+                return;
             }
 
             try {
+                const cfg = window.YB_SUPABASE_CONFIG || {};
+                const url = String(cfg.SUPABASE_URL || '').replace(/\/+$/, '');
+                const key = String(cfg.SUPABASE_ANON_KEY || '');
                 if (!url || url.includes('YOUR-PROJECT-ID') || !key || key.includes('YOUR-SUPABASE-ANON-PUBLIC-KEY')) {
                     if (!silent) showToast('Konektor supabase-sync.js belum termuat & URL/Key Supabase belum diisi.', 'warning');
-                    return false;
+                    return;
                 }
+                const session = window.YB_SUPABASE_SYNC?.getAuthSession?.();
+                const bearer = session?.access_token || key;
                 const res = await fetch(`${url}/rest/v1/portal_state_sync?on_conflict=id`, {
                     method: 'POST',
                     headers: {
                         apikey: key,
-                        Authorization: `Bearer ${bearerToken}`,
+                        Authorization: `Bearer ${bearer}`,
                         'Content-Type': 'application/json',
                         Prefer: 'resolution=merge-duplicates,return=representation'
                     },
-                    body: JSON.stringify([{ id: 'yabarro_main', payload: mergedPayload, updated_at: new Date().toISOString() }])
+                    body: JSON.stringify([{ id: 'yabarro_main', payload, updated_at: new Date().toISOString() }])
                 });
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                writePPDBOutbox([]);
                 if (!silent) showToast('Data berhasil di-sync ke Supabase (via fallback)!');
-                return true;
             } catch (err) {
                 console.error('[YB-SYNC-FALLBACK]', err);
-                if (!silent) showToast('Data tersimpan lokal & antrian sync; cek koneksi/RLS Supabase.', 'warning');
-                return false;
+                if (!silent) showToast('Konektor supabase-sync.js belum termuat. Cek path js/supabase-sync.js & js/config.js.', 'warning');
             }
         };
     </script>
