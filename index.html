@@ -3874,7 +3874,6 @@ ON CONFLICT (id) DO NOTHING;</div>
 
         window.onload = async function () {
             loadStateFromStorage();
-            await restorePPDBInfoFromIDB();
             syncIdentityUI();
             let savedView = null;
             try {
@@ -3902,6 +3901,7 @@ ON CONFLICT (id) DO NOTHING;</div>
                 syncSidebarLogoUI();
                 renderAdminMenu();
                 navigateAdmin(state.adminRoute);
+                restorePPDBInfoFromIDB().catch(() => {});
                 pullRemoteStateFallback(false);
                 return;
             }
@@ -3912,7 +3912,9 @@ ON CONFLICT (id) DO NOTHING;</div>
             }
             document.getElementById('admin-app').classList.add('d-none');
             document.getElementById('public-app').classList.remove('d-none');
-            navigatePublic(state.publicRoute);
+            renderNavigation();
+            navigatePublic(state.publicRoute || 'beranda');
+            restorePPDBInfoFromIDB().catch(() => {});
             pullRemoteStateFallback(true);
         };
 
@@ -3980,7 +3982,7 @@ ON CONFLICT (id) DO NOTHING;</div>
 
         window.YB_SUPABASE_CONFIG = {
             SUPABASE_URL: 'https://qkpxrlglfetlqgyxlzfg.supabase.co',
-            SUPABASE_ANON_KEY: 'sb_publishable_kpjcBDvYMQQLHhiArkISiA_vSXeYhPY
+            SUPABASE_ANON_KEY: 'sb_publishable_kpjcBDvYMQQLHhiArkISiA_vSXeYhPY'
         };
 
         if (!window.YB_SUPABASE_SYNC) {
