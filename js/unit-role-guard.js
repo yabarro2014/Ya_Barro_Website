@@ -153,6 +153,98 @@
           } catch (_) {}
         });
     }
+
+    // Batas ukuran & kompresi otomatis untuk SEMUA berkas upload di formulir PPDB
+    const MAX_DOC_BYTES = 1024 * 1024; // Maks 1 MB untuk file non-gambar (PDF, dll.)
+    const MAX_IMAGE_DIM = 1280;        // Resolusi maks sisi terpanjang untuk foto/scan
+    const IMAGE_QUALITY = 0.7;         // Kualitas JPEG hasil kompresi (~80-200 KB)
+
+    function compressImageFile(file) {
+      return new Promise((resolve) => {
+        if (!file || !String(file.type || '').startsWith('image/')) {
+          resolve(file);
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            try {
+              let { width, height } = img;
+              if (width > MAX_IMAGE_DIM || height > MAX_IMAGE_DIM) {
+                if (width > height) {
+                  height = Math.round((height * MAX_IMAGE_DIM) / width);
+                  width = MAX_IMAGE_DIM;
+                } else {
+                  width = Math.round((width * MAX_IMAGE_DIM) / height);
+                  height = MAX_IMAGE_DIM;
+                }
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, width, height);
+              canvas.toBlob(
+                (blob) => {
+                  if (!blob) {
+                    resolve(file);
+                    return;
+                  }
+                  const outName = String(file.name || 'berkas.jpg').replace(/\.[^.]+$/, '') + '.jpg';
+                  const compressed = new File([blob], outName, { type: 'image/jpeg', lastModified: Date.now() });
+                  resolve(compressed.size < file.size ? compressed : file);
+                },
+                'image/jpeg',
+                IMAGE_QUALITY
+              );
+            } catch (_) {
+              resolve(file);
+            }
+          };
+          img.onerror = () => resolve(file);
+          img.src = ev.target.result;
+        };
+        reader.onerror = () => resolve(file);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function attachUploadSizeGuard() {
+      document.addEventListener('change', async (ev) => {
+        const input = ev.target;
+        if (!input || input.tagName !== 'INPUT' || input.type !== 'file') return;
+        if (input.__ybProcessingUpload) return;
+        const files = input.files;
+        if (!files || !files.length) return;
+
+        // Hanya proses di area formulir/modal publik & PPDB
+        const inForm = input.closest('form, #ppdbModal, #ppdb-section, [id*="ppdb" i], [id*="daftar" i]');
+        if (!inForm) return;
+
+        const file = files[0];
+        if (String(file.type || '').startsWith('image/')) {
+          if (file.size <= 350 * 1024) return; // Sudah ringan (< 350 KB)
+          const compressed = await compressImageFile(file);
+          if (compressed && compressed.size < file.size && typeof DataTransfer !== 'undefined') {
+            const dt = new DataTransfer();
+            dt.items.add(compressed);
+            input.__ybProcessingUpload = true;
+            input.files = dt.files;
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+            setTimeout(() => { input.__ybProcessingUpload = false; }, 100);
+            showGuardWarning(
+              `Berkas diperkecil otomatis (${Math.round(file.size / 1024)} KB → ${Math.round(compressed.size / 1024)} KB) agar tersimpan aman.`
+            );
+          }
+        } else if (file.size > MAX_DOC_BYTES) {
+          input.value = '';
+          showGuardWarning(
+            `Ukuran berkas maksimal 1 MB (${Math.round(file.size / 1024)} KB terlalu besar). Silakan perkecil file terlebih dahulu.`
+          );
+        }
+      }, true);
+    }
     return { role: 'super_admin', unitScope: null, email: key || null };
   }
 
@@ -622,6 +714,44 @@
     // Pulihkan dari IndexedDB (memuat foto, ijazah, akta, KK, & semua berkas lengkap)
     setTimeout(restorePPDBFromLocal, 800);
     setTimeout(restorePPDBFromLocal, 2200);
+
+    // Tampilkan info ukuran file & peringatan jika terlalu besar (> 1 MB) pada semua upload berkas
+    const MAX_UPLOAD_BYTES = 1 * 1024 * 1024; // 1 MB
+    function formatFileSize(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    document.addEventListener('change', (ev) => {
+      const input = ev.target;
+      if (!input || input.tagName !== 'INPUT' || input.type !== 'file') return;
+
+      const file = input.files && input.files[0];
+      let note = input.parentElement?.querySelector('.yb-file-size-note');
+      if (!file) {
+        if (note) note.remove();
+        return;
+      }
+
+      if (!note) {
+        note = document.createElement('small');
+        note.className = 'yb-file-size-note';
+        note.style.cssText = 'display:block;margin-top:4px;font-weight:600;';
+        input.insertAdjacentElement('afterend', note);
+      }
+
+      const sizeText = formatFileSize(file.size);
+      if (file.size > MAX_UPLOAD_BYTES) {
+        note.style.color = '#dc2626';
+        note.textContent = `⚠ Ukuran file: ${sizeText} (Terlalu besar! Maksimal disarankan 1 MB agar data tidak hilang saat refresh)`;
+        showGuardWarning(`File "${file.name}" berukuran ${sizeText}. Sebaiknya di bawah 1 MB agar tersimpan aman.`);
+      } else {
+        note.style.color = '#16a34a';
+        note.textContent = `✓ Ukuran file: ${sizeText} (Aman)`;
+      }
+    }, true);
+
     document.addEventListener('show.bs.modal', (ev) => {
       if (ev.target && ev.target.id === 'adminLoginModal') {
         clearAdminLoginForm();
