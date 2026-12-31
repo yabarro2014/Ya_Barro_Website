@@ -214,6 +214,16 @@
           if (el.children.length > 0) return false;
           const t = (el.textContent || '').trim().toUpperCase();
           return t === u || t === `[${u}]`;
+        })
+      );
+
+      if (matchedOther && !matchedTarget) {
+        tr.style.setProperty('display', 'none', 'important');
+      } else if (matchedTarget) {
+        tr.style.removeProperty('display');
+      }
+    });
+
     // 2. Saring kartu grid (misal Galeri & Berita bila memakai card / kolom gambar)
     const cards = adminContent.querySelectorAll('.card, [class*="col-"]');
     cards.forEach((card) => {
