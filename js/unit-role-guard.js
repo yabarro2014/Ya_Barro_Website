@@ -685,6 +685,83 @@
       };
     });
 
+    // Hapus otomatis di Buku Induk Siswa saat data dihapus dari Verifikasi PPDB
+    function syncDeletePPDBToBukuInduk(deletedItem) {
+      try {
+        const s = window.state;
+        if (!s || !deletedItem) return;
+
+        const targetId = String(deletedItem.id || '').trim();
+        const targetReg = String(deletedItem.regNo || deletedItem.noReg || deletedItem.reg_no || '').trim().toLowerCase();
+        const targetNik = String(deletedItem.nik || '').trim();
+        const targetName = String(deletedItem.nama || deletedItem.name || '').trim().toLowerCase();
+        const targetUnit = String(deletedItem.unit || '').trim().toUpperCase();
+
+        const bukuKeys = ['bukuInduk', 'buku_induk', 'students', 'studentRecords'];
+        let removedCount = 0;
+
+        bukuKeys.forEach((key) => {
+          if (!Array.isArray(s[key])) return;
+          const before = s[key].length;
+          s[key] = s[key].filter((row) => {
+            if (!row) return false;
+            const rPpdbId = String(row.ppdbId || row.ppdb_id || row.sourceId || '').trim();
+            const rReg = String(row.regNo || row.noReg || row.reg_no || '').trim().toLowerCase();
+            const rNik = String(row.nik || '').trim();
+            const rName = String(row.nama || row.name || '').trim().toLowerCase();
+            const rUnit = String(row.unit || '').trim().toUpperCase();
+
+            const matchById = targetId && (rPpdbId === targetId || String(row.id || '').trim() === targetId);
+            const matchByReg = targetReg && rReg === targetReg;
+            const matchByNik = targetNik && rNik === targetNik;
+            const matchByNameUnit = targetName && rName === targetName && (!targetUnit || !rUnit || rUnit === targetUnit);
+
+            return !(matchById || matchByReg || matchByNik || matchByNameUnit);
+          });
+          removedCount += before - s[key].length;
+        });
+
+        // Perbarui backup lokal (IndexedDB + localStorage) & tampilan
+        backupPPDBToLocal();
+        if (typeof window.saveState === 'function') window.saveState();
+        if (typeof window.persistState === 'function') window.persistState();
+        if (typeof window.renderBukuIndukRows === 'function') window.renderBukuIndukRows();
+        if (typeof window.syncToSupabase === 'function') window.syncToSupabase(true);
+
+        if (removedCount > 0) {
+          console.info('[YB-SYNC-DELETE] Dihapus dari Buku Induk:', removedCount, 'data');
+        }
+      } catch (err) {
+        console.error('[YB-SYNC-DELETE] Error:', err);
+      }
+    }
+
+    ['deletePPDB', 'deletePPDBItem', 'removePPDB', 'hapusPPDB'].forEach((fnName) => {
+      wrapFunction(fnName, (orig) => {
+        return function (idOrIdx, ...rest) {
+          let candidate = null;
+          const arr = getPPDBArray();
+          if (arr && arr.length) {
+            candidate =
+              arr.find((item) => String(item?.id || '') === String(idOrIdx)) ||
+              (typeof idOrIdx === 'number' ? arr[idOrIdx] : null);
+          }
+
+          const result = orig.call(this, idOrIdx, ...rest);
+
+          setTimeout(() => {
+            if (candidate) {
+              syncDeletePPDBToBukuInduk(candidate);
+            } else {
+              backupPPDBToLocal();
+            }
+          }, 120);
+
+          return result;
+        };
+      });
+    });
+
     wrapFunction('logoutAdmin', (orig) => {
       return function (...args) {
         const result = orig.apply(this, args);
