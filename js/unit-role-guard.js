@@ -963,6 +963,63 @@
       modal.style.display = 'flex';
     }
 
+    // Helper: cetak / simpan PDF langsung dari modal preview (dengan fallback iframe jika popup diblokir)
+    function printFormHtmlWithFallback(nama, formHtml) {
+      const docContent = `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Formulir PPDB - ${nama}</title>
+  <style>
+    body { font-family: Arial, sans-serif; color: #0f172a; margin: 28px; font-size: 13px; }
+    @media print { .no-print { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="no-print" style="margin-bottom:14px;text-align:right;">
+    <button onclick="window.print()" style="padding:8px 14px;background:#166534;color:#fff;border:none;border-radius:6px;cursor:pointer;">Cetak / Simpan PDF</button>
+  </div>
+  ${formHtml}
+</body>
+</html>`;
+
+      try {
+        const win = window.open('', '_blank', 'width=850,height=950');
+        if (win && win.document) {
+          win.document.open();
+          win.document.write(docContent);
+          win.document.close();
+          win.focus();
+          return;
+        }
+      } catch (_) {}
+
+      // Fallback iframe tersembunyi bila popup diblokir browser
+      let iframe = document.getElementById('yb-ppdb-print-frame');
+      if (!iframe) {
+        iframe = document.createElement('iframe');
+        iframe.id = 'yb-ppdb-print-frame';
+        iframe.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+        document.body.appendChild(iframe);
+      }
+      const idoc = iframe.contentWindow && iframe.contentWindow.document;
+      if (idoc) {
+        idoc.open();
+        idoc.write(docContent);
+        idoc.close();
+        setTimeout(() => {
+          try {
+            iframe.contentWindow.focus();
+            iframe.contentWindow.print();
+          } catch (_) {
+            window.print();
+          }
+        }, 200);
+      } else {
+        window.print();
+      }
+    }
+
     // Preview Rekap PPDB (tidak langsung download; download CSV setelah klik tombol di preview)
     window.__YB_DOWNLOAD_PPDB_REKAP__ = function () {
       try {
@@ -1071,31 +1128,7 @@
           title: `Preview Formulir PPDB - ${nama}`,
           bodyHtml: formHtml,
           actionLabel: 'Cetak / Simpan PDF',
-          onAction: () => {
-            const win = window.open('', '_blank', 'width=850,height=950');
-            if (!win) {
-              showGuardWarning('Popup diblokir browser. Izinkan popup untuk mengunduh/mencetak formulir.');
-              return;
-            }
-            win.document.write(`<!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="UTF-8" />
-  <title>Formulir PPDB - ${nama}</title>
-  <style>
-    body { font-family: Arial, sans-serif; color: #0f172a; margin: 28px; font-size: 13px; }
-    @media print { .no-print { display: none; } }
-  </style>
-</head>
-<body>
-  <div class="no-print" style="margin-bottom:14px;text-align:right;">
-    <button onclick="window.print()" style="padding:8px 14px;background:#166534;color:#fff;border:none;border-radius:6px;cursor:pointer;">Cetak / Simpan PDF</button>
-  </div>
-  ${formHtml}
-</body>
-</html>`);
-            win.document.close();
-          }
+          onAction: () => printFormHtmlWithFallback(nama, formHtml)
         });
       } catch (err) {
         console.error('[YB-FORM] Error:', err);
@@ -1202,30 +1235,55 @@
       }
 
       // Tangkap tombol Download Rekap & Download Formulir di menu Verifikasi PPDB
-      if (/download|unduh|rekap|cetak.*formulir|export|preview|lihat/i.test(label)) {
-        const inPPDB = btn.closest('#admin-content, #adminPortal, .admin-content');
+      const rawHint = [
+        btn.textContent || '',
+        btn.value || '',
+        btn.title || '',
+        btn.getAttribute('aria-label') || '',
+        btn.getAttribute('data-action') || '',
+        btn.getAttribute('onclick') || '',
+        btn.className || '',
+        btn.innerHTML || ''
+      ].join(' ').toLowerCase();
+
+      if (/download|unduh|rekap|cetak|pdf|export|preview|lihat|print|formulir|form|fa-file-pdf|fa-download|fa-print/i.test(rawHint)) {
+        const inPPDB = btn.closest('#admin-content, #adminPortal, .admin-content, #ppdb-admin, [id*="ppdb" i]');
         if (!inPPDB) return;
-        const row = btn.closest('tr');
-        if (/rekap|excel|csv|semua/.test(label) || !row) {
+        const row = btn.closest('tr, .card, [data-ppdb-id], [data-id]');
+        const isTableRow = Boolean(btn.closest('tr'));
+
+        if (/rekap|excel|csv|semua/.test(rawHint) || (!isTableRow && !/formulir|form|pdf|cetak|print/.test(rawHint))) {
           ev.preventDefault();
           ev.stopPropagation();
           ev.stopImmediatePropagation?.();
           window.__YB_DOWNLOAD_PPDB_REKAP__();
           return;
         }
-        if (/formulir|form|cetak|pdf|download|unduh|preview|lihat/.test(label) && row) {
-          const list = getFilteredPPDBForExport();
-          const rowText = String(row.textContent || '').toLowerCase();
-          const matched = list.find((item) => {
-            const reg = String(item?.regNo || item?.noReg || item?.id || '').toLowerCase();
-            const nm = String(item?.nama || item?.name || '').toLowerCase();
+
+        const list = getFilteredPPDBForExport();
+        const hintId =
+          btn.getAttribute('data-id') ||
+          btn.getAttribute('data-ppdb-id') ||
+          row?.getAttribute?.('data-id') ||
+          row?.getAttribute?.('data-ppdb-id') ||
+          '';
+        const onclickMatch = String(btn.getAttribute('onclick') || '').match(/['"]([^'"]+)['"]/);
+        const targetKey = String(hintId || (onclickMatch ? onclickMatch[1] : '') || '').toLowerCase();
+        const rowText = String(row?.textContent || '').toLowerCase();
+
+        const matched =
+          list.find((item) => {
+            const id = String(item?.id || '').toLowerCase();
+            const reg = String(item?.regNo || item?.noReg || item?.reg_no || '').toLowerCase();
+            const nm = String(item?.nama || item?.name || item?.namaLengkap || '').toLowerCase();
+            if (targetKey && ((id && id === targetKey) || (reg && reg === targetKey))) return true;
             return (reg && rowText.includes(reg)) || (nm && nm.length > 2 && rowText.includes(nm));
-          });
-          ev.preventDefault();
-          ev.stopPropagation();
-          ev.stopImmediatePropagation?.();
-          window.__YB_DOWNLOAD_PPDB_FORM__(matched || list[0]);
-        }
+          }) || null;
+
+        ev.preventDefault();
+        ev.stopPropagation();
+        ev.stopImmediatePropagation?.();
+        window.__YB_DOWNLOAD_PPDB_FORM__(matched || list[0]);
       }
     }, true);
 
