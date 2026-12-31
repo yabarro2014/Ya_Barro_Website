@@ -129,7 +129,7 @@
             position: sticky;
             top: 0;
             height: 100vh;
-            overflow-y: auto;
+            overflow: hidden;
             transition: all 0.25s ease;
         }
         .yb-sidebar-logo-box {
@@ -153,7 +153,10 @@
             border-radius: 0.45rem;
         }
         #admin-sidebar-menu {
+            flex-direction: column;
+            flex-wrap: nowrap;
             overflow-y: auto;
+            overflow-x: hidden;
             min-height: 0;
             padding-right: 2px;
         }
