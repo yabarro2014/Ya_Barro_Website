@@ -193,6 +193,64 @@
     });
   }
 
+  // Deteksi apakah sebuah baris tabel / kartu mengandung badge unit milik lembaga lain
+  function filterAdminRowsByUnit(unitCode) {
+    const adminContent = document.querySelector('#admin-content, #adminPortal .admin-content');
+    if (!adminContent) return;
+
+    const target = String(unitCode || '').trim().toUpperCase();
+    const otherUnits = ['TK', 'MTS', 'MA', 'PONPES', 'DINIYAH', 'LKSA', 'TPQ'].filter((u) => u !== target);
+
+    // 1. Saring baris tabel (Berkas & SK Guru, Berita, Galeri, Guru, PPDB, Buku Induk)
+    const rows = adminContent.querySelectorAll('table tbody tr');
+    rows.forEach((tr) => {
+      const badges = Array.from(tr.querySelectorAll('.badge, span, td'));
+      const matchedTarget = badges.some((el) => {
+        const t = (el.textContent || '').trim().toUpperCase();
+        return t === target || t.startsWith(target + ' ');
+      });
+      const matchedOther = otherUnits.some((u) =>
+        badges.some((el) => {
+          if (el.children.length > 0) return false;
+          const t = (el.textContent || '').trim().toUpperCase();
+          return t === u || t === `[${u}]`;
+        })
+      );
+
+      if (matchedOther && !matchedTarget) {
+        tr.style.setProperty('display', 'none', 'important');
+      } else {
+        tr.style.removeProperty('display');
+      }
+    });
+
+    // 2. Saring kartu grid (misal Galeri & Berita bila memakai card)
+    const cards = adminContent.querySelectorAll('.card');
+    cards.forEach((card) => {
+      // Abaikan card besar yang membungkus form atau tabel
+      if (card.querySelector('table, form, select')) return;
+      const badgeEls = Array.from(card.querySelectorAll('.badge, small, span'));
+      const hasTarget = badgeEls.some((el) => {
+        const t = (el.textContent || '').trim().toUpperCase();
+        return t === target;
+      });
+      const hasOther = otherUnits.some((u) =>
+        badgeEls.some((el) => {
+          if (el.children.length > 0) return false;
+          const t = (el.textContent || '').trim().toUpperCase();
+          return t === u;
+        })
+      );
+
+      const col = card.closest('[class*="col-"]') || card;
+      if (hasOther && !hasTarget) {
+        col.style.setProperty('display', 'none', 'important');
+      } else if (hasTarget) {
+        col.style.removeProperty('display');
+      }
+    });
+  }
+
   function isAllowedMenuElement(el) {
     const onclickAttr = String(el.getAttribute('onclick') || '');
     const routeMatch = onclickAttr.match(/navigateAdmin\(\s*['"]([^'"]+)['"]/);
@@ -242,6 +300,7 @@
 
     lockAllPPDBUnitSelects(unitCode);
     filterFormulirManualBadges(unitCode);
+    filterAdminRowsByUnit(unitCode);
 
     const titleEl = document.getElementById('admin-page-title');
     if (titleEl && !titleEl.querySelector('[data-yb-unit-badge]')) {
