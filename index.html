@@ -847,7 +847,12 @@
         }
 
         function saveStateToStorage() {
-            const payload = buildStatePayload();
+            const rawPayload = buildStatePayload();
+            const payload = {
+                ...rawPayload,
+                ppdbList: sanitizePPDBListForStorage(rawPayload.ppdbList || []),
+                ppdbInfo: { bannerImage: '', brochureFile: null, manualFormFile: null, manualFormsByUnit: {} }
+            };
             const lightPayload = {
                 ...payload,
                 ppdbList: sanitizePPDBListForStorage(payload.ppdbList),
@@ -3431,6 +3436,7 @@ ON CONFLICT (id) DO NOTHING;</div>
         function updatePPDBNote(idx, note) {
             if (!state.ppdbList?.[idx]) return;
             state.ppdbList[idx].notes = note;
+            state.ppdbList[idx].updatedAt = new Date().toISOString();
             saveStateToStorage();
             showToast('Catatan panitia disimpan.');
         }
@@ -3439,6 +3445,7 @@ ON CONFLICT (id) DO NOTHING;</div>
             const p = state.ppdbList?.[idx];
             if (!p) return;
             p.status = newStatus;
+            p.updatedAt = new Date().toISOString();
             if (newStatus === 'Lulus seleksi' || newStatus === 'Daftar ulang') {
                 syncPPDBToBukuInduk(p);
                 showToast(`Status ${p.name} diubah ke "${newStatus}" & otomatis masuk ke Buku Induk!`);
@@ -4605,6 +4612,41 @@ ON CONFLICT (id) DO NOTHING;</div>
             navigatePublic(state.publicRoute || 'beranda');
             Promise.all([restorePPDBInfoFromIDB(), restoreAllStudentPPDBFilesFromIDB()]).catch(() => {});
             pullRemoteStateFallback(true);
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible') {
+                    const isAdminOpen = !document.getElementById('admin-app')?.classList.contains('d-none');
+                    pullRemoteStateFallback(!isAdminOpen);
+                }
+            });
+            setInterval(() => {
+                if (document.visibilityState !== 'visible') return;
+                const isAdminOpen = !document.getElementById('admin-app')?.classList.contains('d-none');
+                if (!isAdminOpen && (state.publicRoute === 'ppdb' || state.publicRoute === 'beranda')) {
+                    pullRemoteStateFallback(false).then(() => {
+                        if (state.publicRoute === 'ppdb') {
+                            const regEl = document.getElementById('check-reg');
+                            const pinEl = document.getElementById('check-pin');
+                            if (regEl && pinEl && regEl.value.trim() && pinEl.value.trim()) {
+                                const found = (state.ppdbList || []).find(p => p.regNo.toLowerCase() === regEl.value.trim().toLowerCase() && p.pin === pinEl.value.trim());
+                                const box = document.getElementById('ppdb-status-result');
+                                if (found && box) {
+                                    box.innerHTML = `
+                                        <div class="bg-light rounded-3 p-3 border">
+                                            <div class="fw-bold">${found.name}</div>
+                                            <div class="small text-muted mb-1">${found.regNo} &bull; NIM: <strong class="text-success">${found.nim || '-'}</strong></div>
+                                            <div class="mb-2">Status: ${statusBadge(found.status)}</div>
+                                            ${found.notes ? `<div class="alert alert-warning small py-1 px-2 mb-2"><strong>Catatan Panitia:</strong> ${found.notes}</div>` : ''}
+                                            <button type="button" onclick="printPPDBCard('${found.regNo}')" class="btn btn-sm btn-outline-success rounded-pill w-100">
+                                                <i class="bi bi-printer me-1"></i> Cetak Ulang Bukti Daftar
+                                            </button>
+                                        </div>
+                                    `;
+                                }
+                            }
+                        }
+                    });
+                }
+            }, 12000);
         };
 
         async function pullRemoteStateFallback(rerenderPublic = true) {
@@ -4759,6 +4801,12 @@ ON CONFLICT (id) DO NOTHING;</div>
 
         function mergePPDBLists(localList, remoteList) {
             const map = new Map();
+            const ts = (item) => {
+                if (!item) return 0;
+                const raw = item.updatedAt || item.updated_at || item.date || '';
+                const parsed = Date.parse(raw);
+                return Number.isFinite(parsed) ? parsed : 0;
+            };
             const score = (item) => {
                 if (!item) return 0;
                 let s = 0;
@@ -4786,7 +4834,12 @@ ON CONFLICT (id) DO NOTHING;</div>
                             mergedFiles[k] = prev.files[k];
                         }
                     });
-                    const chosen = score(p) >= score(prev) ? { ...prev, ...p } : { ...p, ...prev };
+                    const tPrev = ts(prev), tCurr = ts(p);
+                    const chosen = (tCurr > tPrev)
+                        ? { ...prev, ...p }
+                        : (tPrev > tCurr)
+                            ? { ...p, ...prev }
+                            : (score(p) >= score(prev) ? { ...prev, ...p } : { ...p, ...prev });
                     chosen.files = mergedFiles;
                     map.set(key, chosen);
                 }
@@ -4835,7 +4888,7 @@ ON CONFLICT (id) DO NOTHING;</div>
                         remotePayload = Array.isArray(rows) ? rows[0]?.payload : null;
                     }
                 } catch {}
-                const slimEntry = { ...entry, files: sanitizePPDBListForStorage([entry])[0] };
+                const slimEntry = sanitizePPDBListForStorage([entry])[0];
                 const basePayload = buildStatePayload();
                 const mergedList = mergePPDBLists(
                     [...(basePayload.ppdbList || []), slimEntry],
