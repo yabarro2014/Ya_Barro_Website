@@ -2407,22 +2407,22 @@
                             <div class="col-md-3">
                                 <label class="form-label small fw-semibold">Logo Utama Yayasan</label>
                                 <input type="file" accept="image/*" class="form-control form-control-sm" onchange="handleIdentityImageUpload(event, 'logo')">
-                                ${state.identity.logo ? `<img src="${state.identity.logo}" alt="Logo" class="mt-2 rounded border" style="height:56px;object-fit:contain;">` : `<div class="small text-muted mt-1">Belum ada logo.</div>`}
+                                ${state.identity.logo ? `<button type="button" onclick="previewIdentityImage('logo', 'Logo Utama Yayasan')" class="btn btn-sm btn-outline-success rounded-pill px-3 py-0 mt-2"><i class="bi bi-eye me-1"></i>Lihat</button>` : `<div class="small text-muted mt-1">Belum ada logo.</div>`}
                             </div>
                             <div class="col-md-3">
                                 <label class="form-label small fw-semibold">Logo Sidebar Admin</label>
                                 <input type="file" accept="image/*" class="form-control form-control-sm" onchange="handleIdentityImageUpload(event, 'sidebarLogo')">
-                                ${state.identity.sidebarLogo ? `<img src="${state.identity.sidebarLogo}" alt="Logo Sidebar" class="mt-2 rounded border bg-dark p-1" style="height:56px;object-fit:contain;">` : `<div class="small text-muted mt-1">Opsional (default ikut Logo Utama).</div>`}
+                                ${state.identity.sidebarLogo ? `<button type="button" onclick="previewIdentityImage('sidebarLogo', 'Logo Sidebar Admin')" class="btn btn-sm btn-outline-success rounded-pill px-3 py-0 mt-2"><i class="bi bi-eye me-1"></i>Lihat</button>` : `<div class="small text-muted mt-1">Opsional (default ikut Logo Utama).</div>`}
                             </div>
                             <div class="col-md-3">
                                 <label class="form-label small fw-semibold">Banner Utama Kiri (Hero)</label>
                                 <input type="file" accept="image/*" class="form-control form-control-sm" onchange="handleIdentityImageUpload(event, 'bannerLeft')">
-                                ${state.identity.bannerLeft ? `<img src="${state.identity.bannerLeft}" alt="Banner Kiri" class="mt-2 rounded border w-100" style="height:56px;object-fit:cover;">` : `<div class="small text-muted mt-1">Belum ada banner kiri.</div>`}
+                                ${state.identity.bannerLeft ? `<button type="button" onclick="previewIdentityImage('bannerLeft', 'Banner Utama Kiri (Hero)')" class="btn btn-sm btn-outline-success rounded-pill px-3 py-0 mt-2"><i class="bi bi-eye me-1"></i>Lihat</button>` : `<div class="small text-muted mt-1">Belum ada banner kiri.</div>`}
                             </div>
                             <div class="col-md-3">
                                 <label class="form-label small fw-semibold">Banner Utama Kanan</label>
                                 <input type="file" accept="image/*" class="form-control form-control-sm" onchange="handleIdentityImageUpload(event, 'bannerRight')">
-                                ${state.identity.bannerRight ? `<img src="${state.identity.bannerRight}" alt="Banner Kanan" class="mt-2 rounded border w-100" style="height:56px;object-fit:cover;">` : `<div class="small text-muted mt-1">Belum ada banner kanan.</div>`}
+                                ${state.identity.bannerRight ? `<button type="button" onclick="previewIdentityImage('bannerRight', 'Banner Utama Kanan')" class="btn btn-sm btn-outline-success rounded-pill px-3 py-0 mt-2"><i class="bi bi-eye me-1"></i>Lihat</button>` : `<div class="small text-muted mt-1">Belum ada banner kanan.</div>`}
                             </div>
                         </div>
                     </div>
@@ -3135,162 +3135,17 @@ ON CONFLICT (id) DO NOTHING;</div>
             });
         }
 
-        function savePengurus(e) {
-            e.preventDefault();
-            const editId = document.getElementById('pg-edit-id').value;
-            const name = document.getElementById('pg-name').value.trim();
-            const role = document.getElementById('pg-role').value.trim();
-            const quote = document.getElementById('pg-quote').value.trim();
-            const fileInput = document.getElementById('pg-file');
-            const finish = (photo) => {
-                if (editId) {
-                    const idx = state.pengurus.findIndex(p => p.id == editId);
-                    if (idx !== -1) {
-                        state.pengurus[idx].name = name;
-                        state.pengurus[idx].role = role;
-                        state.pengurus[idx].quote = quote;
-                        if (photo) state.pengurus[idx].photo = photo;
-                    }
-                    showToast('Data pengurus yayasan berhasil diperbarui!');
-                } else {
-                    state.pengurus.push({ id: Date.now(), name, role, quote, photo: photo || 'https://placehold.co/200x200/065f46/ffffff?text=Pengurus' });
-                    showToast('Pengurus baru ditambahkan ke slider Beranda!');
-                }
-                saveStateToStorage();
-                navigateAdmin('pengurus_admin');
-            };
-            if (fileInput.files && fileInput.files[0]) {
-                const reader = new FileReader();
-                reader.onload = ev => finish(ev.target.result);
-                reader.readAsDataURL(fileInput.files[0]);
-            } else { finish(null); }
-        }
-
-        function editPengurus(id) {
-            const p = state.pengurus.find(item => item.id === id);
-            if (!p) return;
-            document.getElementById('pg-form-title').textContent = 'Edit Pengurus Yayasan';
-            document.getElementById('pg-edit-id').value = p.id;
-            document.getElementById('pg-name').value = p.name;
-            document.getElementById('pg-role').value = p.role;
-            document.getElementById('pg-quote').value = p.quote;
-            document.getElementById('pg-submit-btn').textContent = 'Simpan Perubahan';
-            document.getElementById('pg-cancel-btn').classList.remove('d-none');
-            document.getElementById('pg-name').focus();
-        }
-
-        function deletePengurus(id) {
-            state.pengurus = state.pengurus.filter(p => p.id !== id);
-            saveStateToStorage();
-            navigateAdmin('pengurus_admin');
-            showToast('Pengurus dihapus dari slider.', 'warning');
-        }
-
-        function updatePPDBStatus(idx, newStatus) {
-            state.ppdbList[idx].status = newStatus;
-            let syncedMsg = '';
-            if (newStatus === 'Lulus seleksi' || newStatus === 'Daftar ulang') {
-                const added = syncPPDBToBukuInduk(state.ppdbList[idx]);
-                if (added) syncedMsg = ' & otomatis masuk ke Buku Induk Siswa!';
-            }
-            saveStateToStorage();
-            const filterEl = document.getElementById('admin-ppdb-filter');
-            filterAdminPPDB(filterEl ? filterEl.value : 'ALL');
-            showToast(`Status ${state.ppdbList[idx].regNo} diubah ke: ${newStatus}${syncedMsg}`);
-        }
-
-        function updatePPDBNotes(idx, notes) {
-            state.ppdbList[idx].notes = notes.trim();
-            saveStateToStorage();
-            showToast(`Catatan verifikasi ${state.ppdbList[idx].regNo} disimpan.`);
-        }
-
-        function deletePPDB(idx) {
-            const p = state.ppdbList[idx];
-            if (!p) return;
-            state.ppdbList.splice(idx, 1);
-            saveStateToStorage();
-            const filterEl = document.getElementById('admin-ppdb-filter');
-            filterAdminPPDB(filterEl ? filterEl.value : 'ALL');
-            showToast(`Data pendaftar ${p.name} (${p.regNo}) telah dihapus.`, 'warning');
-        }
-
-        function renderPPDBAdminRows(unitFilter) {
-            return (state.ppdbList || []).map((p, idx) => {
-                if (unitFilter !== 'ALL' && p.unit !== unitFilter) return '';
-                return `
-                    <tr>
-                        <td class="fw-bold small">${p.regNo}<div class="text-success fw-semibold">NIM: ${p.nim || '-'}</div><div class="text-muted fw-normal">PIN: ${p.pin}</div></td>
-                        <td><div class="fw-semibold small">${p.name}</div><div class="text-muted" style="font-size:0.75rem;">${p.phone || '-'} &bull; ${p.regType || 'Siswa Baru'}</div></td>
-                        <td><span class="badge bg-success-subtle text-success">${p.unit}</span> <div class="small text-muted">${p.path}</div></td>
-                        <td>${statusBadge(p.status)}</td>
-                        <td><button type="button" onclick="openPPDBDetailModal(${idx})" class="btn btn-sm btn-outline-success rounded-pill px-3 text-nowrap"><i class="bi bi-eye me-1"></i> Tinjau</button></td>
-                        <td style="min-width:160px;"><input type="text" class="form-control form-control-sm" value="${p.notes || ''}" placeholder="Tulis catatan..." onchange="updatePPDBNotes(${idx}, this.value)"></td>
-                        <td style="min-width:160px;">
-                            <select class="form-select form-select-sm" onchange="updatePPDBStatus(${idx}, this.value)">
-                                ${['Menunggu verifikasi','Perlu perbaikan dokumen','Terverifikasi','Lulus seleksi','Tidak lulus','Daftar ulang'].map(s => `<option value="${s}" ${p.status === s ? 'selected' : ''}>${s}</option>`).join('')}
-                            </select>
-                        </td>
-                        <td class="text-center">
-                            <button type="button" onclick="deletePPDB(${idx})" class="btn btn-sm btn-outline-danger rounded-pill" title="Hapus Pendaftar"><i class="bi bi-trash"></i></button>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-        }
-
-        function openPPDBDetailModal(idx) {
-            const p = state.ppdbList[idx];
-            if (!p) return;
-            const renderDocPreview = (label, fileObj) => {
-                if (!fileObj) return `<div class="col-md-6"><div class="border rounded-3 p-2 bg-light small text-muted"><strong>${label}:</strong> Belum di-upload</div></div>`;
-                const isImg = fileObj.type && fileObj.type.startsWith('image/');
-                return `
-                    <div class="col-md-6">
-                        <div class="border rounded-3 p-2 bg-white h-100">
-                            <div class="small fw-bold text-success mb-1">${label}</div>
-                            ${isImg ? `<img src="${fileObj.dataUrl}" alt="${label}" class="img-fluid rounded mb-1" style="max-height:140px;object-fit:contain;">` : `<div class="small text-muted mb-1"><i class="bi bi-file-earmark-pdf text-danger me-1"></i>${fileObj.name}</div>`}
-                            <a href="${fileObj.dataUrl}" download="${fileObj.name}" class="btn btn-sm btn-outline-primary rounded-pill py-0 px-2" style="font-size:0.75rem;"><i class="bi bi-download me-1"></i>Unduh Berkas</a>
-                        </div>
+        function previewIdentityImage(field, title) {
+            const src = state.identity[field];
+            if (!src) return;
+            const modalBody = document.getElementById('ppdb-detail-modal-body');
+            if (!modalBody) return;
+            modalBody.innerHTML = `
+                <div class="text-center">
+                    <h6 class="fw-bold text-success mb-3">${title}</h6>
+                    <div class="p-3 rounded-3 border bg-dark bg-opacity-10 d-inline-block">
+                        <img src="${src}" alt="${title}" class="img-fluid rounded shadow-sm" style="max-height: 65vh; object-fit: contain;">
                     </div>
-                `;
-            };
-            const files = p.files || {};
-            document.getElementById('ppdb-detail-modal-body').innerHTML = `
-                <div class="p-3 bg-success bg-opacity-10 rounded-3 d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-                    <div>
-                        <h6 class="fw-bold text-success mb-0">${p.name}</h6>
-                        <span class="small text-muted">${p.regNo} &bull; NIM: <strong class="text-success">${p.nim || '-'}</strong> &bull; PIN: ${p.pin} &bull; Daftar: ${p.date}</span>
-                    </div>
-                    ${statusBadge(p.status)}
-                </div>
-                <div class="table-responsive mb-3">
-                    <table class="table table-bordered table-striped table-sm align-middle small mb-0">
-                        <tbody>
-                            <tr><th class="bg-light" style="width:28%;">NIM / No. Induk Madrasah</th><td class="fw-bold text-success">${p.nim || '-'}</td></tr>
-                            <tr><th class="bg-light">No. Pendaftaran / PIN</th><td>${p.regNo} / ${p.pin}</td></tr>
-                            <tr><th class="bg-light">Unit / Jalur Pendaftaran</th><td>${p.unit} / ${p.path}</td></tr>
-                            <tr><th class="bg-light">Jenis / Program Asrama</th><td>${p.regType || 'Siswa Baru'} / ${p.program || 'Non-Mukim'}</td></tr>
-                            <tr><th class="bg-light">NIK / NISN</th><td>${p.nik || '-'} / ${p.nisn || '-'}</td></tr>
-                            <tr><th class="bg-light">No. Kartu Keluarga (KK)</th><td>${p.kk || '-'}</td></tr>
-                            <tr><th class="bg-light">Tempat, Tanggal Lahir</th><td>${p.pob || '-'}, ${p.dob || '-'}</td></tr>
-                            <tr><th class="bg-light">Jenis Kelamin / No. WA</th><td>${p.gender} / ${p.phone || '-'}</td></tr>
-                            <tr><th class="bg-light">Alamat &amp; Wilayah</th><td>${p.address || '-'}${p.desa || p.kecamatan || p.kabupaten || p.provinsi ? `<br><span class="text-muted">${[p.desa, p.kecamatan, p.kabupaten, p.provinsi].filter(Boolean).join(', ')}</span>` : ''}</td></tr>
-                            <tr><th class="bg-light">Sekolah Asal</th><td>${p.prevSchool || '-'}</td></tr>
-                            <tr><th class="bg-light">Nama / NIK Ayah</th><td>${p.fatherName || '-'}${p.fatherNik ? ` (NIK: ${p.fatherNik})` : ''}</td></tr>
-                            <tr><th class="bg-light">Nama / NIK Ibu</th><td>${p.motherName || '-'}${p.motherNik ? ` (NIK: ${p.motherNik})` : ''}</td></tr>
-                            <tr><th class="bg-light">Penghasilan Orang Tua</th><td>${p.income || '-'}</td></tr>
-                            <tr><th class="bg-light">Nama Wali</th><td>${p.guardianName || '-'}</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-                <h6 class="fw-bold text-success border-bottom pb-1 mb-2">Berkas Persyaratan yang Di-upload</h6>
-                <div class="row g-3">
-                    ${renderDocPreview('Pas Foto Terbaru', files.photo)}
-                    ${renderDocPreview('Kartu Keluarga (KK)', files.kk)}
-                    ${renderDocPreview('Akta Kelahiran', files.akta)}
-                    ${renderDocPreview('Ijazah / SKL', files.ijazah)}
-                    ${renderDocPreview('Sertifikat / SKTM / Surat Yatim', files.extra)}
                 </div>
             `;
             bootstrap.Modal.getOrCreateInstance(document.getElementById('ppdbDetailModal')).show();
