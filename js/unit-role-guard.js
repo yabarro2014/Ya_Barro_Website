@@ -482,6 +482,23 @@
         }
         setTimeout(applyUnitLocksAndMenuFilter, 300);
         setTimeout(applyUnitLocksAndMenuFilter, 900);
+        return;
+      }
+
+      // Pastikan pendaftaran PPDB online langsung tersimpan & ter-sync agar tidak hilang saat F5
+      const formText = String(ev.target?.id || '') + ' ' + String(ev.target?.getAttribute?.('onsubmit') || '');
+      if (/ppdb|daftar|registr/i.test(formText)) {
+        const triggerPersist = () => {
+          try {
+            if (typeof window.saveState === 'function') window.saveState();
+            if (typeof window.persistState === 'function') window.persistState();
+            if (typeof window.syncToSupabase === 'function') window.syncToSupabase(true);
+            else if (typeof window.pushToSupabase === 'function') window.pushToSupabase(true);
+            else if (typeof window.syncCloud === 'function') window.syncCloud(true);
+          } catch (_) {}
+        };
+        setTimeout(triggerPersist, 250);
+        setTimeout(triggerPersist, 1200);
       }
     }, true);
     document.addEventListener('show.bs.modal', (ev) => {
