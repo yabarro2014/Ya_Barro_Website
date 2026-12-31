@@ -194,6 +194,43 @@
   }
 
   function isAllowedMenuElement(el) {
+    const onclickAttr = String(el.getAttribute('onclick') || '');
+    const routeMatch = onclickAttr.match(/navigateAdmin\(\s*['"]([^'"]+)['"]/);
+    if (routeMatch) {
+      return ALLOWED_ROUTES.has(routeMatch[1]);
+    }
+    const text = String(el.textContent || '').trim().toLowerCase();
+    return ALLOWED_KEYWORDS.some((kw) => text.includes(kw));
+  }
+
+  function filterSidebarMenus() {
+    const sidebar =
+      document.getElementById('admin-sidebar-menu') ||
+      document.querySelector('#adminPortal .sidebar, #admin-portal .sidebar, aside.admin-sidebar, .admin-sidebar');
+    if (!sidebar) return;
+
+    const unitRestricted = isUnitAdmin();
+    const links = sidebar.querySelectorAll('a.nav-link, a[onclick*="navigateAdmin"], button[onclick*="navigateAdmin"]');
+    links.forEach((el) => {
+      if (!unitRestricted) {
+        el.style.removeProperty('display');
+        return;
+      }
+      if (isAllowedMenuElement(el)) {
+        el.style.removeProperty('display');
+      } else {
+        el.style.setProperty('display', 'none', 'important');
+      }
+    });
+  }
+
+  function applyUnitLocksAndMenuFilter() {
+    if (!isUnitAdmin()) {
+      filterSidebarMenus();
+      return;
+    }
+
+    const unitCode = getRoleSession().unitScope;
     filterSidebarMenus();
 
     Object.keys(UNIT_SELECT_ROUTE_MAP).forEach((id) => {
