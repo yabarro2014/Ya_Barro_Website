@@ -41,7 +41,13 @@
     'td-unit': 'MA',
     'ppdb-unit-filter': 'MA',
     'bi-unit-filter': 'MA',
-    'adm-ppdb-unit-filter': 'MA'
+    'adm-ppdb-unit-filter': 'MA',
+    'admin-ppdb-filter': 'MA',
+    'guru-unit': 'MA',
+    'news-unit': 'MA',
+    'gallery-unit': 'MA',
+    'cfg-nim-unit': 'MA',
+    'cfg-manual-unit': 'MA'
   };
 
   function normalizeEmail(email) {
@@ -193,8 +199,8 @@
   function getPPDBArray() {
     const s = window.state;
     if (!s) return null;
-    if (Array.isArray(s.ppdb)) return s.ppdb;
     if (Array.isArray(s.ppdbList)) return s.ppdbList;
+    if (Array.isArray(s.ppdb)) return s.ppdb;
     if (Array.isArray(s.registrations)) return s.registrations;
     return null;
   }
@@ -236,10 +242,10 @@
     const s = window.state;
     if (!s) return;
     const deletedSet = getDeletedPPDBKeys();
-    const targetKey = Array.isArray(s.ppdb)
-      ? 'ppdb'
-      : Array.isArray(s.ppdbList)
-        ? 'ppdbList'
+    const targetKey = Array.isArray(s.ppdbList)
+      ? 'ppdbList'
+      : Array.isArray(s.ppdb)
+        ? 'ppdb'
         : Array.isArray(s.registrations)
           ? 'registrations'
           : null;
@@ -253,13 +259,13 @@
     const current = s[targetKey];
     const byKey = new Map();
     current.forEach((item) => {
-      const k = String(item?.id || item?.regNo || item?.noReg || item?.nik || item?.nama || '').trim();
+      const k = String(item?.id || item?.regNo || item?.noReg || item?.nik || item?.nama || item?.name || '').trim();
       if (k) byKey.set(k, item);
     });
 
     backup.forEach((item) => {
       if (isItemDeleted(item, deletedSet)) return;
-      const k = String(item?.id || item?.regNo || item?.noReg || item?.nik || item?.nama || '').trim();
+      const k = String(item?.id || item?.regNo || item?.noReg || item?.nik || item?.nama || item?.name || '').trim();
       if (!k) return;
       if (!byKey.has(k)) {
         current.push(item);
@@ -280,7 +286,12 @@
     });
 
     if (changed) {
-      if (typeof window.renderPPDBAdminRows === 'function') window.renderPPDBAdminRows();
+      if (typeof window.filterAdminPPDB === 'function') {
+        window.filterAdminPPDB(document.getElementById('admin-ppdb-filter')?.value || 'ALL');
+      } else if (typeof window.renderPPDBAdminRows === 'function') {
+        const tbody = document.getElementById('admin-ppdb-tbody');
+        if (tbody) tbody.innerHTML = window.renderPPDBAdminRows('ALL');
+      }
       if (typeof window.renderPPDB === 'function') window.renderPPDB();
     }
   }
@@ -821,9 +832,14 @@
 
         // Perbarui backup lokal (IndexedDB + localStorage) & tampilan
         backupPPDBToLocal();
+        if (typeof window.saveStateToStorage === 'function') window.saveStateToStorage();
         if (typeof window.saveState === 'function') window.saveState();
         if (typeof window.persistState === 'function') window.persistState();
-        if (typeof window.renderBukuIndukRows === 'function') window.renderBukuIndukRows();
+        if (typeof window.filterBukuInduk === 'function') window.filterBukuInduk();
+        if (typeof window.renderBukuIndukRows === 'function') {
+          const biTbody = document.getElementById('bi-tbody');
+          if (biTbody) biTbody.innerHTML = window.renderBukuIndukRows('ALL', '');
+        }
         if (typeof window.syncToSupabase === 'function') window.syncToSupabase(true);
 
         if (removedCount > 0) {
@@ -1308,11 +1324,11 @@
     };
 
     // Tangkap pemanggilan fungsi export/PDF bawaan halaman (jika ada) agar tetap memunculkan preview
-    ['exportPPDBPDF', 'downloadPPDBPDF', 'printPPDBForm', 'printPPDB', 'cetakPPDB', 'exportPPDB'].forEach((fnName) => {
+    ['exportPPDBPDF', 'downloadPPDBPDF', 'printPPDBForm', 'printPPDB', 'cetakPPDB', 'exportPPDB', 'exportPPDBCSV'].forEach((fnName) => {
       wrapFunction(fnName, (orig) => {
         return function (arg, ...rest) {
           try {
-            if (/rekap|export/i.test(fnName) && !arg) {
+            if (/rekap|export|csv/i.test(fnName) && !arg) {
               window.__YB_DOWNLOAD_PPDB_REKAP__();
               return;
             }
