@@ -2901,68 +2901,29 @@
                                     ${state.units.map(u => `<option value="${u.code}">${u.name} (${u.code})</option>`).join('')}
                                 </select>
                             </div>
-                            <<div class="d-flex gap-2">
-    <button type="button" onclick="exportPPDBCSV()" class="btn btn-sm btn-success rounded-pill px-3"><i class="bi bi-file-earmark-excel me-1"></i> Export Excel (CSV)</button>
-    <button type="button" onclick="exportPPDBPDF()" class="btn btn-sm btn-danger rounded-pill px-3"><i class="bi bi-file-earmark-pdf me-1"></i> Cetak / PDF</button>
-</div>
-</div>
-<div class="table-responsive">
-    <table class="table table-hover align-middle mb-0">
-        <thead class="table-light">
-            <tr>
-                <th>No. Reg / NIM / PIN</th>
-                <th>Nama &amp; Kontak</th>
-                <th>Unit / Jalur</th>
-                <th>Status</th>
-                <th>Berkas</th>
-                <th>Catatan Panitia</th>
-                <th>Ubah Status</th>
-                <th class="text-center">Hapus</th>
-            </tr>
-        </thead>
-        <tbody id="admin-ppdb-tbody">${renderPPDBAdminRows('ALL')}</tbody>
-    </table>
-</div>
-</div>
-
-<script>
-if (typeof window.exportPPDBPDF !== 'function') {
-    window.exportPPDBPDF = function exportPPDBPDF() {
-        const tbody = document.getElementById('admin-ppdb-tbody');
-        const table = tbody ? tbody.closest('table') : document.querySelector('.table-responsive table');
-
-        if (!table) {
-            window.print();
-            return;
-        }
-
-        const win = window.open('', '_blank', 'width=1024,height=700');
-        if (!win) {
-            window.print();
-            return;
-        }
-
-        const cloned = table.cloneNode(true);
-        cloned.querySelectorAll('tr').forEach((tr) => {
-            if (tr.children.length >= 8) {
-                tr.children[tr.children.length - 1].remove();
-                tr.children[tr.children.length - 2].remove();
-            }
-        });
-
-        win.document.write(
-            '<!doctype html><html><head><meta charset="utf-8"><title>Verifikasi PPDB - Cetak / PDF</title>' +
-            '<style>body{font-family:Arial,sans-serif;padding:20px;color:#111}h3{margin:0 0 12px}' +
-            'table{width:100%;border-collapse:collapse;font-size:12px}' +
-            'th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;vertical-align:top}' +
-            'thead{background:#f1f5f9}@media print{button{display:none}}</style></head>' +
-            '<body><h3>Rekap Verifikasi PPDB</h3>' + cloned.outerHTML +
-            '<script>window.onload=function(){window.print();};<\/script></body></html>'
-        );
-        win.document.close();
-    };
-}
-</script>
+                            <div class="d-flex gap-2">
+                                <button type="button" onclick="exportPPDBCSV()" class="btn btn-sm btn-success rounded-pill px-3"><i class="bi bi-file-earmark-excel me-1"></i> Export Excel (CSV)</button>
+                                <button type="button" onclick="exportPPDBPDF()" class="btn btn-sm btn-danger rounded-pill px-3"><i class="bi bi-file-earmark-pdf me-1"></i> Cetak / PDF</button>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>No. Reg / NIM / PIN</th>
+                                        <th>Nama &amp; Kontak</th>
+                                        <th>Unit / Jalur</th>
+                                        <th>Status</th>
+                                        <th>Berkas</th>
+                                        <th>Catatan Panitia</th>
+                                        <th>Ubah Status</th>
+                                        <th class="text-center">Hapus</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-ppdb-tbody">${renderPPDBAdminRows('ALL')}</tbody>
+                            </table>
+                        </div>
+                    </div>
                 `;
             } else if (route === 'buku_induk_admin') {
                 title.textContent = 'Buku Induk Siswa / Santri (Integrasi PPDB)';
@@ -4132,6 +4093,74 @@ ON CONFLICT (id) DO NOTHING;</div>
             saveStateToStorage();
             navigateAdmin('gallery_admin');
             showToast('Foto galeri berhasil dihapus.', 'warning');
+        }
+
+
+        function exportPPDBPDF() {
+            const tbody = document.getElementById('admin-ppdb-tbody');
+            const table = tbody ? tbody.closest('table') : document.querySelector('.table-responsive table');
+            if (!table) {
+                window.print();
+                return;
+            }
+
+            const cloned = table.cloneNode(true);
+
+            // Ganti <select> dengan teks status terpilih agar hasil cetak rapi
+            cloned.querySelectorAll('select').forEach((sel) => {
+                const txt = sel.options[sel.selectedIndex]?.text || sel.value || '';
+                const span = document.createElement('span');
+                span.textContent = txt;
+                sel.replaceWith(span);
+            });
+
+            // Ganti <input> catatan dengan teks nilainya
+            cloned.querySelectorAll('input').forEach((inp) => {
+                const span = document.createElement('span');
+                span.textContent = inp.value || '-';
+                inp.replaceWith(span);
+            });
+
+            // Hapus kolom "Ubah Status" dan "Hapus" saat cetak
+            cloned.querySelectorAll('tr').forEach((tr) => {
+                if (tr.children.length >= 8) {
+                    tr.children[tr.children.length - 1].remove();
+                    tr.children[tr.children.length - 2].remove();
+                }
+            });
+
+            const filterUnit = document.getElementById('admin-ppdb-filter')?.value || 'ALL';
+            const win = window.open('', '_blank', 'width=1024,height=720');
+            if (!win) {
+                showToast('Izinkan popup browser untuk mencetak / menyimpan PDF.', 'warning');
+                return;
+            }
+
+            win.document.write(`
+                <!DOCTYPE html>
+                <html lang="id">
+                <head>
+                    <meta charset="UTF-8">
+                    <title>Rekap Verifikasi PPDB - ${filterUnit}</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; padding: 20px; color: #0f172a; }
+                        h3 { margin: 0 0 4px; color: #065f46; }
+                        .meta { font-size: 12px; color: #475569; margin-bottom: 14px; }
+                        table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+                        th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+                        thead th { background: #ecfdf5; color: #064e3b; }
+                        .btn, button { display: none; }
+                    </style>
+                </head>
+                <body>
+                    <h3>REKAP VERIFIKASI PPDB — ${state.identity?.name || 'YAYASAN YA-BARRO'}</h3>
+                    <div class="meta">Filter Unit: <strong>${filterUnit}</strong></div>
+                    ${cloned.outerHTML}
+                    <script>window.onload = function () { window.print(); };<\/script>
+                </body>
+                </html>
+            `);
+            win.document.close();
         }
 
         window.onload = async function () {
