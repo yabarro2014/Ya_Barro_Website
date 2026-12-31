@@ -5,7 +5,10 @@
   const PILOT_ACCOUNTS = {
     'operator.ma@yabarro.sch.id': 'MA',
     'operator.mts@yabarro.sch.id': 'MTs',
-    'operator.tk@yabarro.sch.id': 'TK'
+    'operator.tk@yabarro.sch.id': 'TK',
+    'ma@yabarro.sch.id': 'MA',
+    'mts@yabarro.sch.id': 'MTs',
+    'tk@yabarro.sch.id': 'TK'
   };
 
   // 6 menu yang diizinkan untuk operator lembaga (unit_admin)
@@ -574,18 +577,10 @@
       document.querySelector('#adminPortal .sidebar, #admin-portal .sidebar, aside.admin-sidebar, .admin-sidebar');
     if (!sidebar) return;
 
-    const unitRestricted = isUnitAdmin();
+    // Tampilkan semua menu admin untuk setiap lembaga (penguncian tetap pada data/unit)
     const links = sidebar.querySelectorAll('a.nav-link, a[onclick*="navigateAdmin"], button[onclick*="navigateAdmin"]');
     links.forEach((el) => {
-      if (!unitRestricted) {
-        el.style.removeProperty('display');
-        return;
-      }
-      if (isAllowedMenuElement(el)) {
-        el.style.removeProperty('display');
-      } else {
-        el.style.setProperty('display', 'none', 'important');
-      }
+      el.style.removeProperty('display');
     });
   }
 
@@ -659,14 +654,7 @@
 
     wrapFunction('navigateAdmin', (orig) => {
       return function (route, ...rest) {
-        let targetRoute = route;
-        if (isUnitAdmin() && !ALLOWED_ROUTES.has(route)) {
-          targetRoute = 'teachers_admin';
-          showGuardWarning(
-            `Menu tersebut khusus Admin Inti Yayasan. Anda dikunci di lembaga ${getRoleSession().unitScope}.`
-          );
-        }
-        const result = orig.call(this, targetRoute, ...rest);
+        const result = orig.call(this, route, ...rest);
         setTimeout(applyUnitLocksAndMenuFilter, 40);
         return result;
       };
