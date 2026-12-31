@@ -260,11 +260,12 @@
         const token = String(parsed?.access_token || '');
         const parts = token.split('.');
         if (parts.length === 3) {
-          const payloadJson = atob(parts[1].replace(/-/g, '+').replace(/_/g, '/'));
-          const payload = JSON.parse(payloadJson);
-          const jwtEmail = normalizeEmail(payload?.email);
-          if (jwtEmail) return jwtEmail;
-        }
+    function start() {
+      installHooks();
+      attachUploadSizeGuard();
+      if (document.body) {
+        observer.observe(document.body, { childList: true, subtree: true });
+      }
       }
 
       const keys = Object.keys(window.localStorage || {});
