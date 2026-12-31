@@ -557,6 +557,7 @@
         const YB_VIEW_STATE_KEY = 'yabarro_view_state_v1';
         const YB_PPDB_IDB_NAME = 'yabarro_ppdb_files_db';
         const YB_PPDB_IDB_STORE = 'ppdb_files';
+        const YB_PPDB_STUDENT_FILES_STORE = 'ppdb_student_files';
 
         function openPPDBFilesDB() {
             return new Promise((resolve, reject) => {
@@ -566,6 +567,9 @@
                     const db = req.result;
                     if (!db.objectStoreNames.contains(YB_PPDB_IDB_STORE)) {
                         db.createObjectStore(YB_PPDB_IDB_STORE);
+                    }
+                    if (!db.objectStoreNames.contains(YB_PPDB_STUDENT_FILES_STORE)) {
+                        db.createObjectStore(YB_PPDB_STUDENT_FILES_STORE);
                     }
                 };
                 req.onsuccess = () => resolve(req.result);
@@ -729,6 +733,99 @@
             }
         }
 
+        async function saveStudentPPDBFilesToIDB(regNo, filesObj) {
+            if (!regNo || !filesObj) return;
+            const hasAny = Object.values(filesObj).some(v => v && v.dataUrl);
+            if (!hasAny) return;
+            try {
+                const db = await openPPDBFilesDB();
+                if (!db.objectStoreNames.contains(YB_PPDB_STUDENT_FILES_STORE)) return;
+                await new Promise((resolve, reject) => {
+                    const tx = db.transaction(YB_PPDB_STUDENT_FILES_STORE, 'readwrite');
+                    tx.objectStore(YB_PPDB_STUDENT_FILES_STORE).put(filesObj, String(regNo));
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = () => reject(tx.error);
+                });
+            } catch (err) {
+                console.warn('[YB-STUDENT-IDB-SAVE]', err);
+            }
+        }
+
+        async function getStudentPPDBFilesFromIDB(regNo) {
+            if (!regNo) return null;
+            try {
+                const db = await openPPDBFilesDB();
+                if (!db.objectStoreNames.contains(YB_PPDB_STUDENT_FILES_STORE)) return null;
+                return await new Promise((resolve) => {
+                    const tx = db.transaction(YB_PPDB_STUDENT_FILES_STORE, 'readonly');
+                    const req = tx.objectStore(YB_PPDB_STUDENT_FILES_STORE).get(String(regNo));
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => resolve(null);
+                });
+            } catch (err) {
+                return null;
+            }
+        }
+
+        async function restoreAllStudentPPDBFilesFromIDB() {
+            try {
+                const db = await openPPDBFilesDB();
+                if (!db.objectStoreNames.contains(YB_PPDB_STUDENT_FILES_STORE)) return false;
+                const entries = await new Promise((resolve) => {
+                    const tx = db.transaction(YB_PPDB_STUDENT_FILES_STORE, 'readonly');
+                    const store = tx.objectStore(YB_PPDB_STUDENT_FILES_STORE);
+                    const keysReq = store.getAllKeys();
+                    const valsReq = store.getAll();
+                    tx.oncomplete = () => {
+                        const keys = keysReq.result || [];
+                        const vals = valsReq.result || [];
+                        resolve(keys.map((k, i) => [String(k), vals[i]]));
+                    };
+                    tx.onerror = () => resolve([]);
+                });
+                if (!entries.length) return false;
+                const map = new Map(entries);
+                let changed = false;
+                (state.ppdbList || []).forEach(p => {
+                    if (p && p.regNo && map.has(String(p.regNo))) {
+                        const idbFiles = map.get(String(p.regNo));
+                        if (idbFiles) {
+                            const merged = { ...(p.files || {}) };
+                            ['photo', 'kk', 'akta', 'ijazah', 'extra'].forEach(k => {
+                                if (idbFiles[k] && idbFiles[k].dataUrl) {
+                                    merged[k] = idbFiles[k];
+                                }
+                            });
+                            p.files = merged;
+                            changed = true;
+                        }
+                    }
+                });
+                return changed;
+            } catch (err) {
+                console.warn('[YB-STUDENT-IDB-RESTORE]', err);
+                return false;
+            }
+        }
+
+        function sanitizePPDBListForStorage(list) {
+            return (list || []).map(p => {
+                if (!p || !p.files) return p;
+                const slimFiles = {};
+                ['photo', 'kk', 'akta', 'ijazah', 'extra'].forEach(k => {
+                    const f = p.files[k];
+                    if (f && (f.name || f.dataUrl)) {
+                        slimFiles[k] = {
+                            name: f.name || k,
+                            type: f.type || 'application/octet-stream',
+                            hasFile: true
+                        };
+                    }
+                });
+                return { ...p, files: slimFiles };
+            });
+        }
+
         function buildStatePayload() {
             return {
                 identity: state.identity,
@@ -739,7 +836,7 @@
                 documents: state.documents,
                 teacherDocs: state.teacherDocs,
                 teachers: state.teachers,
-                ppdbList: state.ppdbList,
+                ppdbList: sanitizePPDBListForStorage(state.ppdbList),
                 bukuInduk: state.bukuInduk,
                 ppdbInfo: state.ppdbInfo,
                 ppdbCounter: state.ppdbCounter,
@@ -751,11 +848,24 @@
 
         function saveStateToStorage() {
             const payload = buildStatePayload();
+            const lightPayload = {
+                ...payload,
+                ppdbInfo: { bannerImage: '', brochureFile: null, manualFormFile: null, manualFormsByUnit: {} }
+            };
             try {
-                const lightPayload = { ...payload, ppdbInfo: { bannerImage: '', brochureFile: null, manualFormFile: null, manualFormsByUnit: {} } };
                 localStorage.setItem(YB_STORAGE_KEY, JSON.stringify(lightPayload));
             } catch (err) {
-                console.warn('localStorage penuh, data tetap disimpan ke memori & disinkronkan ke Supabase:', err);
+                try {
+                    const minimalPayload = {
+                        ...lightPayload,
+                        galleries: [],
+                        teachers: [],
+                        pengurus: (lightPayload.pengurus || []).map(p => ({ ...p, photo: '' }))
+                    };
+                    localStorage.setItem(YB_STORAGE_KEY, JSON.stringify(minimalPayload));
+                } catch (err2) {
+                    console.warn('localStorage penuh, data tetap aman di IndexedDB & disinkronkan ke Supabase:', err2);
+                }
             }
             if (typeof window.queueAutoSyncToCloud === 'function') {
                 window.queueAutoSyncToCloud();
@@ -2128,11 +2238,13 @@
             const pin = String(Math.floor(100000 + Math.random() * 900000));
             const today = new Date().toISOString().slice(0, 10);
 
+            const uploadedFiles = { photo: photoFile, kk: kkFile, akta: aktaFile, ijazah: ijazahFile, extra: extraFile };
+            await saveStudentPPDBFilesToIDB(gen.regNo, uploadedFiles);
             state.ppdbList.unshift({
                 regNo: gen.regNo, nim: finalNim, prevNim, pin, name, unit, gender, path, regType, program,
                 nik, nisn, kk, pob, dob, phone, address, provinsi, kabupaten, kecamatan, desa, prevSchool,
                 fatherName, fatherNik, motherName, motherNik, income, guardianName,
-                files: { photo: photoFile, kk: kkFile, akta: aktaFile, ijazah: ijazahFile, extra: extraFile },
+                files: uploadedFiles,
                 status: 'Menunggu verifikasi',
                 notes: '',
                 date: today
@@ -3324,10 +3436,20 @@ ON CONFLICT (id) DO NOTHING;</div>
             showToast(`Data pendaftar ${p.name} (${p.regNo}) telah dihapus.`, 'warning');
         }
 
-        function viewPPDBDetail(idx) {
+        async function viewPPDBDetail(idx) {
             const p = state.ppdbList?.[idx];
             if (!p) return;
-            const files = p.files || {};
+            let files = { ...(p.files || {}) };
+            const needsIDB = ['photo', 'kk', 'akta', 'ijazah', 'extra'].some(k => files[k] && !files[k].dataUrl);
+            if (needsIDB && p.regNo) {
+                const idbFiles = await getStudentPPDBFilesFromIDB(p.regNo);
+                if (idbFiles) {
+                    ['photo', 'kk', 'akta', 'ijazah', 'extra'].forEach(k => {
+                        if (idbFiles[k] && idbFiles[k].dataUrl) files[k] = idbFiles[k];
+                    });
+                    p.files = files;
+                }
+            }
             const renderFileRow = (label, fileObj) => {
                 if (!fileObj || !fileObj.dataUrl) return `<div class="col-md-6"><div class="border rounded-3 p-2 bg-light small text-muted">${label}: <em>Belum di-upload</em></div></div>`;
                 const isImg = (fileObj.type || '').startsWith('image/') || fileObj.dataUrl.startsWith('data:image/');
@@ -4444,7 +4566,9 @@ ON CONFLICT (id) DO NOTHING;</div>
                 syncSidebarLogoUI();
                 renderAdminMenu();
                 navigateAdmin(state.adminRoute);
-                restorePPDBInfoFromIDB().catch(() => {});
+                Promise.all([restorePPDBInfoFromIDB(), restoreAllStudentPPDBFilesFromIDB()]).then(([, changed]) => {
+                    if (changed && state.adminRoute === 'ppdb_admin') navigateAdmin('ppdb_admin');
+                }).catch(() => {});
                 pullRemoteStateFallback(false);
                 return;
             }
@@ -4457,13 +4581,13 @@ ON CONFLICT (id) DO NOTHING;</div>
             document.getElementById('public-app').classList.remove('d-none');
             renderNavigation();
             navigatePublic(state.publicRoute || 'beranda');
-            restorePPDBInfoFromIDB().catch(() => {});
+            Promise.all([restorePPDBInfoFromIDB(), restoreAllStudentPPDBFilesFromIDB()]).catch(() => {});
             pullRemoteStateFallback(true);
         };
 
         async function pullRemoteStateFallback(rerenderPublic = true) {
             try {
-                await restorePPDBInfoFromIDB();
+                await Promise.all([restorePPDBInfoFromIDB(), restoreAllStudentPPDBFilesFromIDB()]);
                 const localPPDBBackup = { ...(state.ppdbInfo || {}) };
                 if (window.YB_SUPABASE_SYNC && typeof window.YB_SUPABASE_SYNC.pullRemoteState === 'function') {
                     const remote = await window.YB_SUPABASE_SYNC.pullRemoteState();
@@ -4475,8 +4599,10 @@ ON CONFLICT (id) DO NOTHING;</div>
                             manualFormFile: localPPDBBackup.manualFormFile || state.ppdbInfo.manualFormFile || null,
                             manualFormsByUnit: localPPDBBackup.manualFormsByUnit || state.ppdbInfo.manualFormsByUnit || {}
                         };
+                        await restoreAllStudentPPDBFilesFromIDB();
                         syncIdentityUI();
                         if (rerenderPublic) navigatePublic(state.publicRoute || 'beranda');
+                        else if (state.isAdminLoggedIn && state.adminRoute === 'ppdb_admin') navigateAdmin('ppdb_admin');
                         return;
                     }
                 }
@@ -4500,8 +4626,10 @@ ON CONFLICT (id) DO NOTHING;</div>
                     localStorage.setItem(YB_STORAGE_KEY, JSON.stringify({ ...remotePayload, ppdbInfo: { bannerImage: '', brochureFile: null, manualFormFile: null, manualFormsByUnit: {} } }));
                     loadStateFromStorage();
                     state.ppdbInfo = mergedInfo;
+                    await restoreAllStudentPPDBFilesFromIDB();
                     syncIdentityUI();
                     if (rerenderPublic) navigatePublic(state.publicRoute || 'beranda');
+                    else if (state.isAdminLoggedIn && state.adminRoute === 'ppdb_admin') navigateAdmin('ppdb_admin');
                 }
             } catch (err) {
                 console.warn('[YB-PULL-FALLBACK]', err);
