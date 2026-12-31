@@ -3464,6 +3464,102 @@ ON CONFLICT (id) DO NOTHING;</div>
             showToast(`Data siswa ${b.name} (${b.nim || '-'}) dihapus dari Buku Induk.`, 'warning');
         }
 
+        function syncPPDBToBukuInduk(p) {
+            if (!p) return false;
+            if (!Array.isArray(state.bukuInduk)) state.bukuInduk = [];
+            const existsIdx = state.bukuInduk.findIndex(b =>
+                (p.regNo && b.regNo === p.regNo) ||
+                (p.nim && b.nim === p.nim)
+            );
+            const record = {
+                regNo: p.regNo || '',
+                nim: p.nim || '',
+                name: p.name || '',
+                unit: p.unit || '',
+                gender: p.gender || 'L',
+                path: p.path || 'Reguler',
+                nik: p.nik || '',
+                nisn: p.nisn || '',
+                kk: p.kk || '',
+                pob: p.pob || '',
+                dob: p.dob || '',
+                phone: p.phone || '',
+                address: p.address || '',
+                desa: p.desa || '',
+                kecamatan: p.kecamatan || '',
+                kabupaten: p.kabupaten || '',
+                provinsi: p.provinsi || '',
+                prevSchool: p.prevSchool || '',
+                fatherName: p.fatherName || '',
+                fatherNik: p.fatherNik || '',
+                motherName: p.motherName || '',
+                motherNik: p.motherNik || '',
+                income: p.income || '',
+                guardianName: p.guardianName || '',
+                regType: p.regType || 'Siswa Baru',
+                photoDataUrl: p.files?.photo?.dataUrl || '',
+                statusSiswa: p.status === 'Daftar ulang' ? 'Aktif' : 'Diterima (Lulus)',
+                dateIn: p.date || new Date().toISOString().slice(0, 10)
+            };
+            if (existsIdx >= 0) {
+                state.bukuInduk[existsIdx] = { ...state.bukuInduk[existsIdx], ...record };
+                return false;
+            }
+            state.bukuInduk.unshift(record);
+            return true;
+        }
+
+        function syncAllAcceptedPPDBToBukuInduk() {
+            const accepted = (state.ppdbList || []).filter(p => p.status === 'Lulus seleksi' || p.status === 'Daftar ulang');
+            let added = 0;
+            accepted.forEach(p => {
+                if (syncPPDBToBukuInduk(p)) added++;
+            });
+            saveStateToStorage();
+            filterBukuInduk();
+            showToast(`Sinkronisasi selesai! ${added} data baru ditambahkan ke Buku Induk.`);
+        }
+
+        function filterBukuInduk() {
+            const unitFilter = document.getElementById('bi-unit-filter')?.value || 'ALL';
+            const q = document.getElementById('bi-search')?.value || '';
+            const tbody = document.getElementById('bi-tbody');
+            if (tbody) tbody.innerHTML = renderBukuIndukRows(unitFilter, q);
+        }
+
+        function renderBukuIndukRows(unitFilter = 'ALL', query = '') {
+            const q = String(query || '').trim().toLowerCase();
+            const list = (state.bukuInduk || []).filter(b => {
+                const matchUnit = unitFilter === 'ALL' || b.unit === unitFilter;
+                const matchQ = !q || [b.name, b.nim, b.nik, b.nisn, b.regNo].some(v => String(v || '').toLowerCase().includes(q));
+                return matchUnit && matchQ;
+            });
+            if (list.length === 0) {
+                return `<tr><td colspan="7" class="text-center text-muted small py-4">Belum ada data siswa di Buku Induk untuk filter ini.</td></tr>`;
+            }
+            return list.map(b => {
+                const realIdx = state.bukuInduk.indexOf(b);
+                return `
+                    <tr>
+                        <td class="small fw-bold text-success">${b.nim || '-'}<div class="text-muted fw-normal" style="font-size:0.72rem;">${b.regNo || ''}</div></td>
+                        <td class="small">
+                            <div class="fw-bold">${b.name || '-'}</div>
+                            <div class="text-muted" style="font-size:0.72rem;">${b.gender === 'P' ? 'Perempuan' : 'Laki-laki'} &bull; ${b.phone || '-'}</div>
+                        </td>
+                        <td class="small"><span class="badge bg-success-subtle text-success">${b.unit || '-'}</span><div class="text-muted" style="font-size:0.72rem;">${b.path || '-'}</div></td>
+                        <td class="small"><div>${b.nik || '-'}</div><div class="text-muted" style="font-size:0.72rem;">NISN: ${b.nisn || '-'}</div></td>
+                        <td class="small"><div>Ayah: ${b.fatherName || '-'}</div><div class="text-muted" style="font-size:0.72rem;">Ibu: ${b.motherName || '-'}</div></td>
+                        <td><span class="badge bg-primary-subtle text-primary rounded-pill">${b.statusSiswa || 'Aktif'}</span></td>
+                        <td class="text-end text-nowrap">
+                            <button type="button" onclick="printBukuIndukIndividual(${realIdx})" class="btn btn-sm btn-outline-dark rounded-pill me-1" title="Cetak Lembar"><i class="bi bi-printer"></i></button>
+                            <button type="button" onclick="openBukuIndukFormModal(${realIdx})" class="btn btn-sm btn-outline-primary rounded-pill me-1" title="Edit / Lengkapi"><i class="bi bi-pencil"></i></button>
+                            <button type="button" onclick="deleteBukuInduk(${realIdx})" class="btn btn-sm btn-outline-danger rounded-pill" title="Hapus"><i class="bi bi-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
         function openBukuIndukFormModal(idx = -1) {
             const isEdit = idx >= 0 && state.bukuInduk?.[idx];
             const b = isEdit ? state.bukuInduk[idx] : {
