@@ -4354,7 +4354,183 @@ ON CONFLICT (id) DO NOTHING;</div>
             }
         });
     </script>
-    <script src="js/config.js"></script>
-    <script src="js/supabase-sync.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        (function () {
+            const SUPABASE_URL = 'https://qkpxrlglfetlqgyxlzfg.supabase.co';
+            const SUPABASE_KEY = 'sb_publishable_kpjcBDvYMQQLHhiArkISiA_vSXeYhPY';
+            const TABLE_NAME = 'portal_state_sync';
+            const ROW_ID = 'yabarro_main';
+            const AUTH_STORAGE_KEY = 'yabarro_sb_auth_v1';
+
+            let client = null;
+            let currentSession = null;
+            let boundState = null;
+            let callbacks = {};
+            let syncTimer = null;
+
+            function getClient() {
+                if (client) return client;
+                if (window.supabase && typeof window.supabase.createClient === 'function') {
+                    client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+                        auth: {
+                            persistSession: true,
+                            autoRefreshToken: true,
+                            storageKey: AUTH_STORAGE_KEY
+                        }
+                    });
+                }
+                return client;
+            }
+
+            function saveSessionCache(session) {
+                currentSession = session || null;
+                try {
+                    if (session) localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(session));
+                    else localStorage.removeItem(AUTH_STORAGE_KEY);
+                } catch (_) {}
+            }
+
+            function loadSessionCache() {
+                try {
+                    const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+                    if (raw) currentSession = JSON.parse(raw);
+                } catch (_) {}
+                return currentSession;
+            }
+
+            function applyRemotePayload(payload) {
+                if (!boundState || !payload || typeof payload !== 'object') return;
+                if (payload.identity) boundState.identity = { ...boundState.identity, ...payload.identity };
+                if (Array.isArray(payload.pengurus)) boundState.pengurus = payload.pengurus;
+                if (Array.isArray(payload.units)) boundState.units = payload.units;
+                if (Array.isArray(payload.galleries)) boundState.galleries = payload.galleries;
+                if (Array.isArray(payload.news)) boundState.news = payload.news;
+                if (Array.isArray(payload.documents)) boundState.documents = payload.documents;
+                if (Array.isArray(payload.teacherDocs)) boundState.teacherDocs = payload.teacherDocs;
+                if (Array.isArray(payload.teachers)) boundState.teachers = payload.teachers;
+                if (Array.isArray(payload.ppdbList)) boundState.ppdbList = payload.ppdbList;
+                if (Array.isArray(payload.bukuInduk)) boundState.bukuInduk = payload.bukuInduk;
+                if (payload.ppdbInfo) boundState.ppdbInfo = { ...boundState.ppdbInfo, ...payload.ppdbInfo };
+                if (typeof payload.ppdbCounter === 'number') boundState.ppdbCounter = payload.ppdbCounter;
+                if (payload.nimEntryYear) boundState.nimEntryYear = payload.nimEntryYear;
+                if (typeof payload.nimLastSequence === 'number') boundState.nimLastSequence = payload.nimLastSequence;
+                if (payload.unitNimConfig) boundState.unitNimConfig = { ...boundState.unitNimConfig, ...payload.unitNimConfig };
+            }
+
+            async function saveStateToCloud(payload) {
+                const sb = getClient();
+                if (!sb) throw new Error('SDK Supabase belum termuat.');
+                const { error } = await sb
+                    .from(TABLE_NAME)
+                    .upsert({
+                        id: ROW_ID,
+                        payload: payload || (typeof buildStatePayload === 'function' ? buildStatePayload() : {}),
+                        updated_at: new Date().toISOString()
+                    }, { onConflict: 'id' });
+                if (error) throw error;
+            }
+
+            async function loadStateFromCloud() {
+                const sb = getClient();
+                if (!sb) return null;
+                const { data, error } = await sb
+                    .from(TABLE_NAME)
+                    .select('payload')
+                    .eq('id', ROW_ID)
+                    .maybeSingle();
+                if (error) {
+                    console.warn('[YB-SB-LOAD]', error.message);
+                    return null;
+                }
+                return data?.payload || null;
+            }
+
+            window.queueAutoSyncToCloud = function () {
+                if (!currentSession || !currentSession.access_token) return;
+                clearTimeout(syncTimer);
+                syncTimer = setTimeout(async () => {
+                    try {
+                        const payload = typeof buildStatePayload === 'function' ? buildStatePayload() : null;
+                        if (payload) await saveStateToCloud(payload);
+                    } catch (err) {
+                        console.warn('[YB-SB-AUTO-SYNC]', err.message || err);
+                    }
+                }, 1200);
+            };
+
+            window.YB_SUPABASE_SYNC = {
+                async init(stateRef, opts = {}) {
+                    boundState = stateRef;
+                    callbacks = opts || {};
+                    const sb = getClient();
+                    if (sb) {
+                        try {
+                            const { data } = await sb.auth.getSession();
+                            if (data?.session) saveSessionCache(data.session);
+                            sb.auth.onAuthStateChange((_event, session) => {
+                                saveSessionCache(session);
+                                if (boundState) {
+                                    boundState.isAdminLoggedIn = Boolean(session && session.access_token);
+                                    boundState.adminAuth.email = session?.user?.email || '';
+                                }
+                            });
+                        } catch (err) {
+                            console.warn('[YB-SB-AUTH-INIT]', err.message || err);
+                        }
+                    }
+                    const remotePayload = await loadStateFromCloud();
+                    if (remotePayload && Object.keys(remotePayload).length > 0) {
+                        applyRemotePayload(remotePayload);
+                        if (typeof saveStateToStorage === 'function') {
+                            try { localStorage.setItem(YB_STORAGE_KEY, JSON.stringify(remotePayload)); } catch (_) {}
+                        }
+                        if (typeof callbacks.onRemoteStateLoaded === 'function') {
+                            callbacks.onRemoteStateLoaded(remotePayload);
+                        }
+                    }
+                },
+                getAuthSession() {
+                    return loadSessionCache();
+                },
+                async signInWithPassword(email, password) {
+                    const sb = getClient();
+                    if (!sb) throw new Error('SDK Supabase belum termuat.');
+                    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+                    if (error) throw error;
+                    saveSessionCache(data.session);
+                    return data.session;
+                },
+                async sendPasswordReset(email) {
+                    const sb = getClient();
+                    if (!sb) throw new Error('SDK Supabase belum termuat.');
+                    const { error } = await sb.auth.resetPasswordForEmail(email, {
+                        redirectTo: window.location.origin + window.location.pathname
+                    });
+                    if (error) throw error;
+                },
+                async updatePassword(newPassword) {
+                    const sb = getClient();
+                    if (!sb) throw new Error('SDK Supabase belum termuat.');
+                    const { error } = await sb.auth.updateUser({ password: newPassword });
+                    if (error) throw error;
+                },
+                async signOutAuth() {
+                    const sb = getClient();
+                    saveSessionCache(null);
+                    if (sb) {
+                        try { await sb.auth.signOut(); } catch (_) {}
+                    }
+                },
+                saveStateToCloud,
+                async upsertPPDB(entry) {
+                    if (!boundState) return;
+                    const payload = typeof buildStatePayload === 'function' ? buildStatePayload() : boundState;
+                    await saveStateToCloud(payload);
+                    return entry;
+                }
+            };
+        })();
+    </script>
 </body>
 </html>
