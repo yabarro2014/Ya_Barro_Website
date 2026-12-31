@@ -764,7 +764,8 @@
                         canvas.height = Math.round(img.height * scale);
                         const ctx = canvas.getContext('2d');
                         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                        resolve(canvas.toDataURL('image/jpeg', quality));
+                        const isPng = file.type === 'image/png';
+                        resolve(canvas.toDataURL(isPng ? 'image/png' : 'image/jpeg', isPng ? undefined : quality));
                     };
                     img.onerror = () => resolve(ev.target.result);
                     img.src = ev.target.result;
@@ -1588,7 +1589,7 @@
                     <div class="container-fluid px-3 px-md-4 position-relative py-4 d-flex flex-column justify-content-between align-items-start w-100" style="z-index:3;">
                         <div class="col-lg-5 col-md-7 text-start">
                             <div class="d-flex flex-column align-items-start gap-2 mb-2">
-                                ${heroLogo ? `<img src="${heroLogo}" alt="Logo Yayasan" style="height:98px; width:auto; object-fit:contain; background:transparent; mix-blend-mode:screen;">` : ''}
+                                ${heroLogo ? `<img src="${heroLogo}" alt="Logo Yayasan" style="height:98px; width:auto; object-fit:contain; background:transparent;">` : ''}
                                 <span class="badge bg-warning text-dark fw-bold rounded-pill px-3 py-1 shadow-sm" style="font-size:0.7rem;">
                                     <i class="bi bi-patch-check-fill me-1"></i> PORTAL RESMI YAYASAN
                                 </span>
