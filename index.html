@@ -4652,6 +4652,7 @@ ON CONFLICT (id) DO NOTHING;</div>
           }
           applyGuard();
         }
+            <!-- ... existing code ... -->
             } catch (err) {
                 console.error('[YB-SYNC-FALLBACK]', err);
                 if (!silent) showToast('Konektor supabase-sync.js belum termuat. Cek path js/supabase-sync.js & js/config.js.', 'warning');
