@@ -3097,32 +3097,67 @@ ON CONFLICT (id) DO NOTHING;</div>
 
         function checkUnitTeacherSK(e, unitCode) {
             e.preventDefault();
-            const nuptk = (document.getElementById(`sk-check-nuptk-${unitCode}`)?.value || '').trim();
-            const pin = (document.getElementById(`sk-check-pin-${unitCode}`)?.value || '').trim();
+            const nuptk = (document.getElementById(`sk-check-nuptk-${unitCode}`)?.value || '').replace(/\s+/g, '');
+            const pin = (document.getElementById(`sk-check-pin-${unitCode}`)?.value || '').replace(/\s+/g, '');
             const resultBox = document.getElementById(`sk-check-result-${unitCode}`);
             if (!resultBox) return;
 
-            const matches = (state.teacherDocs || []).filter(d =>
-                d.unit === unitCode &&
+            const allDocs = state.teacherDocs || [];
+            // Cari SK Privat yang cocok dengan NUPTK & PIN (utamakan unit yang sama, fallback lintas unit jika ada)
+            const exactUnitMatches = allDocs.filter(d =>
+                String(d.unit || '').toUpperCase() === String(unitCode || '').toUpperCase() &&
                 d.visibility === 'private_sk' &&
-                String(d.nuptk || '').trim() === nuptk &&
-                String(d.pin || '').trim() === pin
+                String(d.nuptk || '').replace(/\s+/g, '') === nuptk &&
+                String(d.pin || '').replace(/\s+/g, '') === pin
+            );
+            const matches = exactUnitMatches.length > 0 ? exactUnitMatches : allDocs.filter(d =>
+                d.visibility === 'private_sk' &&
+                String(d.nuptk || '').replace(/\s+/g, '') === nuptk &&
+                String(d.pin || '').replace(/\s+/g, '') === pin
             );
 
             if (matches.length === 0) {
-                resultBox.innerHTML = `<div class="alert alert-danger small py-2 mb-0 rounded-3">SK tidak ditemukan. Pastikan NUPTK dan PIN 6-Digit benar.</div>`;
+                resultBox.innerHTML = `<div class="alert alert-danger small py-2 mb-0 rounded-3">SK tidak ditemukan. Pastikan NUPTK dan PIN 6-Digit benar (dan pastikan Admin sudah menekan Sync Cloud setelah upload).</div>`;
                 return;
             }
 
             resultBox.innerHTML = matches.map(d => `
                 <div class="p-3 bg-light rounded-3 border mb-2">
                     <div class="fw-bold small text-success mb-1"><i class="bi bi-file-earmark-check me-1"></i>${d.title}</div>
+                    <div class="small text-muted mb-2">Unit: <strong>${d.unit}</strong></div>
                     <div class="d-flex flex-wrap gap-2">
                         ${d.linkUrl ? `<a href="${d.linkUrl}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary rounded-pill px-3">Buka Link</a>` : ''}
-                        ${d.file && d.file.dataUrl ? `<a href="${d.file.dataUrl}" download="${d.file.name || d.title}" class="btn btn-sm btn-success rounded-pill px-3"><i class="bi bi-download me-1"></i>Download SK</a>` : ''}
+                        ${d.file && d.file.dataUrl ? `<button type="button" onclick="downloadTeacherSKFile(${d.id})" class="btn btn-sm btn-success rounded-pill px-3"><i class="bi bi-download me-1"></i>Download SK</button>` : ''}
                     </div>
                 </div>
             `).join('');
+        }
+
+        function downloadTeacherSKFile(docId) {
+            const doc = (state.teacherDocs || []).find(d => d.id === docId);
+            if (!doc || !doc.file || !doc.file.dataUrl) {
+                showToast('File SK tidak ditemukan atau belum di-upload.', 'warning');
+                return;
+            }
+            try {
+                const blob = dataUrlToBlob(doc.file.dataUrl, doc.file.type || 'application/octet-stream');
+                if (!blob) {
+                    showToast('Format file SK tidak valid.', 'danger');
+                    return;
+                }
+                const safeName = (doc.file.name || `${doc.title}.pdf`).replace(/[\\/:*?"<>|]+/g, '_');
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = safeName;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1500);
+            } catch (err) {
+                console.error('[YB-DOWNLOAD-SK]', err);
+                showToast('Gagal mengunduh file SK.', 'danger');
+            }
         }
 
         function saveTeacher(e) {
