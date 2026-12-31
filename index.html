@@ -70,6 +70,45 @@
             transform: translateY(-2px);
             box-shadow: 0 12px 24px -10px rgba(15, 23, 42, 0.12);
         }
+        .yb-section-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 0.32rem 0.85rem;
+            border-radius: 999px;
+            background: rgba(6, 95, 70, 0.1);
+            color: var(--yb-primary);
+            margin-bottom: 0.65rem;
+        }
+        .yb-stat-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 1.15rem;
+            padding: 1.5rem 1.25rem;
+            box-shadow: 0 10px 28px -12px rgba(2, 44, 34, 0.14);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .yb-stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 16px 32px -12px rgba(6, 95, 70, 0.2);
+        }
+        .yb-unit-mini-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 1rem;
+            padding: 1.15rem;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .yb-unit-mini-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--yb-primary);
+            box-shadow: 0 14px 26px -12px rgba(6, 95, 70, 0.22);
+        }
         .yb-unit-badge {
             font-size: 0.72rem;
             font-weight: 700;
@@ -1537,6 +1576,7 @@
         function renderBeranda(el) {
             const bgLeft = state.identity.bannerLeft || state.identity.heroBanner;
             const bgRight = state.identity.bannerRight;
+            const heroLogo = state.identity.sidebarLogo || state.identity.logo;
             const pengurus = state.pengurus || [];
             const totalStudents = state.units.reduce((a, b) => a + (Number(b.students) || 0), 0);
             const totalTeachers = state.units.reduce((a, b) => a + (Number(b.teachers) || 0), 0);
@@ -1545,19 +1585,21 @@
                 <section class="yb-banner-ponpes">
                     <div class="yb-banner-bg-left" ${bgLeft ? `style="background-image:url('${bgLeft}');"` : ''}></div>
                     <div class="yb-banner-bg-right" ${bgRight ? `style="background-image:url('${bgRight}');"` : ''}></div>
-                    <div class="container position-relative py-5 d-flex align-items-center" style="z-index:3;">
-                        <div class="col-lg-8">
-                            <span class="badge bg-warning text-dark fw-bold rounded-pill px-3 py-2 mb-3">PORTAL RESMI YAYASAN</span>
-                            <h1 class="display-5 fw-extrabold yb-hero-text-shadow mb-2">${state.identity.name}</h1>
-                            <p class="lead yb-hero-text-shadow mb-4">${state.identity.subtitle}</p>
-                            <div class="d-flex flex-wrap gap-2">
-                                <button onclick="navigatePublic('ppdb')" class="btn btn-warning text-dark fw-bold rounded-pill px-4">
-                                    <i class="bi bi-pencil-square me-1"></i> Daftar PPDB Online
-                                </button>
-                                <button onclick="navigatePublic('lembaga')" class="btn btn-outline-light fw-semibold rounded-pill px-4">
-                                    Lihat 7 Lembaga
-                                </button>
+                    <div class="container-fluid px-3 px-md-4 position-relative py-4 d-flex flex-column justify-content-between align-items-start w-100" style="z-index:3;">
+                        <div class="col-lg-5 col-md-7 text-start">
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                ${heroLogo ? `<img src="${heroLogo}" alt="Logo Yayasan" class="rounded-3 bg-white bg-opacity-75 p-1 shadow-sm" style="height:46px; width:auto; object-fit:contain;">` : ''}
+                                <span class="badge bg-warning text-dark fw-bold rounded-pill px-3 py-1 shadow-sm" style="font-size:0.7rem;">
+                                    <i class="bi bi-patch-check-fill me-1"></i> PORTAL RESMI YAYASAN
+                                </span>
                             </div>
+                            <h1 class="fs-4 fw-extrabold yb-hero-text-shadow mb-1" style="letter-spacing:0.01em; line-height:1.2;">${state.identity.name}</h1>
+                            <p class="small fw-medium yb-hero-text-shadow mb-0 opacity-95" style="font-size:0.78rem;">${state.identity.subtitle}</p>
+                        </div>
+                        <div class="col-lg-5 col-md-7 text-start mt-auto pt-3">
+                            <p class="small yb-hero-text-shadow mb-0 text-white opacity-95" style="font-size:0.78rem; line-height:1.45; max-width:440px;">
+                                Mewujudkan pendidikan Islam terpadu yang unggul, berakhlakul karimah, serta membina generasi berilmu dan berdaya saing.
+                            </p>
                         </div>
                     </div>
                 </section>
@@ -1568,11 +1610,13 @@
                     </div>
                 </div>
 
+                <!-- Pengurus Yayasan -->
                 <section class="yb-section-green py-5">
                     <div class="container">
                         <div class="text-center mb-4">
+                            <span class="badge bg-warning text-dark rounded-pill px-3 py-1 fw-bold mb-2">PIMPINAN</span>
                             <h2 class="fw-extrabold mb-1">Pengurus &amp; Pimpinan Yayasan</h2>
-                            <p class="small text-warning mb-0">Bergantian otomatis setiap 4 detik</p>
+                            <p class="small text-warning mb-0 opacity-90">Bergantian otomatis setiap 4 detik</p>
                         </div>
                         <div class="d-flex justify-content-center">
                             <div class="yb-pengurus-card p-4 w-100 text-center">
@@ -1581,7 +1625,7 @@
                                         <div class="carousel-inner">
                                             ${pengurus.map((p, idx) => `
                                                 <div class="carousel-item ${idx === 0 ? 'active' : ''}">
-                                                    <img src="${p.photo}" alt="${p.name}" class="pengurus-photo mb-3">
+                                                    <img src="${p.photo}" alt="${p.name}" class="pengurus-photo mb-3 shadow">
                                                     <h5 class="fw-bold mb-1">${p.name}</h5>
                                                     <div class="text-warning small fw-semibold mb-2">${p.role}</div>
                                                     ${p.quote ? `<p class="small fst-italic opacity-75 mb-0">"${p.quote}"</p>` : ''}
@@ -1595,37 +1639,52 @@
                     </div>
                 </section>
 
+                <!-- Berita Terbaru -->
                 <section class="container py-5">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h3 class="fw-extrabold mb-0">Berita &amp; Pengumuman Terbaru</h3>
-                        <button onclick="navigatePublic('berita')" class="btn btn-sm btn-outline-success rounded-pill px-3">Semua Berita</button>
+                    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+                        <div>
+                            <span class="yb-section-eyebrow"><i class="bi bi-newspaper"></i> Informasi Terkini</span>
+                            <h2 class="fw-extrabold mb-0">Berita &amp; Pengumuman</h2>
+                        </div>
+                        <button onclick="navigatePublic('berita')" class="btn btn-sm btn-outline-success rounded-pill px-3 fw-semibold">Semua Berita &rarr;</button>
                     </div>
                     <div class="row g-4">
                         ${(state.news || []).slice(0, 3).map(n => `
                             <div class="col-md-4">
-                                <div class="yb-card p-4 bg-white h-100">
-                                    <span class="badge bg-success-subtle text-success mb-2">${n.unit} &bull; ${n.category}</span>
-                                    <h6 class="fw-bold mb-2">${n.title}</h6>
-                                    <p class="small text-muted mb-2">${n.summary}</p>
-                                    <div class="small text-secondary">${n.date}</div>
+                                <div class="yb-card p-4 bg-white h-100 d-flex flex-column justify-content-between">
+                                    <div>
+                                        <span class="badge bg-success-subtle text-success rounded-pill px-3 py-1 mb-2">${n.unit} &bull; ${n.category}</span>
+                                        <h6 class="fw-bold mb-2 lh-base">${n.title}</h6>
+                                        <p class="small text-muted mb-3">${n.summary}</p>
+                                    </div>
+                                    <div class="small text-secondary pt-2 border-top d-flex align-items-center gap-1">
+                                        <i class="bi bi-calendar3 text-success"></i> ${n.date}
+                                    </div>
                                 </div>
                             </div>
                         `).join('')}
                     </div>
                 </section>
 
+                <!-- Galeri Kegiatan -->
                 <section class="yb-section-green-soft py-5">
                     <div class="container">
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <h3 class="fw-extrabold text-success mb-0">Galeri Foto Kegiatan</h3>
-                            <button onclick="navigatePublic('galeri')" class="btn btn-sm btn-success rounded-pill px-3">Semua Galeri</button>
+                        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+                            <div>
+                                <span class="yb-section-eyebrow bg-white"><i class="bi bi-images"></i> Dokumentasi</span>
+                                <h2 class="fw-extrabold text-success mb-0">Galeri Foto Kegiatan</h2>
+                            </div>
+                            <button onclick="navigatePublic('galeri')" class="btn btn-sm btn-success rounded-pill px-3 fw-semibold">Semua Galeri &rarr;</button>
                         </div>
                         <div class="row g-4">
                             ${(state.galleries || []).slice(0, 3).map(g => `
                                 <div class="col-md-4">
                                     <div class="yb-card overflow-hidden bg-white h-100">
                                         <img src="${g.image}" alt="${g.title}" class="gallery-thumb">
-                                        <div class="p-3"><div class="fw-bold small">${g.title}</div></div>
+                                        <div class="p-3">
+                                            <span class="badge bg-success-subtle text-success rounded-pill mb-1" style="font-size:0.7rem;">${g.unit}</span>
+                                            <div class="fw-bold small">${g.title}</div>
+                                        </div>
                                     </div>
                                 </div>
                             `).join('')}
@@ -1633,12 +1692,37 @@
                     </div>
                 </section>
 
+                <!-- Statistik Ringkas (Paling Bawah) -->
                 <section class="container py-5">
+                    <div class="text-center mb-4">
+                        <span class="yb-section-eyebrow"><i class="bi bi-bar-chart-fill"></i> Data Ringkas</span>
+                        <h2 class="fw-extrabold mb-0">Statistik Yayasan</h2>
+                    </div>
                     <div class="row g-3 text-center">
-                        <div class="col-6 col-md-3"><div class="yb-card p-3 bg-white"><div class="fs-3 fw-extrabold text-success">${state.units.length}</div><div class="small text-muted">Unit Lembaga</div></div></div>
-                        <div class="col-6 col-md-3"><div class="yb-card p-3 bg-white"><div class="fs-3 fw-extrabold text-primary">${totalStudents.toLocaleString('id-ID')}</div><div class="small text-muted">Siswa &amp; Santri</div></div></div>
-                        <div class="col-6 col-md-3"><div class="yb-card p-3 bg-white"><div class="fs-3 fw-extrabold text-warning">${totalTeachers}</div><div class="small text-muted">Guru &amp; Pengajar</div></div></div>
-                        <div class="col-6 col-md-3"><div class="yb-card p-3 bg-white"><div class="fs-3 fw-extrabold text-dark">${state.ppdbList.length}</div><div class="small text-muted">Pendaftar PPDB</div></div></div>
+                        <div class="col-6 col-md-3">
+                            <div class="yb-stat-card">
+                                <div class="fs-2 fw-extrabold text-success lh-1 mb-1">${state.units.length}</div>
+                                <div class="small fw-semibold text-muted">Unit Lembaga</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="yb-stat-card">
+                                <div class="fs-2 fw-extrabold text-primary lh-1 mb-1">${totalStudents.toLocaleString('id-ID')}</div>
+                                <div class="small fw-semibold text-muted">Siswa &amp; Santri</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="yb-stat-card">
+                                <div class="fs-2 fw-extrabold text-warning lh-1 mb-1">${totalTeachers}</div>
+                                <div class="small fw-semibold text-muted">Guru &amp; Pengajar</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="yb-stat-card">
+                                <div class="fs-2 fw-extrabold text-dark lh-1 mb-1">${state.ppdbList.length}</div>
+                                <div class="small fw-semibold text-muted">Pendaftar PPDB</div>
+                            </div>
+                        </div>
                     </div>
                 </section>
             `;
