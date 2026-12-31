@@ -2340,7 +2340,11 @@
                         <div style="font-size:24px;font-weight:bold;letter-spacing:4px;color:#022c22;">${p.pin || '-'}</div>
                     </div>
                 </div>
-                <script>window.onload = function() { window.print(); };<\/script>
+                <div class="no-print" style="position:fixed;top:12px;right:12px;z-index:9999;display:flex;gap:8px;background:#022c22;padding:8px 12px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.25);">
+<button onclick="window.print()" style="background:#f59e0b;color:#022c22;border:none;padding:6px 14px;border-radius:6px;font-weight:700;cursor:pointer;">Cetak / Simpan PDF</button>
+<button onclick="window.close()" style="background:#e2e8f0;color:#0f172a;border:none;padding:6px 12px;border-radius:6px;font-weight:600;cursor:pointer;">Tutup</button>
+</div>
+<script>window.addEventListener('load', function() { setTimeout(function(){ window.print(); }, 250); });<\/script>
                 </body></html>
             `);
             win.document.close();
@@ -2453,7 +2457,11 @@
                         <div class="ttd-line">( ${p.fatherName || p.motherName || '_______________________'} )</div>
                     </div>
                 </div>
-                <script>window.onload = function() { window.print(); };<\/script>
+                <div class="no-print" style="position:fixed;top:12px;right:12px;z-index:9999;display:flex;gap:8px;background:#022c22;padding:8px 12px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.25);">
+<button onclick="window.print()" style="background:#f59e0b;color:#022c22;border:none;padding:6px 14px;border-radius:6px;font-weight:700;cursor:pointer;">Cetak / Simpan PDF</button>
+<button onclick="window.close()" style="background:#e2e8f0;color:#0f172a;border:none;padding:6px 12px;border-radius:6px;font-weight:600;cursor:pointer;">Tutup</button>
+</div>
+<script>window.addEventListener('load', function() { setTimeout(function(){ window.print(); }, 250); });<\/script>
                 </body></html>
             `);
             win.document.close();
@@ -3869,7 +3877,7 @@ ON CONFLICT (id) DO NOTHING;</div>
                             </div>
                         </div>
 
-                        <table class="induk">
+                        <table class="induk"><colgroup><col style="width:32px;"><col style="width:26px;"><col style="width:215px;"><col style="width:16px;"><col style="width:auto;"></colgroup>
                             <tr><td colspan="5" class="sec-title">A. KETERANGAN PESERTA DIDIK</td></tr>
                             <tr><td class="num">1</td><td class="sub">a.</td><td class="label">Nama Lengkap</td><td class="colon">:</td><td class="val"><strong>${namaSiswa}</strong></td></tr>
                             <tr><td></td><td class="sub">b.</td><td class="label">Nama Panggilan</td><td class="colon">:</td><td class="val">${val(b.nickname)}</td></tr>
@@ -3909,7 +3917,7 @@ ON CONFLICT (id) DO NOTHING;</div>
 
                     <!-- LEMBAR 2 (HALAMAN 2) -->
                     <div class="bi-page">
-                        <table class="induk">
+                        <table class="induk"><colgroup><col style="width:32px;"><col style="width:26px;"><col style="width:215px;"><col style="width:16px;"><col style="width:auto;"></colgroup>
                             <tr><td colspan="5" class="sec-title">D. KETERANGAN PENDIDIKAN</td></tr>
                             <tr><td class="num">18</td><td colspan="2" class="label">Pendidikan sebelumnya</td><td class="colon">:</td><td></td></tr>
                             <tr><td></td><td class="sub">a.</td><td class="label">Lulusan dari</td><td class="colon">:</td><td class="val">${val(b.prevSchool)}</td></tr>
@@ -3974,33 +3982,36 @@ ON CONFLICT (id) DO NOTHING;</div>
 
         function getBukuIndukPrintCSS() {
             return `
-                @page { size: F4 portrait; margin: 10mm 11mm; }
+                @page { size: 215mm 330mm portrait; margin: 10mm 11mm; }
                 @media print {
                     html, body { width: 100%; margin: 0 !important; padding: 0 !important; }
                     .no-print { display: none !important; }
-                    .bi-page { min-height: auto !important; page-break-inside: avoid; break-inside: avoid; }
+                    .bi-page { min-height: 295mm !important; page-break-inside: avoid; break-inside: avoid; }
+                    .bi-page-break { page-break-after: always !important; break-after: page !important; }
                     table.induk tr { page-break-inside: avoid; break-inside: avoid; }
                 }
                 * { box-sizing: border-box; }
                 body { font-family: "Times New Roman", Times, serif; font-size: 11.2pt; color: #000; margin: 0; padding: 0; width: 100%; line-height: 1.25; }
                 .bi-sheet { width: 100%; }
-                .bi-page { width: 100%; display: flex; flex-direction: column; justify-content: flex-start; }
+                .bi-page { width: 100%; min-height: 280mm; display: flex; flex-direction: column; justify-content: space-between; }
                 .bi-page-break { page-break-after: always; break-after: page; }
                 .header-wrap { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; gap: 12px; border-bottom: 2px solid #000; padding-bottom: 6px; }
                 .title-box { flex: 1; text-align: left; min-width: 0; }
                 .title-box h2 { margin: 0 0 5px 0; font-size: 15.5pt; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; text-align: left; }
                 .meta-tbl { margin: 0; border-collapse: collapse; font-size: 11.2pt; }
-                .meta-tbl td { padding: 1px 5px 1px 0; text-align: left; }
+                .meta-tbl td { padding: 1.5px 6px 1.5px 0; text-align: left; vertical-align: top; }
+                .meta-tbl td:first-child { width: 64px; font-weight: 600; }
+                .meta-tbl td:nth-child(2) { width: 14px; text-align: center; }
                 .foto-box { width: 82px; height: 108px; border: 1.5px solid #000; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 10pt; flex-shrink: 0; overflow: hidden; background: #fafafa; }
                 .foto-box img { width: 100%; height: 100%; object-fit: cover; }
-                table.induk { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 10.8pt; line-height: 1.22; text-align: left; }
-                table.induk td { padding: 2px 4px; vertical-align: top; text-align: left !important; overflow-wrap: anywhere; word-break: break-word; }
-                table.induk td.sec-title { font-weight: 700; font-size: 11.8pt; background: #f1f5f9; padding: 4px 6px; border-top: 1.5px solid #000; border-bottom: 1.2px solid #000; text-align: left !important; page-break-after: avoid; break-after: avoid; }
-                table.induk td.num { width: 28px; text-align: left !important; padding-right: 5px; font-weight: 600; }
-                table.induk td.sub { width: 22px; text-align: left !important; }
-                table.induk td.label { width: 225px; text-align: left !important; }
-                table.induk td.colon { width: 12px; text-align: left !important; }
-                table.induk td.val { border-bottom: 1px dotted #475569; text-align: left !important; }
+                table.induk { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 10.8pt; line-height: 1.25; text-align: left; }
+                table.induk td { padding: 2.5px 5px; vertical-align: top; text-align: left !important; overflow-wrap: break-word; word-break: normal; }
+                table.induk td.sec-title { font-weight: 700; font-size: 11.5pt; background: #f1f5f9; padding: 4px 7px; border-top: 1.5px solid #000; border-bottom: 1.2px solid #000; text-align: left !important; page-break-after: avoid; break-after: avoid; }
+                table.induk td.num { width: 32px; text-align: left !important; padding-right: 4px; font-weight: 600; }
+                table.induk td.sub { width: 26px; text-align: left !important; }
+                table.induk td.label { width: 215px; text-align: left !important; }
+                table.induk td.colon { width: 16px; text-align: center !important; padding-left: 0; padding-right: 0; font-weight: 600; }
+                table.induk td.val { border-bottom: 1px dotted #475569; text-align: left !important; padding-left: 6px; }
                 .bi-footer-note { margin-top: auto; padding-top: 8px; border-top: 1px solid #94a3b8; display: flex; justify-content: space-between; font-size: 9.5pt; color: #334155; }
                 .cover-page { page-break-after: always; break-after: page; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; min-height: 304mm; padding: 24px 18px; border: 4px double #065f46; }
                 .cover-title { font-size: 26pt; font-weight: 700; letter-spacing: 1.2px; color: #065f46; margin: 10px 0 6px 0; }
@@ -4044,7 +4055,11 @@ ON CONFLICT (id) DO NOTHING;</div>
                         <div style="margin-top:54px;font-weight:bold;text-decoration:underline;">( ___________________________ )</div>
                     </div>
                 </div>
-                <script>window.onload = function() { window.print(); };<\/script>
+                <div class="no-print" style="position:fixed;top:12px;right:12px;z-index:9999;display:flex;gap:8px;background:#022c22;padding:8px 12px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.25);">
+<button onclick="window.print()" style="background:#f59e0b;color:#022c22;border:none;padding:6px 14px;border-radius:6px;font-weight:700;cursor:pointer;">Cetak / Simpan PDF</button>
+<button onclick="window.close()" style="background:#e2e8f0;color:#0f172a;border:none;padding:6px 12px;border-radius:6px;font-weight:600;cursor:pointer;">Tutup</button>
+</div>
+<script>window.addEventListener('load', function() { setTimeout(function(){ window.print(); }, 250); });<\/script>
                 </body></html>
             `);
             win.document.close();
@@ -4059,7 +4074,11 @@ ON CONFLICT (id) DO NOTHING;</div>
                 <!DOCTYPE html><html><head><title>Buku Induk - ${b.name}</title>
                 <style>${getBukuIndukPrintCSS()}</style></head><body>
                 ${buildBukuIndukPagesHTML(b)}
-                <script>window.onload = function() { window.print(); };<\/script>
+                <div class="no-print" style="position:fixed;top:12px;right:12px;z-index:9999;display:flex;gap:8px;background:#022c22;padding:8px 12px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.25);">
+<button onclick="window.print()" style="background:#f59e0b;color:#022c22;border:none;padding:6px 14px;border-radius:6px;font-weight:700;cursor:pointer;">Cetak / Simpan PDF</button>
+<button onclick="window.close()" style="background:#e2e8f0;color:#0f172a;border:none;padding:6px 12px;border-radius:6px;font-weight:600;cursor:pointer;">Tutup</button>
+</div>
+<script>window.addEventListener('load', function() { setTimeout(function(){ window.print(); }, 250); });<\/script>
                 </body></html>
             `);
             win.document.close();
@@ -4084,7 +4103,11 @@ ON CONFLICT (id) DO NOTHING;</div>
                 <!DOCTYPE html><html><head><title>Buku Induk Siswa - ${unitFilter}</title>
                 <style>${getBukuIndukPrintCSS()}</style></head><body>
                 ${pages}
-                <script>window.onload = function() { window.print(); };<\/script>
+                <div class="no-print" style="position:fixed;top:12px;right:12px;z-index:9999;display:flex;gap:8px;background:#022c22;padding:8px 12px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.25);">
+<button onclick="window.print()" style="background:#f59e0b;color:#022c22;border:none;padding:6px 14px;border-radius:6px;font-weight:700;cursor:pointer;">Cetak / Simpan PDF</button>
+<button onclick="window.close()" style="background:#e2e8f0;color:#0f172a;border:none;padding:6px 12px;border-radius:6px;font-weight:600;cursor:pointer;">Tutup</button>
+</div>
+<script>window.addEventListener('load', function() { setTimeout(function(){ window.print(); }, 250); });<\/script>
                 </body></html>
             `);
             win.document.close();
@@ -4247,7 +4270,11 @@ ON CONFLICT (id) DO NOTHING;</div>
                         ${list.map((p, i) => `<tr><td>${i+1}</td><td><strong>${p.regNo}</strong><br><small>${p.nim || '-'}</small></td><td>${p.name}</td><td>${p.unit} / ${p.path || '-'}</td><td>${p.phone || '-'}</td><td>${p.status}</td><td>${p.notes || '-'}</td></tr>`).join('')}
                     </tbody>
                 </table>
-                <script>window.onload = function() { window.print(); };<\/script>
+                <div class="no-print" style="position:fixed;top:12px;right:12px;z-index:9999;display:flex;gap:8px;background:#022c22;padding:8px 12px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.25);">
+<button onclick="window.print()" style="background:#f59e0b;color:#022c22;border:none;padding:6px 14px;border-radius:6px;font-weight:700;cursor:pointer;">Cetak / Simpan PDF</button>
+<button onclick="window.close()" style="background:#e2e8f0;color:#0f172a;border:none;padding:6px 12px;border-radius:6px;font-weight:600;cursor:pointer;">Tutup</button>
+</div>
+<script>window.addEventListener('load', function() { setTimeout(function(){ window.print(); }, 250); });<\/script>
                 </body></html>
             `);
             win.document.close();
