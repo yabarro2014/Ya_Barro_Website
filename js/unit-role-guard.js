@@ -577,10 +577,14 @@
       document.querySelector('#adminPortal .sidebar, #admin-portal .sidebar, aside.admin-sidebar, .admin-sidebar');
     if (!sidebar) return;
 
-    // Tampilkan semua menu admin untuk setiap lembaga (penguncian tetap pada data/unit)
+    const restrict = isUnitAdmin();
     const links = sidebar.querySelectorAll('a.nav-link, a[onclick*="navigateAdmin"], button[onclick*="navigateAdmin"]');
     links.forEach((el) => {
-      el.style.removeProperty('display');
+      if (!restrict || isAllowedMenuElement(el)) {
+        el.style.removeProperty('display');
+      } else {
+        el.style.setProperty('display', 'none', 'important');
+      }
     });
   }
 
@@ -654,6 +658,10 @@
 
     wrapFunction('navigateAdmin', (orig) => {
       return function (route, ...rest) {
+        if (isUnitAdmin() && !ALLOWED_ROUTES.has(route)) {
+          showGuardWarning('Akses dibatasi. Operator lembaga hanya dapat membuka 6 menu lembaga.');
+          return orig.call(this, 'teachers_admin', ...rest);
+        }
         const result = orig.call(this, route, ...rest);
         setTimeout(applyUnitLocksAndMenuFilter, 40);
         return result;
