@@ -3770,6 +3770,82 @@ ON CONFLICT (id) DO NOTHING;</div>
             return `
                 * { box-sizing: border-box; }
                 body { font-family: 'Times New Roman', Times, serif; padding: 24px 32px; color: #000; font-size: 12.5px; line-height: 1.35; }
+                .cover-page {
+                    width: 100%;
+                    min-height: 980px;
+                    padding: 18px;
+                    display: flex;
+                }
+                .classic-frame {
+                    position: relative;
+                    flex: 1;
+                    border: 2px solid #000;
+                    padding: 12px;
+                    display: flex;
+                }
+                .classic-frame-inner {
+                    flex: 1;
+                    border: 1px solid #000;
+                    padding: 46px 38px;
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    justify-content: space-between;
+                    text-align: center;
+                }
+                .corner {
+                    position: absolute;
+                    width: 32px;
+                    height: 32px;
+                    border: 3px solid #000;
+                    background: #fff;
+                }
+                .corner-tl { top: -4px; left: -4px; border-right: none; border-bottom: none; }
+                .corner-tr { top: -4px; right: -4px; border-left: none; border-bottom: none; }
+                .corner-bl { bottom: -4px; left: -4px; border-right: none; border-top: none; }
+                .corner-br { bottom: -4px; right: -4px; border-left: none; border-top: none; }
+                .cover-top h1 {
+                    font-size: 30px;
+                    margin: 0 0 6px 0;
+                    letter-spacing: 2px;
+                    text-transform: uppercase;
+                    text-decoration: underline;
+                }
+                .cover-top .subtitle {
+                    font-size: 16px;
+                    font-weight: bold;
+                    letter-spacing: 2px;
+                    text-transform: uppercase;
+                    margin-bottom: 24px;
+                }
+                .nss-wrap { margin: 10px auto 18px auto; }
+                .nss-label { font-size: 15px; font-weight: bold; margin-bottom: 8px; letter-spacing: 0.5px; }
+                .nss-boxes { display: inline-flex; border: 1.5px solid #000; }
+                .nss-box {
+                    width: 30px; height: 36px; border-right: 1px solid #000;
+                    display: flex; align-items: center; justify-content: center;
+                    font-size: 17px; font-weight: bold;
+                }
+                .nss-box:last-child { border-right: none; }
+                .cover-logo-area {
+                    width: 170px; height: 170px;
+                    display: flex; align-items: center; justify-content: center;
+                    margin: 22px auto;
+                }
+                .cover-logo-area img { max-width: 100%; max-height: 100%; object-fit: contain; }
+                .cover-logo-fallback {
+                    width: 155px; height: 155px; border: 2px dashed #065f46; border-radius: 50%;
+                    display: flex; align-items: center; justify-content: center;
+                    font-weight: bold; color: #065f46; font-size: 14px; text-align: center; padding: 12px;
+                }
+                .cover-id-table {
+                    width: 100%; max-width: 580px; border-collapse: collapse; margin: 0 auto;
+                    text-align: left; font-size: 15px; font-weight: bold; line-height: 1.75;
+                }
+                .cover-id-table td { padding: 4px 6px; vertical-align: top; border: none; }
+                .cover-id-table td.lbl { width: 205px; }
+                .cover-id-table td.col { width: 16px; text-align: center; }
+                .cover-id-table td.val-line { border-bottom: 1px dotted #64748b; }
                 .header-wrap { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
                 .title-box { flex: 1; }
                 .title-box h2 { margin: 0 0 8px 0; font-size: 16px; letter-spacing: 0.5px; text-decoration: underline; }
@@ -3798,6 +3874,55 @@ ON CONFLICT (id) DO NOTHING;</div>
             `;
         }
 
+        function buildBukuIndukCoverHTML(unitCode) {
+            const isAll = !unitCode || unitCode === 'ALL';
+            const unit = !isAll ? state.units.find(u => u.code === unitCode) : null;
+            const lembagaName = unit ? unit.name : (state.identity.name || 'YAYASAN YA-BARRO');
+            const logoSrc = (unit && unit.logo) ? unit.logo : (state.identity.logo || '');
+            const addressRaw = state.identity.address || '';
+            const nssDigits = String(state.identity.npsn || '').replace(/\D/g, '').padEnd(12, ' ').slice(0, 12).split('');
+            const boxesHTML = nssDigits.map(d => `<div class="nss-box">${d === ' ' ? '&nbsp;' : d}</div>`).join('');
+
+            return `
+                <div class="cover-page">
+                    <div class="classic-frame">
+                        <div class="corner corner-tl"></div>
+                        <div class="corner corner-tr"></div>
+                        <div class="corner corner-bl"></div>
+                        <div class="corner corner-br"></div>
+                        <div class="classic-frame-inner">
+                            <div class="cover-top">
+                                <h1>BUKU INDUK</h1>
+                                <div class="subtitle">REGISTER PESERTA DIDIK</div>
+                                <div class="nss-wrap">
+                                    <div class="nss-label">Nomor Statistik Sekolah</div>
+                                    <div class="nss-boxes">${boxesHTML}</div>
+                                </div>
+                            </div>
+
+                            <div class="cover-logo-area">
+                                ${logoSrc
+                                    ? `<img src="${logoSrc}" alt="Logo ${lembagaName}">`
+                                    : `<div class="cover-logo-fallback">${lembagaName}</div>`
+                                }
+                            </div>
+
+                            <div style="width:100%;">
+                                <table class="cover-id-table">
+                                    <tr><td class="lbl">NAMA MADRASAH</td><td class="col">:</td><td class="val-line">${lembagaName}</td></tr>
+                                    <tr><td class="lbl">ALAMAT MADRASAH</td><td class="col">:</td><td class="val-line">${addressRaw || '&nbsp;'}</td></tr>
+                                    <tr><td class="lbl">DESA / KELURAHAN</td><td class="col">:</td><td class="val-line">&nbsp;</td></tr>
+                                    <tr><td class="lbl">KECAMATAN</td><td class="col">:</td><td class="val-line">&nbsp;</td></tr>
+                                    <tr><td class="lbl">KABUPATEN / KOTA</td><td class="col">:</td><td class="val-line">&nbsp;</td></tr>
+                                    <tr><td class="lbl">PROVINSI</td><td class="col">:</td><td class="val-line">&nbsp;</td></tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
         function printBukuIndukIndividual(idx) {
             const b = state.bukuInduk?.[idx];
             if (!b) return;
@@ -3806,6 +3931,8 @@ ON CONFLICT (id) DO NOTHING;</div>
             win.document.write(`
                 <!DOCTYPE html><html><head><title>Lembar Buku Induk Register - ${b.name || ''}</title>
                 <style>${getBukuIndukPrintStyles()}</style></head><body>
+                ${buildBukuIndukCoverHTML(b.unit)}
+                <div class="page-break"></div>
                 ${buildBukuIndukPagesHTML(b)}
                 <script>window.onload = function() { window.print(); };<\/script>
                 </body></html>
@@ -3850,6 +3977,8 @@ ON CONFLICT (id) DO NOTHING;</div>
             win.document.write(`
                 <!DOCTYPE html><html><head><title>Lembar Buku Induk Register - ${state.identity.name}</title>
                 <style>${getBukuIndukPrintStyles()}</style></head><body>
+                ${buildBukuIndukCoverHTML(unitFilter)}
+                <div class="page-break"></div>
                 ${allPages}
                 <script>window.onload = function() { window.print(); };<\/script>
                 </body></html>
