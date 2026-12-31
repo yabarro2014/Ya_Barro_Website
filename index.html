@@ -1487,16 +1487,16 @@
                 <section class="yb-banner-ponpes">
                     <div class="yb-banner-bg-left" ${bgLeft ? `style="background-image:url('${bgLeft}');"` : ''}></div>
                     <div class="yb-banner-bg-right" ${bgRight ? `style="background-image:url('${bgRight}');"` : ''}></div>
-                    <div class="container position-relative py-5 d-flex align-items-center" style="z-index:3;">
-                        <div class="col-lg-8">
+                    <div class="container-fluid px-3 px-md-4 position-relative py-4 d-flex align-items-center w-100" style="z-index:3;">
+                        <div class="col-lg-6 col-md-8 text-start">
                             <button onclick="navigatePublic('beranda')" class="btn btn-sm btn-light rounded-pill px-3 mb-3 fw-semibold">
                                 &larr; Kembali ke Portal Induk Yayasan
                             </button>
-                            <div class="d-flex align-items-center gap-3 mb-2">
-                                ${unit.logo ? `<img src="${unit.logo}" alt="${unit.code}" class="rounded-3 bg-white p-1" style="width:54px;height:54px;object-fit:contain;">` : ''}
+                            <div class="d-flex flex-column align-items-start gap-2 mb-2">
+                                ${unit.logo ? `<img src="${unit.logo}" alt="${unit.code}" style="height:110px; width:auto; object-fit:contain; background:transparent;">` : ''}
                                 <span class="badge ${unit.color} yb-unit-badge">${unit.code}</span>
                             </div>
-                            <h1 class="display-6 fw-extrabold yb-hero-text-shadow mb-2">${unit.name}</h1>
+                            <h1 class="fs-2 fw-extrabold yb-hero-text-shadow mb-2">${unit.name}</h1>
                             <p class="yb-hero-text-shadow mb-3">Kepala / Pengasuh: <strong>${unit.head || '-'}</strong> &bull; Akreditasi: <strong>${unit.accreditation || '-'}</strong></p>
                             <div class="d-flex flex-wrap gap-2 small">
                                 <span class="badge bg-dark bg-opacity-75 px-3 py-2 rounded-pill">${unit.students || 0} Siswa/Santri</span>
@@ -2490,8 +2490,8 @@
                                 <div class="col-md-4 col-lg-3">
                                     <div class="yb-card p-3 bg-white h-100 d-flex flex-column justify-content-between" style="cursor:pointer;" onclick="state.selectedAdminUnitIdx=${idx}; navigateAdmin('units_admin');">
                                         <div class="d-flex align-items-center gap-3 mb-3">
-                                            <div class="rounded-3 border bg-light d-flex align-items-center justify-content-center overflow-hidden flex-shrink-0" style="width:48px;height:48px;">
-                                                ${u.logo ? `<img src="${u.logo}" alt="${u.code}" style="width:100%;height:100%;object-fit:contain;">` : `<span class="fw-extrabold small text-success">${u.code}</span>`}
+                                            <div class="d-flex align-items-center justify-content-center overflow-hidden flex-shrink-0" style="width:48px;height:48px;background:transparent;">
+                                                ${u.logo ? `<img src="${u.logo}" alt="${u.code}" style="width:100%;height:100%;object-fit:contain;background:transparent;">` : `<span class="fw-extrabold small text-success">${u.code}</span>`}
                                             </div>
                                             <div>
                                                 <h6 class="fw-bold mb-1">${u.name}</h6>
