@@ -1235,22 +1235,29 @@
       }
 
       // Tangkap tombol Download Rekap & Download Formulir di menu Verifikasi PPDB
+      const targetEl = ev.target && ev.target.closest ? ev.target.closest('button, a, [role="button"], input[type="submit"], input[type="button"]') : null;
+      const clickEl = targetEl || btn;
       const rawHint = [
-        btn.textContent || '',
-        btn.value || '',
-        btn.title || '',
-        btn.getAttribute('aria-label') || '',
-        btn.getAttribute('data-action') || '',
-        btn.getAttribute('onclick') || '',
-        btn.className || '',
-        btn.innerHTML || ''
+        clickEl.textContent || '',
+        clickEl.value || '',
+        clickEl.title || '',
+        clickEl.getAttribute('aria-label') || '',
+        clickEl.getAttribute('data-action') || '',
+        clickEl.getAttribute('onclick') || '',
+        clickEl.className || '',
+        clickEl.innerHTML || ''
       ].join(' ').toLowerCase();
 
       if (/download|unduh|rekap|cetak|pdf|export|preview|lihat|print|formulir|form|fa-file-pdf|fa-download|fa-print/i.test(rawHint)) {
-        const inPPDB = btn.closest('#admin-content, #adminPortal, .admin-content, #ppdb-admin, [id*="ppdb" i]');
-        if (!inPPDB) return;
-        const row = btn.closest('tr, .card, [data-ppdb-id], [data-id]');
-        const isTableRow = Boolean(btn.closest('tr'));
+        const inAdminOrPPDB = Boolean(
+          clickEl.closest('#admin-content, #adminPortal, #admin-portal, .admin-content, #ppdb-admin, [id*="ppdb" i], [id*="verifikasi" i]') ||
+          document.getElementById('admin-sidebar-menu')
+        );
+        const hasPPDBData = Array.isArray(getPPDBArray()) && getPPDBArray().length > 0;
+        if (!inAdminOrPPDB && !hasPPDBData) return;
+
+        const row = clickEl.closest('tr, .card, [data-ppdb-id], [data-id]');
+        const isTableRow = Boolean(clickEl.closest('tr'));
 
         if (/rekap|excel|csv|semua/.test(rawHint) || (!isTableRow && !/formulir|form|pdf|cetak|print/.test(rawHint))) {
           ev.preventDefault();
@@ -1262,12 +1269,12 @@
 
         const list = getFilteredPPDBForExport();
         const hintId =
-          btn.getAttribute('data-id') ||
-          btn.getAttribute('data-ppdb-id') ||
+          clickEl.getAttribute('data-id') ||
+          clickEl.getAttribute('data-ppdb-id') ||
           row?.getAttribute?.('data-id') ||
           row?.getAttribute?.('data-ppdb-id') ||
           '';
-        const onclickMatch = String(btn.getAttribute('onclick') || '').match(/['"]([^'"]+)['"]/);
+        const onclickMatch = String(clickEl.getAttribute('onclick') || '').match(/['"]([^'"]+)['"]/);
         const targetKey = String(hintId || (onclickMatch ? onclickMatch[1] : '') || '').toLowerCase();
         const rowText = String(row?.textContent || '').toLowerCase();
 
@@ -1286,6 +1293,24 @@
         window.__YB_DOWNLOAD_PPDB_FORM__(matched || list[0]);
       }
     }, true);
+
+    // Tangkap pemanggilan fungsi export/PDF bawaan halaman (jika ada) agar tetap memunculkan preview
+    ['exportPPDBPDF', 'downloadPPDBPDF', 'printPPDBForm', 'printPPDB', 'cetakPPDB', 'exportPPDB'].forEach((fnName) => {
+      wrapFunction(fnName, (orig) => {
+        return function (arg, ...rest) {
+          try {
+            if (/rekap|export/i.test(fnName) && !arg) {
+              window.__YB_DOWNLOAD_PPDB_REKAP__();
+              return;
+            }
+            window.__YB_DOWNLOAD_PPDB_FORM__(arg);
+            return;
+          } catch (_) {
+            return orig.call(this, arg, ...rest);
+          }
+        };
+      });
+    });
 
     // Pulihkan dari IndexedDB (memuat foto, ijazah, akta, KK, & semua berkas lengkap)
     setTimeout(restorePPDBFromLocal, 400);
