@@ -762,6 +762,164 @@
       });
     });
 
+    // Helper: format nilai untuk CSV agar aman dibuka di Excel
+    function escapeCSV(val) {
+      const s = String(val == null ? '' : val).replace(/"/g, '""');
+      return `"${s}"`;
+    }
+
+    function getFilteredPPDBForExport() {
+      const arr = getPPDBArray() || [];
+      if (isUnitAdmin()) {
+        const unitCode = String(getRoleSession().unitScope || '').toUpperCase();
+        return arr.filter((item) => String(item?.unit || '').toUpperCase() === unitCode);
+      }
+      return arr;
+    }
+
+    function isLikelyFileField(key, val) {
+      if (typeof val === 'string' && val.startsWith('data:')) return true;
+      return /foto|photo|ijazah|akta|kk|kip|pkh|berkas|lampiran|scan|file/i.test(key);
+    }
+
+    function formatFieldLabel(key) {
+      return String(key || '')
+        .replace(/([a-z])([A-Z])/g, '$1 $2')
+        .replace(/[_-]+/g, ' ')
+        .replace(/\b\w/g, (m) => m.toUpperCase());
+    }
+
+    // Download Rekap PPDB (Excel/CSV) - terpisah dari formulir satuan
+    window.__YB_DOWNLOAD_PPDB_REKAP__ = function () {
+      try {
+        const list = getFilteredPPDBForExport();
+        if (!list.length) {
+          showGuardWarning('Tidak ada data PPDB untuk diunduh sebagai rekap.');
+          return;
+        }
+        const headers = ['No', 'No Reg', 'Unit', 'Nama Lengkap', 'NIK', 'NISN', 'JK', 'Tempat Lahir', 'Tanggal Lahir', 'No HP/WA', 'Alamat', 'Asal Sekolah', 'Nama Ayah', 'Nama Ibu', 'Status'];
+        const rows = list.map((item, idx) => [
+          idx + 1,
+          item.regNo || item.noReg || item.reg_no || item.id || '',
+          item.unit || '',
+          item.nama || item.name || item.namaLengkap || '',
+          item.nik || '',
+          item.nisn || '',
+          item.jk || item.jenisKelamin || '',
+          item.tempatLahir || '',
+          item.tanggalLahir || item.tglLahir || '',
+          item.hp || item.noHp || item.telepon || item.wa || '',
+          item.alamat || '',
+          item.asalSekolah || '',
+          item.namaAyah || item.ayah || '',
+          item.namaIbu || item.ibu || '',
+          item.status || 'Menunggu'
+        ]);
+
+        const csv = [
+          headers.map(escapeCSV).join(','),
+          ...rows.map((r) => r.map(escapeCSV).join(','))
+        ].join('\r\n');
+
+        const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const unitLabel = isUnitAdmin() ? getRoleSession().unitScope : 'SEMUA';
+        a.href = url;
+        a.download = `Rekap_PPDB_${unitLabel}_${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      } catch (err) {
+        console.error('[YB-REKAP] Error:', err);
+        showGuardWarning('Gagal membuat file rekap PPDB.');
+      }
+    };
+
+    // Download/Cetak Formulir PPDB sesuai isian formulir online (PDF via Print)
+    window.__YB_DOWNLOAD_PPDB_FORM__ = function (idOrItem) {
+      try {
+        const list = getPPDBArray() || [];
+        const item =
+          (idOrItem && typeof idOrItem === 'object')
+            ? idOrItem
+            : list.find((r) => String(r?.id || '') === String(idOrItem) || String(r?.regNo || r?.noReg || '') === String(idOrItem)) ||
+              list[Number(idOrItem)] ||
+              null;
+
+        if (!item) {
+          showGuardWarning('Data pendaftar tidak ditemukan.');
+          return;
+        }
+
+        const fieldRows = [];
+        let fotoHtml = '';
+        Object.keys(item).forEach((k) => {
+          const val = item[k];
+          if (val == null || val === '' || typeof val === 'object') return;
+          if (isLikelyFileField(k, val)) {
+            if (typeof val === 'string' && val.startsWith('data:image/') && /foto|photo/i.test(k) && !fotoHtml) {
+              fotoHtml = `<img src="${val}" alt="Foto" style="width:90px;height:120px;object-fit:cover;border:1px solid #cbd5e1;border-radius:4px;" />`;
+            } else {
+              fieldRows.push(`<tr><th>${formatFieldLabel(k)}</th><td>${typeof val === 'string' && val.startsWith('data:') ? 'Terlampir' : String(val)}</td></tr>`);
+            }
+            return;
+          }
+          fieldRows.push(`<tr><th>${formatFieldLabel(k)}</th><td>${String(val)}</td></tr>`);
+        });
+
+        const nama = item.nama || item.name || item.namaLengkap || 'Pendaftar';
+        const unit = item.unit || '-';
+        const win = window.open('', '_blank', 'width=850,height=950');
+        if (!win) {
+          showGuardWarning('Popup diblokir browser. Izinkan popup untuk mengunduh/mencetak formulir.');
+          return;
+        }
+        win.document.write(`<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Formulir PPDB - ${nama}</title>
+  <style>
+    body { font-family: Arial, sans-serif; color: #0f172a; margin: 28px; font-size: 13px; }
+    .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #166534; padding-bottom: 12px; margin-bottom: 18px; }
+    .header h2 { margin: 0 0 4px; color: #166534; font-size: 18px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { border: 1px solid #cbd5e1; padding: 7px 10px; text-align: left; vertical-align: top; }
+    th { width: 34%; background: #f8fafc; font-weight: 600; }
+    .footer { margin-top: 32px; display: flex; justify-content: flex-end; text-align: center; }
+    @media print { .no-print { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="no-print" style="margin-bottom:14px;text-align:right;">
+    <button onclick="window.print()" style="padding:8px 14px;background:#166534;color:#fff;border:none;border-radius:6px;cursor:pointer;">Cetak / Simpan PDF</button>
+  </div>
+  <div class="header">
+    <div>
+      <h2>FORMULIR PENDAFTARAN PPDB ONLINE</h2>
+      <div>YAYASAN YA-BARRO &bull; Unit: <strong>${unit}</strong></div>
+    </div>
+    <div>${fotoHtml}</div>
+  </div>
+  <table>${fieldRows.join('')}</table>
+  <div class="footer">
+    <div>
+      <div>Panitia PPDB / Orang Tua,</div>
+      <br /><br /><br />
+      <div>( ${nama} )</div>
+    </div>
+  </div>
+</body>
+</html>`);
+        win.document.close();
+      } catch (err) {
+        console.error('[YB-FORM] Error:', err);
+        showGuardWarning('Gagal membuka formulir PPDB.');
+      }
+    };
+
     wrapFunction('logoutAdmin', (orig) => {
       return function (...args) {
         const result = orig.apply(this, args);
@@ -836,6 +994,34 @@
             else if (typeof window.syncToCloud === 'function') window.syncToCloud(true);
           } catch (_) {}
         }, 400);
+        return;
+      }
+
+      // Tangkap tombol Download Rekap & Download Formulir di menu Verifikasi PPDB
+      if (/download|unduh|rekap|cetak.*formulir|export/.test(label)) {
+        const inPPDB = btn.closest('#admin-content, #adminPortal, .admin-content');
+        if (!inPPDB) return;
+        const row = btn.closest('tr');
+        if (/rekap|excel|csv|semua/.test(label) || !row) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          window.__YB_DOWNLOAD_PPDB_REKAP__();
+          return;
+        }
+        if (/formulir|form|cetak|pdf|download|unduh/.test(label) && row) {
+          const list = getFilteredPPDBForExport();
+          const rowText = String(row.textContent || '').toLowerCase();
+          const matched = list.find((item) => {
+            const reg = String(item?.regNo || item?.noReg || item?.id || '').toLowerCase();
+            const nm = String(item?.nama || item?.name || '').toLowerCase();
+            return (reg && rowText.includes(reg)) || (nm && nm.length > 2 && rowText.includes(nm));
+          });
+          if (matched) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            window.__YB_DOWNLOAD_PPDB_FORM__(matched);
+          }
+        }
       }
     }, true);
 
