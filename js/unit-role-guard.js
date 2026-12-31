@@ -133,6 +133,47 @@
     }
   }
 
+  const EMAIL_HISTORY_KEY = 'yabarro_login_email_history_v1';
+
+  function getSavedLoginEmails() {
+    try {
+      const raw = window.localStorage?.getItem(EMAIL_HISTORY_KEY);
+      const list = raw ? JSON.parse(raw) : [];
+      return Array.isArray(list) ? list : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveLoginEmail(email) {
+    const clean = normalizeEmail(email);
+    if (!clean) return;
+    try {
+      const list = getSavedLoginEmails().filter((item) => item !== clean);
+      list.unshift(clean);
+      window.localStorage?.setItem(EMAIL_HISTORY_KEY, JSON.stringify(list.slice(0, 10)));
+    } catch (_) {}
+  }
+
+  function attachEmailSuggestions(emailInput) {
+    if (!emailInput) return;
+    const listId = 'yb-login-email-history';
+    let datalist = document.getElementById(listId);
+    if (!datalist) {
+      datalist = document.createElement('datalist');
+      datalist.id = listId;
+      document.body.appendChild(datalist);
+    }
+    datalist.innerHTML = '';
+    getSavedLoginEmails().forEach((em) => {
+      const opt = document.createElement('option');
+      opt.value = em;
+      datalist.appendChild(opt);
+    });
+    emailInput.setAttribute('list', listId);
+    emailInput.setAttribute('autocomplete', 'off');
+  }
+
   function clearAdminLoginForm() {
     const modal = document.getElementById('adminLoginModal');
     if (!modal) return;
@@ -142,7 +183,11 @@
     }
     modal.querySelectorAll('input[type="email"], input[type="text"], input[type="password"]').forEach((input) => {
       input.value = '';
-      input.setAttribute('autocomplete', input.type === 'password' ? 'new-password' : 'off');
+      if (input.type === 'password') {
+        input.setAttribute('autocomplete', 'new-password');
+      } else {
+        attachEmailSuggestions(input);
+      }
     });
   }
 
@@ -431,6 +476,10 @@
     }
     document.addEventListener('submit', (ev) => {
       if (ev.target && ev.target.closest && ev.target.closest('#adminLoginModal')) {
+        const emailEl = ev.target.querySelector('input[type="email"], input[type="text"]');
+        if (emailEl && emailEl.value) {
+          saveLoginEmail(emailEl.value);
+        }
         setTimeout(applyUnitLocksAndMenuFilter, 300);
         setTimeout(applyUnitLocksAndMenuFilter, 900);
       }
