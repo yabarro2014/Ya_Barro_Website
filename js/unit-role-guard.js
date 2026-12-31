@@ -214,35 +214,35 @@
           if (el.children.length > 0) return false;
           const t = (el.textContent || '').trim().toUpperCase();
           return t === u || t === `[${u}]`;
-        })
-      );
-
-      if (matchedOther && !matchedTarget) {
-        tr.style.setProperty('display', 'none', 'important');
-      } else {
-        tr.style.removeProperty('display');
-      }
-    });
-
-    // 2. Saring kartu grid (misal Galeri & Berita bila memakai card)
-    const cards = adminContent.querySelectorAll('.card');
+    // 2. Saring kartu grid (misal Galeri & Berita bila memakai card / kolom gambar)
+    const cards = adminContent.querySelectorAll('.card, [class*="col-"]');
     cards.forEach((card) => {
-      // Abaikan card besar yang membungkus form atau tabel
+      // Abaikan kontainer besar yang membungkus form, tabel, atau banyak kolom lain
       if (card.querySelector('table, form, select')) return;
-      const badgeEls = Array.from(card.querySelectorAll('.badge, small, span'));
+      if (card.classList.contains('card') === false && card.querySelectorAll('.card, img').length === 0) return;
+      if (card.classList.contains('card') === false && card.querySelectorAll('img').length > 1) return;
+
+      const badgeEls = Array.from(card.querySelectorAll('.badge, small, span, p, div'));
+      const extractUnitMatch = (el) => {
+        if (el.children.length > 0) return null;
+        const raw = (el.textContent || '').trim().toUpperCase();
+        if (!raw) return null;
+        const normalized = raw.replace(/^UNIT\s*:\s*/i, '').replace(/[\[\]()]/g, '').trim();
+        return normalized;
+      };
+
       const hasTarget = badgeEls.some((el) => {
-        const t = (el.textContent || '').trim().toUpperCase();
-        return t === target;
+        const t = extractUnitMatch(el);
+        return t === target || (t && t.startsWith(target + ' '));
       });
       const hasOther = otherUnits.some((u) =>
         badgeEls.some((el) => {
-          if (el.children.length > 0) return false;
-          const t = (el.textContent || '').trim().toUpperCase();
-          return t === u;
+          const t = extractUnitMatch(el);
+          return t === u || (t && t.startsWith(u + ' '));
         })
       );
 
-      const col = card.closest('[class*="col-"]') || card;
+      const col = card.classList.contains('card') ? (card.closest('[class*="col-"]') || card) : card;
       if (hasOther && !hasTarget) {
         col.style.setProperty('display', 'none', 'important');
       } else if (hasTarget) {
