@@ -2165,6 +2165,11 @@
         function printPPDBCard(regNo) {
             const p = state.ppdbList.find(item => item.regNo === regNo);
             if (!p) return;
+            const unitObj = (state.units || []).find(u => u.code === p.unit) || null;
+            const yayasanName = state.identity?.name || 'YAYASAN YA-BARRO';
+            const kopTitle = unitObj?.name ? `${unitObj.name}` : yayasanName;
+            const kopSub = unitObj?.name ? `${yayasanName} &bull; ${state.identity?.address || ''}` : (state.identity?.address || '');
+            const kopLogo = unitObj?.logo || state.identity?.logo || '';
             const win = window.open('', '_blank', 'width=720,height=600');
             if (!win) { showToast('Izinkan popup browser untuk mencetak kartu.', 'warning'); return; }
             win.document.write(`
@@ -2178,8 +2183,9 @@
                 </style></head><body>
                 <div class="card">
                     <div class="header">
-                        <h2 style="margin:0;color:#065f46;">${state.identity.name}</h2>
-                        <div style="font-size:12px;color:#475569;">${state.identity.address}</div>
+                        ${kopLogo ? `<img src="${kopLogo}" alt="Logo ${kopTitle}" style="height:56px;object-fit:contain;margin-bottom:6px;">` : ''}
+                        <h2 style="margin:0;color:#065f46;">${kopTitle}</h2>
+                        <div style="font-size:12px;color:#475569;">${kopSub}</div>
                         <h4 style="margin:8px 0 0 0;">BUKTI PENDAFTARAN PPDB ONLINE 2027/2028</h4>
                     </div>
                     <div class="row"><span><strong>NIM</strong></span><span style="color:#065f46;font-weight:bold;">${p.nim || '-'}</span></div>
@@ -4250,15 +4256,27 @@ ON CONFLICT (id) DO NOTHING;</div>
                 const photoUrl = files.photo?.dataUrl || '';
                 const alamatLengkap = [p.address, p.desa, p.kecamatan, p.kabupaten, p.provinsi].filter(Boolean).join(', ') || '-';
                 const jk = p.gender === 'P' ? 'Perempuan' : (p.gender === 'L' ? 'Laki-laki' : '-');
+                const unitObj = (state.units || []).find(u => u.code === p.unit) || null;
+                const yayasanName = v(state.identity?.name || 'YAYASAN YA-BARRO');
+                const lembagaName = unitObj?.name ? v(unitObj.name) : yayasanName;
+                const kopLogo = unitObj?.logo || state.identity?.logo || '';
+                const kopSubYayasan = unitObj?.name ? `${yayasanName} &bull; ${v(state.identity?.address)}` : v(state.identity?.address);
+                const kopMeta = [
+                    unitObj?.npsn ? `NPSN: ${v(unitObj.npsn)}` : (state.identity?.npsn ? `NPSN: ${v(state.identity.npsn)}` : ''),
+                    unitObj?.accreditation ? `Akreditasi: ${v(unitObj.accreditation)}` : '',
+                    (unitObj?.phone || state.identity?.phone) ? `Telp: ${v(unitObj?.phone || state.identity?.phone)}` : '',
+                    (unitObj?.email || state.identity?.email) ? `Email: ${v(unitObj?.email || state.identity?.email)}` : ''
+                ].filter(Boolean).join(' &bull; ');
+                const panitiaLabel = unitObj?.name ? `Panitia PPDB ${lembagaName}` : `Panitia PPDB ${yayasanName}`;
                 const pageBreak = idx < list.length - 1 ? '<div class="page-break"></div>' : '';
                 return `
                     <div class="form-page">
                         <div class="kop">
-                            ${state.identity?.logo ? `<img src="${state.identity.logo}" alt="Logo" class="kop-logo">` : ''}
+                            ${kopLogo ? `<img src="${kopLogo}" alt="Logo ${lembagaName}" class="kop-logo">` : ''}
                             <div class="kop-text">
-                                <h2>${v(state.identity?.name || 'YAYASAN YA-BARRO')}</h2>
-                                <div class="kop-sub">${v(state.identity?.address)}</div>
-                                <div class="kop-sub">Telp: ${v(state.identity?.phone)} &bull; Email: ${v(state.identity?.email)} &bull; NPSN: ${v(state.identity?.npsn)}</div>
+                                <h2>${lembagaName}</h2>
+                                <div class="kop-sub">${kopSubYayasan}</div>
+                                <div class="kop-sub">${kopMeta}</div>
                             </div>
                         </div>
 
@@ -4336,7 +4354,7 @@ ON CONFLICT (id) DO NOTHING;</div>
                                 <div><strong>( ${v(p.name)} )</strong></div>
                             </div>
                             <div class="sign-box">
-                                <div>Panitia PPDB ${v(state.identity?.name || 'YAYASAN YA-BARRO')},</div>
+                                <div>${panitiaLabel},</div>
                                 <div class="sign-space"></div>
                                 <div>( ________________________ )</div>
                             </div>
