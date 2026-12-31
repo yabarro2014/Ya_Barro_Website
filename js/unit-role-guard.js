@@ -517,11 +517,29 @@
       return null;
     }
 
+    function stripHeavyBase64(value) {
+      if (typeof value === 'string') {
+        if (value.startsWith('data:') && value.length > 20000) return '';
+        if (value.length > 100000) return '';
+        return value;
+      }
+      if (Array.isArray(value)) return value.map(stripHeavyBase64);
+      if (value && typeof value === 'object') {
+        const out = {};
+        Object.keys(value).forEach((k) => {
+          out[k] = stripHeavyBase64(value[k]);
+        });
+        return out;
+      }
+      return value;
+    }
+
     function backupPPDBToLocal() {
       try {
         const arr = getPPDBArray();
         if (!arr || !arr.length) return;
-        window.localStorage?.setItem(PPDB_BACKUP_KEY, JSON.stringify(arr));
+        const lightArr = stripHeavyBase64(arr);
+        window.localStorage?.setItem(PPDB_BACKUP_KEY, JSON.stringify(lightArr));
       } catch (_) {}
     }
 
