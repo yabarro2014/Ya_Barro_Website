@@ -3449,6 +3449,13 @@ ON CONFLICT (id) DO NOTHING;</div>
                     <div class="col-md-3"><label class="form-label small fw-semibold mb-0">NISN</label><input type="text" id="bi-form-nisn" class="form-control form-control-sm" value="${b.nisn || ''}"></div>
                     <div class="col-md-3"><label class="form-label small fw-semibold mb-0">Lembaga</label><select id="bi-form-unit" class="form-select form-select-sm">${state.units.map(u => `<option value="${u.code}" ${b.unit === u.code ? 'selected' : ''}>${u.code}</option>`).join('')}</select></div>
                     <div class="col-md-3"><label class="form-label small fw-semibold mb-0">Status</label><select id="bi-form-status" class="form-select form-select-sm">${['Aktif','Diterima (Lulus)','Pindah / Mutasi','Lulus / Alumni','Cuti','Keluar / DO'].map(st => `<option value="${st}" ${(b.statusSiswa || 'Aktif') === st ? 'selected' : ''}>${st}</option>`).join('')}</select></div>
+                    <div class="col-12 mt-1">
+                        <label class="form-label small fw-semibold mb-0">Pas Foto Siswa 3x4 (Opsional — Otomatis tampil di Lembar Buku Induk)</label>
+                        <div class="d-flex align-items-center gap-2">
+                            <input type="file" id="bi-form-photo" accept="image/*" class="form-control form-control-sm">
+                            ${(b.photoDataUrl || b.files?.photo?.dataUrl) ? `<img src="${b.photoDataUrl || b.files.photo.dataUrl}" alt="Foto" class="rounded border" style="width:36px;height:46px;object-fit:cover;">` : ''}
+                        </div>
+                    </div>
 
                     <div class="col-12 mt-2"><div class="badge bg-success w-100 text-start py-1 px-2">A. KETERANGAN PESERTA DIDIK</div></div>
                     <div class="col-md-6"><label class="form-label small fw-semibold mb-0">1a. Nama Lengkap *</label><input type="text" id="bi-form-name" class="form-control form-control-sm" value="${b.name || ''}" required></div>
@@ -3530,120 +3537,95 @@ ON CONFLICT (id) DO NOTHING;</div>
         function saveBukuIndukForm(e, idx = -1) {
             e.preventDefault();
             if (!Array.isArray(state.bukuInduk)) state.bukuInduk = [];
-            const record = {
-                nim: document.getElementById('bi-form-nim').value.trim(),
-                nisn: document.getElementById('bi-form-nisn').value.trim(),
-                unit: document.getElementById('bi-form-unit').value,
-                statusSiswa: document.getElementById('bi-form-status').value,
-                name: document.getElementById('bi-form-name').value.trim(),
-                nickname: document.getElementById('bi-form-nickname').value.trim(),
-                gender: document.getElementById('bi-form-gender').value,
-                pob: document.getElementById('bi-form-pob').value.trim(),
-                dob: document.getElementById('bi-form-dob').value,
-                religion: document.getElementById('bi-form-religion').value.trim(),
-                citizenship: document.getElementById('bi-form-citizenship').value.trim(),
-                childOrder: document.getElementById('bi-form-childorder').value.trim(),
-                siblingsCount: document.getElementById('bi-form-siblings').value.trim(),
-                stepSiblings: document.getElementById('bi-form-stepsiblings').value.trim(),
-                orphanStatus: document.getElementById('bi-form-orphan').value.trim(),
-                nik: document.getElementById('bi-form-nik').value.trim(),
-                address: document.getElementById('bi-form-address').value.trim(),
-                rtrw: document.getElementById('bi-form-rtrw').value.trim(),
-                postalCode: document.getElementById('bi-form-postal').value.trim(),
-                desa: document.getElementById('bi-form-desa').value.trim(),
-                kecamatan: document.getElementById('bi-form-kecamatan').value.trim(),
-                kabupaten: document.getElementById('bi-form-kabupaten').value.trim(),
-                provinsi: document.getElementById('bi-form-provinsi').value.trim(),
-                phone: document.getElementById('bi-form-phone').value.trim(),
-                livingWith: document.getElementById('bi-form-livingwith').value.trim(),
-                distanceToSchool: document.getElementById('bi-form-distance').value.trim(),
-                bloodType: document.getElementById('bi-form-blood').value.trim(),
-                pastIllness: document.getElementById('bi-form-illness').value.trim(),
-                physicalCondition: document.getElementById('bi-form-physical').value.trim(),
-                height: document.getElementById('bi-form-height').value.trim(),
-                weight: document.getElementById('bi-form-weight').value.trim(),
-                prevSchool: document.getElementById('bi-form-prevschool').value.trim(),
-                prevCertNo: document.getElementById('bi-form-prevcert').value.trim(),
-                prevDuration: document.getElementById('bi-form-prevdur').value.trim(),
-                transferReason: document.getElementById('bi-form-transferreason').value.trim(),
-                dateIn: document.getElementById('bi-form-datein').value,
-                fatherName: document.getElementById('bi-form-father').value.trim(),
-                fatherEdu: document.getElementById('bi-form-fatheredu').value.trim(),
-                fatherJob: document.getElementById('bi-form-fatherjob').value.trim(),
-                income: document.getElementById('bi-form-income').value.trim(),
-                fatherPhone: document.getElementById('bi-form-fatherphone').value.trim(),
-                fatherStatus: document.getElementById('bi-form-fatherstatus').value.trim(),
-                motherName: document.getElementById('bi-form-mother').value.trim(),
-                motherEdu: document.getElementById('bi-form-motheredu').value.trim(),
-                motherJob: document.getElementById('bi-form-motherjob').value.trim(),
-                motherIncome: document.getElementById('bi-form-motherincome').value.trim(),
-                motherPhone: document.getElementById('bi-form-motherphone').value.trim(),
-                motherStatus: document.getElementById('bi-form-motherstatus').value.trim(),
-                guardianName: document.getElementById('bi-form-guardian').value.trim(),
-                guardianJob: document.getElementById('bi-form-guardianjob').value.trim(),
-                guardianPhone: document.getElementById('bi-form-guardianphone').value.trim(),
-                leaveDate: document.getElementById('bi-form-leavedate').value,
-                leaveReason: document.getElementById('bi-form-leavereason').value.trim(),
-                gradDate: document.getElementById('bi-form-graddate').value,
-                gradCertNo: document.getElementById('bi-form-gradcert').value.trim()
+            const photoInput = document.getElementById('bi-form-photo');
+            const finishSave = (newPhotoUrl) => {
+                const existingPhoto = (idx >= 0 && state.bukuInduk[idx]) ? (state.bukuInduk[idx].photoDataUrl || state.bukuInduk[idx].files?.photo?.dataUrl || '') : '';
+                const record = {
+                    nim: document.getElementById('bi-form-nim').value.trim(),
+                    nisn: document.getElementById('bi-form-nisn').value.trim(),
+                    unit: document.getElementById('bi-form-unit').value,
+                    statusSiswa: document.getElementById('bi-form-status').value,
+                    name: document.getElementById('bi-form-name').value.trim(),
+                    nickname: document.getElementById('bi-form-nickname').value.trim(),
+                    gender: document.getElementById('bi-form-gender').value,
+                    pob: document.getElementById('bi-form-pob').value.trim(),
+                    dob: document.getElementById('bi-form-dob').value,
+                    religion: document.getElementById('bi-form-religion').value.trim(),
+                    citizenship: document.getElementById('bi-form-citizenship').value.trim(),
+                    childOrder: document.getElementById('bi-form-childorder').value.trim(),
+                    siblingsCount: document.getElementById('bi-form-siblings').value.trim(),
+                    stepSiblings: document.getElementById('bi-form-stepsiblings').value.trim(),
+                    orphanStatus: document.getElementById('bi-form-orphan').value.trim(),
+                    nik: document.getElementById('bi-form-nik').value.trim(),
+                    address: document.getElementById('bi-form-address').value.trim(),
+                    rtrw: document.getElementById('bi-form-rtrw').value.trim(),
+                    postalCode: document.getElementById('bi-form-postal').value.trim(),
+                    desa: document.getElementById('bi-form-desa').value.trim(),
+                    kecamatan: document.getElementById('bi-form-kecamatan').value.trim(),
+                    kabupaten: document.getElementById('bi-form-kabupaten').value.trim(),
+                    provinsi: document.getElementById('bi-form-provinsi').value.trim(),
+                    phone: document.getElementById('bi-form-phone').value.trim(),
+                    livingWith: document.getElementById('bi-form-livingwith').value.trim(),
+                    distanceToSchool: document.getElementById('bi-form-distance').value.trim(),
+                    bloodType: document.getElementById('bi-form-blood').value.trim(),
+                    pastIllness: document.getElementById('bi-form-illness').value.trim(),
+                    physicalCondition: document.getElementById('bi-form-physical').value.trim(),
+                    height: document.getElementById('bi-form-height').value.trim(),
+                    weight: document.getElementById('bi-form-weight').value.trim(),
+                    prevSchool: document.getElementById('bi-form-prevschool').value.trim(),
+                    prevCertNo: document.getElementById('bi-form-prevcert').value.trim(),
+                    prevDuration: document.getElementById('bi-form-prevdur').value.trim(),
+                    transferReason: document.getElementById('bi-form-transferreason').value.trim(),
+                    dateIn: document.getElementById('bi-form-datein').value,
+                    fatherName: document.getElementById('bi-form-father').value.trim(),
+                    fatherEdu: document.getElementById('bi-form-fatheredu').value.trim(),
+                    fatherJob: document.getElementById('bi-form-fatherjob').value.trim(),
+                    income: document.getElementById('bi-form-income').value.trim(),
+                    fatherPhone: document.getElementById('bi-form-fatherphone').value.trim(),
+                    fatherStatus: document.getElementById('bi-form-fatherstatus').value.trim(),
+                    motherName: document.getElementById('bi-form-mother').value.trim(),
+                    motherEdu: document.getElementById('bi-form-motheredu').value.trim(),
+                    motherJob: document.getElementById('bi-form-motherjob').value.trim(),
+                    motherIncome: document.getElementById('bi-form-motherincome').value.trim(),
+                    motherPhone: document.getElementById('bi-form-motherphone').value.trim(),
+                    motherStatus: document.getElementById('bi-form-motherstatus').value.trim(),
+                    guardianName: document.getElementById('bi-form-guardian').value.trim(),
+                    guardianJob: document.getElementById('bi-form-guardianjob').value.trim(),
+                    guardianPhone: document.getElementById('bi-form-guardianphone').value.trim(),
+                    leaveDate: document.getElementById('bi-form-leavedate').value,
+                    leaveReason: document.getElementById('bi-form-leavereason').value.trim(),
+                    gradDate: document.getElementById('bi-form-graddate').value,
+                    gradCertNo: document.getElementById('bi-form-gradcert').value.trim(),
+                    photoDataUrl: newPhotoUrl || existingPhoto
+                };
+                if (idx >= 0 && state.bukuInduk[idx]) {
+                    state.bukuInduk[idx] = { ...state.bukuInduk[idx], ...record };
+                    showToast(`Data Buku Induk ${record.name} berhasil diperbarui!`);
+                } else {
+                    state.bukuInduk.unshift(record);
+                    showToast(`Siswa ${record.name} berhasil ditambahkan ke Buku Induk!`);
+                }
+                saveStateToStorage();
+                filterBukuInduk();
+                const modalEl = document.getElementById('ppdbDetailModal');
+                const inst = bootstrap.Modal.getInstance(modalEl);
+                if (inst) inst.hide();
             };
-            if (idx >= 0 && state.bukuInduk[idx]) {
-                state.bukuInduk[idx] = { ...state.bukuInduk[idx], ...record };
-                showToast(`Data Buku Induk ${record.name} berhasil diperbarui!`);
+
+            if (photoInput && photoInput.files && photoInput.files[0]) {
+                compressImageFile(photoInput.files[0], 320, 0.78).then(finishSave);
             } else {
-                state.bukuInduk.unshift(record);
-                showToast(`Siswa ${record.name} berhasil ditambahkan ke Buku Induk!`);
+                finishSave(null);
             }
-            saveStateToStorage();
-            filterBukuInduk();
-            const modalEl = document.getElementById('ppdbDetailModal');
-            const inst = bootstrap.Modal.getInstance(modalEl);
-            if (inst) inst.hide();
         }
 
-        function printBukuIndukIndividual(idx) {
-            const b = state.bukuInduk?.[idx];
-            if (!b) return;
-            const win = window.open('', '_blank', 'width=850,height=800');
-            if (!win) { showToast('Izinkan popup browser untuk mencetak Lembar Buku Induk.', 'warning'); return; }
-
+        function buildBukuIndukPagesHTML(b) {
             const val = (v) => (v !== undefined && v !== null && String(v).trim() !== '') ? String(v) : '&nbsp;';
             const jk = b.gender === 'P' ? 'Perempuan' : (b.gender === 'L' ? 'Laki-laki' : '&nbsp;');
             const isPindahan = b.regType === 'Pindahan';
-            const photoUrl = b.files?.photo?.dataUrl || '';
+            const photoUrl = b.photoDataUrl || b.files?.photo?.dataUrl || '';
 
-            win.document.write(`
-                <!DOCTYPE html><html><head><title>Lembar Buku Induk Register - ${b.name || ''}</title>
-                <style>
-                    * { box-sizing: border-box; }
-                    body { font-family: 'Times New Roman', Times, serif; padding: 24px 32px; color: #000; font-size: 12.5px; line-height: 1.35; }
-                    .header-wrap { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
-                    .title-box { flex: 1; }
-                    .title-box h2 { margin: 0 0 8px 0; font-size: 16px; letter-spacing: 0.5px; text-decoration: underline; }
-                    .meta-tbl td { border: none; padding: 2px 6px 2px 0; font-size: 13px; font-weight: bold; }
-                    .foto-box {
-                        width: 92px; height: 122px; border: 1px solid #000;
-                        display: flex; align-items: center; justify-content: center;
-                        text-align: center; font-size: 11px; flex-shrink: 0; overflow: hidden;
-                    }
-                    .foto-box img { width: 100%; height: 100%; object-fit: cover; }
-                    table.induk { width: 100%; border-collapse: collapse; margin-bottom: 6px; }
-                    table.induk td { padding: 2px 4px; vertical-align: top; border: none; }
-                    .sec-title { font-weight: bold; padding-top: 8px !important; padding-bottom: 3px !important; }
-                    .num { width: 26px; }
-                    .sub { width: 22px; }
-                    .label { width: 235px; }
-                    .colon { width: 14px; text-align: center; }
-                    .val { border-bottom: 1px dotted #94a3b8 !important; min-height: 16px; }
-                    .page-break { page-break-before: always; padding-top: 12px; }
-                    .footer { margin-top: 28px; display: flex; justify-content: flex-end; font-size: 12.5px; }
-                    .ttd { text-align: center; width: 220px; }
-                    @media print {
-                        body { padding: 10px 18px; }
-                        .val { border-bottom: 1px dotted #94a3b8 !important; }
-                    }
-                </style></head><body>
-
+            return `
                 <!-- HALAMAN 1 -->
                 <div class="header-wrap">
                     <div class="title-box">
@@ -3700,7 +3682,12 @@ ON CONFLICT (id) DO NOTHING;</div>
                     <tr><td class="num">19</td><td colspan="2" class="label">Pindahan</td><td class="colon">:</td><td></td></tr>
                     <tr><td></td><td class="sub">a.</td><td class="label">Dari Sekolah</td><td class="colon">:</td><td class="val">${isPindahan ? val(b.prevSchool) : '&nbsp;'}</td></tr>
                     <tr><td></td><td class="sub">b.</td><td class="label">Alasan</td><td class="colon">:</td><td class="val">${val(b.transferReason)}</td></tr>
-                    <tr><td class="num">20</td><td colspan="2" class="label">Diterima di sekolah ini</td><td class="colon">:</td><td></td></tr>
+                </table>
+
+                <!-- HALAMAN 2 (No. 20 dipindah ke Lembar ke-2 agar halaman 1 rapi) -->
+                <div class="page-break"></div>
+                <table class="induk">
+                    <tr><td class="num">20</td><td colspan="2" class="label"><strong>Diterima di sekolah ini</strong></td><td class="colon">:</td><td></td></tr>
                     <tr><td></td><td class="sub">a.</td><td class="label">Di kelas / Lembaga</td><td class="colon">:</td><td class="val">${val(b.unit)}</td></tr>
                     <tr><td></td><td class="sub">b.</td><td class="label">Tanggal</td><td class="colon">:</td><td class="val">${val(b.dateIn)}</td></tr>
 
@@ -3710,12 +3697,7 @@ ON CONFLICT (id) DO NOTHING;</div>
                     <tr><td></td><td class="sub">b.</td><td class="label">Agama</td><td class="colon">:</td><td class="val">${val(b.fatherReligion)}</td></tr>
                     <tr><td></td><td class="sub">c.</td><td class="label">Kewarganegaraan</td><td class="colon">:</td><td class="val">${val(b.fatherCitizenship)}</td></tr>
                     <tr><td></td><td class="sub">d.</td><td class="label">Pendidikan Terakhir</td><td class="colon">:</td><td class="val">${val(b.fatherEdu)}</td></tr>
-                </table>
-
-                <!-- HALAMAN 2 -->
-                <div class="page-break"></div>
-                <table class="induk">
-                    <tr><td class="num"></td><td class="sub">e.</td><td class="label">Pekerjaan</td><td class="colon">:</td><td class="val">${val(b.fatherJob)}</td></tr>
+                    <tr><td></td><td class="sub">e.</td><td class="label">Pekerjaan</td><td class="colon">:</td><td class="val">${val(b.fatherJob)}</td></tr>
                     <tr><td></td><td class="sub">f.</td><td class="label">Penghasilan per bulan</td><td class="colon">:</td><td class="val">${val(b.income)}</td></tr>
                     <tr><td></td><td class="sub">g.</td><td class="label">Alamat</td><td class="colon">:</td><td></td></tr>
                     <tr><td></td><td></td><td class="label">Jalan</td><td class="colon">:</td><td class="val">${val(b.fatherAddress || b.address)}</td></tr>
@@ -3781,6 +3763,50 @@ ON CONFLICT (id) DO NOTHING;</div>
                         <div>( ________________________ )</div>
                     </div>
                 </div>
+            `;
+        }
+
+        function getBukuIndukPrintStyles() {
+            return `
+                * { box-sizing: border-box; }
+                body { font-family: 'Times New Roman', Times, serif; padding: 24px 32px; color: #000; font-size: 12.5px; line-height: 1.35; }
+                .header-wrap { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+                .title-box { flex: 1; }
+                .title-box h2 { margin: 0 0 8px 0; font-size: 16px; letter-spacing: 0.5px; text-decoration: underline; }
+                .meta-tbl td { border: none; padding: 2px 6px 2px 0; font-size: 13px; font-weight: bold; }
+                .foto-box {
+                    width: 92px; height: 122px; border: 1px solid #000;
+                    display: flex; align-items: center; justify-content: center;
+                    text-align: center; font-size: 11px; flex-shrink: 0; overflow: hidden;
+                }
+                .foto-box img { width: 100%; height: 100%; object-fit: cover; }
+                table.induk { width: 100%; border-collapse: collapse; margin-bottom: 6px; }
+                table.induk td { padding: 2px 4px; vertical-align: top; border: none; }
+                .sec-title { font-weight: bold; padding-top: 8px !important; padding-bottom: 3px !important; }
+                .num { width: 26px; }
+                .sub { width: 22px; }
+                .label { width: 235px; }
+                .colon { width: 14px; text-align: center; }
+                .val { border-bottom: 1px dotted #94a3b8 !important; min-height: 16px; }
+                .page-break { page-break-before: always; padding-top: 12px; }
+                .footer { margin-top: 28px; display: flex; justify-content: flex-end; font-size: 12.5px; }
+                .ttd { text-align: center; width: 220px; }
+                @media print {
+                    body { padding: 10px 18px; }
+                    .val { border-bottom: 1px dotted #94a3b8 !important; }
+                }
+            `;
+        }
+
+        function printBukuIndukIndividual(idx) {
+            const b = state.bukuInduk?.[idx];
+            if (!b) return;
+            const win = window.open('', '_blank', 'width=850,height=800');
+            if (!win) { showToast('Izinkan popup browser untuk mencetak Lembar Buku Induk.', 'warning'); return; }
+            win.document.write(`
+                <!DOCTYPE html><html><head><title>Lembar Buku Induk Register - ${b.name || ''}</title>
+                <style>${getBukuIndukPrintStyles()}</style></head><body>
+                ${buildBukuIndukPagesHTML(b)}
                 <script>window.onload = function() { window.print(); };<\/script>
                 </body></html>
             `);
@@ -3807,26 +3833,24 @@ ON CONFLICT (id) DO NOTHING;</div>
         }
 
         function exportBukuIndukPDF() {
-            const win = window.open('', '_blank', 'width=1000,height=700');
+            const unitFilter = document.getElementById('bi-unit-filter')?.value || 'ALL';
+            const q = String(document.getElementById('bi-search')?.value || '').trim().toLowerCase();
+            const list = (state.bukuInduk || []).filter(b => {
+                const matchUnit = unitFilter === 'ALL' || b.unit === unitFilter;
+                const matchQ = !q || [b.name, b.nim, b.nik, b.nisn, b.regNo].some(v => String(v || '').toLowerCase().includes(q));
+                return matchUnit && matchQ;
+            });
+            if (list.length === 0) {
+                showToast('Tidak ada data Buku Induk untuk dicetak.', 'warning');
+                return;
+            }
+            const win = window.open('', '_blank', 'width=850,height=800');
             if (!win) { showToast('Izinkan popup browser untuk mencetak / menyimpan PDF.', 'warning'); return; }
-            const rows = (state.bukuInduk || []).map((b, i) => `
-                <tr><td>${i + 1}</td><td>${b.nim || '-'}</td><td>${b.name || '-'}</td><td>${b.unit || '-'}</td><td>${b.nik || '-'}</td><td>${b.nisn || '-'}</td><td>${b.fatherName || '-'} / ${b.motherName || '-'}</td><td>${b.statusSiswa || 'Aktif'}</td><td>${b.dateIn || '-'}</td></tr>
-            `).join('');
+            const allPages = list.map((b, i) => `${i > 0 ? '<div class="page-break"></div>' : ''}${buildBukuIndukPagesHTML(b)}`).join('');
             win.document.write(`
-                <!DOCTYPE html><html><head><title>Buku Induk Siswa - ${state.identity.name}</title>
-                <style>
-                    body { font-family: Arial, sans-serif; padding: 20px; color: #0f172a; }
-                    h2, p { margin: 0 0 6px 0; text-align: center; }
-                    table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 12px; }
-                    th, td { border: 1px solid #334155; padding: 6px 8px; text-align: left; }
-                    th { background: #065f46; color: #fff; }
-                </style></head><body>
-                <h2>BUKU INDUK SISWA / SANTRI — ${state.identity.name}</h2>
-                <p>${state.identity.address}</p>
-                <table>
-                    <thead><tr><th>No</th><th>NIM / NIS</th><th>Nama Lengkap</th><th>Unit</th><th>NIK</th><th>NISN</th><th>Orang Tua</th><th>Status</th><th>Tgl Masuk</th></tr></thead>
-                    <tbody>${rows}</tbody>
-                </table>
+                <!DOCTYPE html><html><head><title>Lembar Buku Induk Register - ${state.identity.name}</title>
+                <style>${getBukuIndukPrintStyles()}</style></head><body>
+                ${allPages}
                 <script>window.onload = function() { window.print(); };<\/script>
                 </body></html>
             `);
