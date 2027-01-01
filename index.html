@@ -2905,6 +2905,8 @@
                                 <div class="col-md-4"><label class="form-label small fw-semibold">Nama Lembaga</label><input type="text" id="unit-name-${idx}" class="form-control form-control-sm" value="${u.name}" required></div>
                                 <div class="col-md-4"><label class="form-label small fw-semibold">Kepala Lembaga / Pengasuh</label><input type="text" id="unit-head-${idx}" class="form-control form-control-sm" value="${u.head || ''}"></div>
                                 <div class="col-md-4"><label class="form-label small fw-semibold">Akreditasi</label><input type="text" id="unit-accreditation-${idx}" class="form-control form-control-sm" value="${u.accreditation || ''}" placeholder="A / B / Unggul"></div>
+                                <div class="col-md-3"><label class="form-label small fw-semibold">NPSN Lembaga</label><input type="text" id="unit-npsn-${idx}" class="form-control form-control-sm" value="${u.npsn || ''}" placeholder="NPSN masing-masing"></div>
+                                <div class="col-md-3"><label class="form-label small fw-semibold">NSM (12 Digit)</label><input type="text" id="unit-nsm-${idx}" class="form-control form-control-sm" maxlength="12" value="${u.nsm || ''}" placeholder="12 digit NSM"></div>
                                 <div class="col-md-3"><label class="form-label small fw-semibold">Jumlah Siswa / Santri</label><input type="number" id="unit-students-${idx}" class="form-control form-control-sm" value="${u.students || 0}" min="0"></div>
                                 <div class="col-md-3"><label class="form-label small fw-semibold">Jumlah Guru / Pengajar</label><input type="number" id="unit-teachers-${idx}" class="form-control form-control-sm" value="${u.teachers || 0}" min="0"></div>
                                 <div class="col-md-6"><label class="form-label small fw-semibold">Upload Logo ${u.code}</label><input type="file" accept="image/*" class="form-control form-control-sm" onchange="handleUnitImageUpload(event, ${idx}, 'logo')"></div>
@@ -4143,8 +4145,10 @@ ON CONFLICT (id) DO NOTHING;</div>
             const yayasanName = state.identity?.name || 'YAYASAN YA-BARRO';
             const lembagaLabel = unitObj ? `${unitObj.name} (${unitObj.code})` : 'SEMUA LEMBAGA PENDIDIKAN';
             const logoSrc = (unitObj && unitObj.logo) || state.identity?.logo || '';
-            const npsn = state.identity?.npsn || '-';
-            const akreditasi = state.identity?.accreditation || '-';
+            const npsn = (unitObj && unitObj.npsn) ? unitObj.npsn : (state.identity?.npsn || '-');
+            const akreditasi = (unitObj && unitObj.accreditation) ? unitObj.accreditation : (state.identity?.accreditation || '-');
+            const nsmRaw = (unitObj && unitObj.nsm) ? String(unitObj.nsm).replace(/\D/g, '').slice(0, 12) : '';
+            const nsmBoxes = Array.from({ length: 12 }, (_, i) => `<div style="width:18px;height:20px;border:1px solid #064e3b;display:flex;align-items:center;justify-content:center;font-size:9.5pt;font-weight:700;background:#fff;">${nsmRaw[i] || ''}</div>`).join('');
             const alamat = state.identity?.address || '';
             const printDate = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
             const win = window.open('', '_blank', 'width=840,height=1100');
@@ -4398,7 +4402,13 @@ ON CONFLICT (id) DO NOTHING;</div>
                             <div class="corner corner-bl"></div>
                             <div class="corner corner-br"></div>
 
-                            <div class="top-bar">
+                            <div class="top-bar" style="position:relative;">
+                                <div style="text-align:left; margin-bottom:8px;">
+                                    <div style="font-family:Arial,Helvetica,sans-serif; font-size:8pt; font-weight:700; color:#064e3b; margin-bottom:3px; letter-spacing:0.3px;">Nomor Statistik Madrasah</div>
+                                    <div style="display:inline-flex; gap:0; border-collapse:collapse;">
+                                        ${nsmBoxes}
+                                    </div>
+                                </div>
                                 <div class="logo-wrap">
                                     ${logoSrc ? `<img src="${logoSrc}" alt="Logo ${yayasanName}">` : ''}
                                 </div>
@@ -4424,7 +4434,7 @@ ON CONFLICT (id) DO NOTHING;</div>
                                             <td class="m-val">${lembagaLabel}</td>
                                         </tr>
                                         <tr>
-                                            <td class="m-lbl">NPSN Yayasan</td>
+                                            <td class="m-lbl">NPSN Lembaga</td>
                                             <td class="m-sep">:</td>
                                             <td class="m-val">${npsn}</td>
                                         </tr>
@@ -4801,6 +4811,8 @@ ON CONFLICT (id) DO NOTHING;</div>
             u.name = document.getElementById(`unit-name-${idx}`).value.trim();
             u.head = document.getElementById(`unit-head-${idx}`).value.trim();
             u.accreditation = document.getElementById(`unit-accreditation-${idx}`).value.trim();
+            u.npsn = (document.getElementById(`unit-npsn-${idx}`)?.value || '').trim();
+            u.nsm = (document.getElementById(`unit-nsm-${idx}`)?.value || '').trim();
             u.students = Number(document.getElementById(`unit-students-${idx}`).value) || 0;
             u.teachers = Number(document.getElementById(`unit-teachers-${idx}`).value) || 0;
             u.vision = document.getElementById(`unit-vision-${idx}`).value.trim();
