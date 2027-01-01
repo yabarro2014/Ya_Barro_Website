@@ -4277,52 +4277,122 @@ ON CONFLICT (id) DO NOTHING;</div>
         function exportPPDBPDF() {
             const unitFilter = document.getElementById('admin-ppdb-filter')?.value || 'ALL';
             const list = (state.ppdbList || []).filter(p => unitFilter === 'ALL' || p.unit === unitFilter);
-            const unitObj = state.units.find(u => u.code === unitFilter);
+            if (list.length === 0) { showToast('Tidak ada data pendaftar PPDB untuk dicetak.', 'warning'); return; }
             const yayasanName = state.identity?.name || 'YAYASAN YA-BARRO';
-            const kopTitle = unitObj ? unitObj.name : yayasanName;
-            const kopLogo = (unitObj && unitObj.logo) || state.identity?.logo || '';
-            const win = window.open('', '_blank', 'width=820,height=1050');
+            const win = window.open('', '_blank', 'width=840,height=1050');
             if (!win) { showToast('Izinkan popup browser untuk mencetak.', 'warning'); return; }
-            win.document.write(`
-                <!DOCTYPE html><html><head><title>Rekap PPDB - ${unitFilter}</title>
-                <style>
-                    @page { size: A4 portrait; margin: 12mm 12mm; }
-                    * { box-sizing: border-box; }
-                    body { font-family: Arial, Helvetica, sans-serif; padding: 0; margin: 0; color: #0f172a; font-size: 9.5px; }
-                    .kop { display: flex; align-items: center; justify-content: center; gap: 12px; text-align: center; border-bottom: 2.5px solid #065f46; padding-bottom: 8px; margin-bottom: 10px; }
-                    .kop img { height: 48px; width: auto; object-fit: contain; flex-shrink: 0; }
-                    .kop-title { font-size: 15px; font-weight: 700; color: #065f46; text-transform: uppercase; margin: 0; }
-                    .kop-sub { font-size: 10px; color: #475569; margin-top: 2px; }
-                    table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-                    th, td { border: 1px solid #94a3b8; padding: 4px 5px; text-align: left; vertical-align: top; overflow-wrap: anywhere; word-break: break-word; }
-                    th { background: #065f46; color: #fff; font-size: 9px; }
-                    tr { page-break-inside: avoid; break-inside: avoid; }
-                </style></head><body>
-                <div class="kop">
-                    ${kopLogo ? `<img src="${kopLogo}" alt="Logo">` : ''}
-                    <div>
-                        <div class="kop-title">${yayasanName}</div>
-                        ${unitObj ? `<div style="font-size:12px;font-weight:700;color:#064e3b;">${kopTitle}</div>` : ''}
-                        <div class="kop-sub">${state.identity?.address || ''}</div>
-                        <div style="font-size:11px;font-weight:700;margin-top:3px;">REKAPITULASI DATA PPDB ONLINE (${unitFilter})</div>
+            const pagesHTML = list.map((p, idx) => {
+                const unitObj = (state.units || []).find(u => u.code === p.unit) || null;
+                const kopLogo = (unitObj && unitObj.logo) || state.identity?.logo || '';
+                const alamatGabung = [p.address, p.desa, p.kecamatan, p.kabupaten, p.provinsi].filter(Boolean).join(', ') || '-';
+                const ttlGabung = [p.pob, p.dob].filter(Boolean).join(', ') || '-';
+                const jkLabel = p.gender === 'P' ? 'Perempuan' : 'Laki-laki';
+                const photoUrl = p.files?.photo?.dataUrl || '';
+                const pageBreak = idx < list.length - 1 ? 'page-break' : '';
+                return `
+                <div class="formulir-page ${pageBreak}">
+                    <div class="kop">
+                        ${kopLogo ? `<img src="${kopLogo}" alt="Logo">` : ''}
+                        <div class="kop-text">
+                            <div class="kop-title">${yayasanName}</div>
+                            ${unitObj?.name ? `<div style="font-size:12.5px;font-weight:700;color:#064e3b;">${unitObj.name}</div>` : ''}
+                            <div class="kop-sub">${state.identity?.address || '-'} &bull; NPSN: ${state.identity?.npsn || '-'}</div>
+                        </div>
                     </div>
-                </div>
-                <table>
-                    <thead>
-                        <tr>
-                            <th style="width:5%;">No</th>
-                            <th style="width:18%;">No. Reg / NIM</th>
-                            <th style="width:22%;">Nama Lengkap</th>
-                            <th style="width:13%;">Unit / Jalur</th>
-                            <th style="width:13%;">No. HP</th>
-                            <th style="width:14%;">Status</th>
-                            <th style="width:13%;">Catatan</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        ${list.map((p, i) => `<tr><td>${i+1}</td><td><strong>${p.regNo}</strong><br><small>${p.nim || '-'}</small></td><td>${p.name}</td><td>${p.unit} / ${p.path || '-'}</td><td>${p.phone || '-'}</td><td>${p.status}</td><td>${p.notes || '-'}</td></tr>`).join('')}
-                    </tbody>
-                </table>
+                    <div class="doc-title">FORMULIR PENDAFTARAN PESERTA DIDIK BARU (PPDB ONLINE 2027/2028)</div>
+                    <div class="meta-bar">
+                        <div><strong>No. Registrasi:</strong> ${p.regNo}</div>
+                        <div><strong>NIM Otomatis:</strong> ${p.nim || '-'}</div>
+                        <div><strong>Status:</strong> ${p.status || '-'}</div>
+                        <div><strong>Tanggal:</strong> ${p.date || '-'}</div>
+                    </div>
+
+                    <div class="sec">1. Pilihan Pendaftaran &amp; NIM</div>
+                    <div class="top-grid">
+                        <div class="top-left">
+                            <table class="form-tbl">
+                                <tr><td class="lbl">Unit Lembaga</td><td class="val">${unitObj?.name ? `${unitObj.name} (${p.unit})` : p.unit}</td></tr>
+                                <tr><td class="lbl">Jalur Pendaftaran</td><td class="val">${p.path || '-'}</td></tr>
+                                <tr><td class="lbl">Jenis Pendaftaran</td><td class="val">${p.regType || 'Siswa Baru'}</td></tr>
+                                <tr><td class="lbl">Program Asrama</td><td class="val">${p.program || 'Non-Mukim'}</td></tr>
+                                <tr><td class="lbl">NIM Lanjutan</td><td class="val">${p.prevNim || '-'}</td></tr>
+                            </table>
+                        </div>
+                        <div class="foto-box">${photoUrl ? `<img src="${photoUrl}" alt="Pas Foto">` : `Pas Foto<br>3 x 4`}</div>
+                    </div>
+
+                    <div class="sec">2. Identitas Calon Santri / Siswa</div>
+                    <table class="form-tbl">
+                        <tr><td class="lbl">Nama Lengkap</td><td class="val"><strong>${p.name || '-'}</strong></td></tr>
+                        <tr><td class="lbl">Jenis Kelamin</td><td class="val">${jkLabel}</td></tr>
+                        <tr><td class="lbl">NIK (16 Digit)</td><td class="val">${p.nik || '-'}</td></tr>
+                        <tr><td class="lbl">NISN</td><td class="val">${p.nisn || '-'}</td></tr>
+                        <tr><td class="lbl">No. KK (16 Digit)</td><td class="val">${p.kk || '-'}</td></tr>
+                        <tr><td class="lbl">Tempat, Tanggal Lahir</td><td class="val">${ttlGabung}</td></tr>
+                        <tr><td class="lbl">No. WhatsApp / HP</td><td class="val">${p.phone || '-'}</td></tr>
+                        <tr><td class="lbl">Alamat Lengkap</td><td class="val">${alamatGabung}</td></tr>
+                        <tr><td class="lbl">Sekolah Asal</td><td class="val">${p.prevSchool || '-'}</td></tr>
+                    </table>
+
+                    <div class="sec">3. Data Orang Tua / Wali</div>
+                    <table class="form-tbl">
+                        <tr><td class="lbl">Nama Ayah</td><td class="val">${p.fatherName || '-'}</td></tr>
+                        <tr><td class="lbl">NIK Ayah</td><td class="val">${p.fatherNik || '-'}</td></tr>
+                        <tr><td class="lbl">Nama Ibu</td><td class="val">${p.motherName || '-'}</td></tr>
+                        <tr><td class="lbl">NIK Ibu</td><td class="val">${p.motherNik || '-'}</td></tr>
+                        <tr><td class="lbl">Penghasilan Orang Tua</td><td class="val">${p.income || '-'}</td></tr>
+                        <tr><td class="lbl">Nama Wali</td><td class="val">${p.guardianName || '-'}</td></tr>
+                    </table>
+
+                    <div class="sec">4. Catatan Panitia Verifikasi</div>
+                    <table class="form-tbl">
+                        <tr><td class="lbl">Catatan</td><td class="val">${p.notes || '-'}</td></tr>
+                    </table>
+
+                    <div class="ttd-wrap">
+                        <div class="ttd-box">
+                            <div>Panitia PPDB / Verifikator,</div>
+                            <div class="ttd-line">( _______________________ )</div>
+                        </div>
+                        <div class="ttd-box">
+                            <div>${(state.identity?.address || '').split(',')[1]?.trim() || 'Tempat'}, ${new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' })}</div>
+                            <div>Orang Tua / Wali Calon Peserta Didik,</div>
+                            <div class="ttd-line">( ${p.fatherName || p.motherName || '_______________________'} )</div>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+
+            win.document.write(`
+                <!DOCTYPE html><html><head><title>Formulir PPDB Online - ${unitFilter}</title>
+                <style>
+                    @page { size: A4 portrait; margin: 12mm 14mm; }
+                    * { box-sizing: border-box; }
+                    body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; font-size: 11px; margin: 0; padding: 0; line-height: 1.38; }
+                    .formulir-page { width: 100%; }
+                    .page-break { page-break-after: always; break-after: page; }
+                    .kop { display: flex; align-items: center; gap: 12px; border-bottom: 3px solid #065f46; padding-bottom: 8px; margin-bottom: 10px; }
+                    .kop img { height: 54px; width: auto; object-fit: contain; flex-shrink: 0; }
+                    .kop-text { flex: 1; text-align: center; }
+                    .kop-title { font-size: 16px; font-weight: 700; color: #065f46; text-transform: uppercase; margin: 0; }
+                    .kop-sub { font-size: 10.5px; color: #475569; margin-top: 2px; }
+                    .doc-title { text-align: center; font-size: 13px; font-weight: 700; background: #ecfdf5; border: 1.5px solid #065f46; color: #064e3b; padding: 6px 10px; margin-bottom: 10px; border-radius: 4px; }
+                    .meta-bar { display: flex; justify-content: space-between; gap: 10px; font-size: 10.5px; margin-bottom: 10px; padding: 6px 10px; background: #f8fafc; border: 1px solid #cbd5e1; }
+                    .sec { font-weight: 700; font-size: 11px; color: #065f46; background: #f1f5f9; border-left: 4px solid #065f46; padding: 4px 8px; margin: 8px 0 4px 0; page-break-after: avoid; break-after: avoid; }
+                    table.form-tbl { width: 100%; border-collapse: collapse; table-layout: fixed; }
+                    table.form-tbl td { border: 1px solid #cbd5e1; padding: 4px 7px; vertical-align: top; word-wrap: break-word; }
+                    table.form-tbl td.lbl { width: 32%; background: #f8fafc; font-weight: 600; color: #334155; }
+                    table.form-tbl td.val { width: 68%; color: #0f172a; }
+                    .top-grid { display: flex; gap: 10px; align-items: flex-start; }
+                    .top-left { flex: 1; }
+                    .foto-box { width: 88px; height: 114px; border: 1.5px solid #065f46; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 10px; color: #64748b; flex-shrink: 0; overflow: hidden; background: #f8fafc; }
+                    .foto-box img { width: 100%; height: 100%; object-fit: cover; }
+                    .ttd-wrap { display: flex; justify-content: space-between; margin-top: 18px; page-break-inside: avoid; break-inside: avoid; font-size: 11px; }
+                    .ttd-box { width: 45%; text-align: center; }
+                    .ttd-line { margin-top: 56px; font-weight: 700; text-decoration: underline; }
+                    @media print { .no-print { display: none !important; } }
+                </style></head><body>
+                ${pagesHTML}
                 <div class="no-print" style="position:fixed;top:12px;right:12px;z-index:9999;display:flex;gap:8px;background:#022c22;padding:8px 12px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.25);">
 <button onclick="window.print()" style="background:#f59e0b;color:#022c22;border:none;padding:6px 14px;border-radius:6px;font-weight:700;cursor:pointer;">Cetak / Simpan PDF</button>
 <button onclick="window.close()" style="background:#e2e8f0;color:#0f172a;border:none;padding:6px 12px;border-radius:6px;font-weight:600;cursor:pointer;">Tutup</button>
