@@ -222,9 +222,15 @@
         .table-responsive img { max-width: 100%; height: auto; }
         #yb-toast-container {
             position: fixed;
-            bottom: 1.25rem;
-            right: 1.25rem;
+            top: 1.25rem;
+            left: 50%;
+            transform: translateX(-50%);
             z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: max-content;
+            max-width: 92vw;
         }
         .sql-code-box {
             background: #0f172a;
@@ -2294,15 +2300,16 @@
             };
             state.ppdbList.unshift(newEntry);
             saveStateToStorage();
-            const cloudOk = await submitPPDBToCloudDirect(newEntry);
-            if (!cloudOk) {
-                try {
-                    const qKey = 'yabarro_ppdb_pending_queue_v1';
-                    const q = JSON.parse(localStorage.getItem(qKey) || '[]');
-                    q.push(sanitizePPDBListForStorage([newEntry])[0]);
-                    localStorage.setItem(qKey, JSON.stringify(q));
-                } catch {}
-            }
+            submitPPDBToCloudDirect(newEntry).then((cloudOk) => {
+                if (!cloudOk) {
+                    try {
+                        const qKey = 'yabarro_ppdb_pending_queue_v1';
+                        const q = JSON.parse(localStorage.getItem(qKey) || '[]');
+                        q.push(sanitizePPDBListForStorage([newEntry])[0]);
+                        localStorage.setItem(qKey, JSON.stringify(q));
+                    } catch {}
+                }
+            }).catch(() => {});
 
             document.getElementById('ppdb-result-box').innerHTML = `
                 <div class="alert alert-success rounded-3 border-0 shadow-sm mb-0">
