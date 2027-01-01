@@ -3150,22 +3150,22 @@
                             </div>
                             <div class="col-md-3">
                                 <label class="form-label small fw-semibold mb-0">Pilih Lembaga</label>
-                                <select id="cfg-nim-unit" class="form-select form-select-sm" required onchange="if(!this.value){document.getElementById('cfg-nim-year').value='';document.getElementById('cfg-nim-prefix').value='';document.getElementById('cfg-nim-last-seq').value='';return;} const c=state.unitNimConfig[this.value]||{year:'27',prefix:this.value,lastSeq:0}; document.getElementById('cfg-nim-year').value=c.year; document.getElementById('cfg-nim-prefix').value=c.prefix; document.getElementById('cfg-nim-last-seq').value=c.lastSeq;">
+                                <select id="cfg-nim-unit" class="form-select form-select-sm" required onchange="onNimArchiveUnitChange(this.value)">
                                     <option value="" selected>-- Pilih Lembaga --</option>
                                     ${state.units.map(u => `<option value="${u.code}">${u.name} (${u.code})</option>`).join('')}
                                 </select>
                             </div>
                             <div class="col-md-2">
                                 <label class="form-label small fw-semibold mb-0">Tahun (2 digit)</label>
-                                <input type="text" id="cfg-nim-year" class="form-control form-control-sm" maxlength="2" value="${state.unitNimConfig.TK?.year || '27'}" required>
+                                <input type="text" id="cfg-nim-year" class="form-control form-control-sm" maxlength="2" value="" placeholder="Pilih lembaga" required>
                             </div>
                             <div class="col-md-2">
                                 <label class="form-label small fw-semibold mb-0">Kode Prefix</label>
-                                <input type="text" id="cfg-nim-prefix" class="form-control form-control-sm" value="${state.unitNimConfig.TK?.prefix || 'TK'}" required>
+                                <input type="text" id="cfg-nim-prefix" class="form-control form-control-sm" value="" placeholder="Pilih lembaga" required>
                             </div>
                             <div class="col-md-2">
                                 <label class="form-label small fw-semibold mb-0">Urut Terakhir</label>
-                                <input type="number" id="cfg-nim-last-seq" class="form-control form-control-sm" min="0" value="${state.unitNimConfig.TK?.lastSeq || 0}" required>
+                                <input type="number" id="cfg-nim-last-seq" class="form-control form-control-sm" min="0" value="" placeholder="Pilih lembaga" required>
                             </div>
                             <div class="col-md-3">
                                 <button type="submit" class="btn btn-success btn-sm rounded-pill w-100 fw-semibold">Simpan Arsip NIM</button>
