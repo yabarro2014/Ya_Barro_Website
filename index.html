@@ -4011,43 +4011,47 @@ ON CONFLICT (id) DO NOTHING;</div>
                 @media print {
                     html, body { width: 100%; margin: 0 !important; padding: 0 !important; }
                     .no-print { display: none !important; }
-                    .bi-sheet { break-inside: auto; page-break-inside: auto; }
+                    .bi-sheet {
+                        display: block !important;
+                        break-inside: auto;
+                        page-break-inside: auto;
+                    }
+                    .bi-sheet + .bi-sheet {
+                        page-break-before: always !important;
+                        break-before: page !important;
+                    }
                     .bi-page {
                         width: 100% !important;
                         height: auto !important;
-                        min-height: 300mm !important;
+                        min-height: 0 !important;
                         max-height: none !important;
-                        display: flex !important;
-                        flex-direction: column !important;
-                        justify-content: space-between !important;
+                        display: block !important;
                         overflow: visible !important;
                         page-break-inside: avoid !important;
                         break-inside: avoid !important;
+                        padding-bottom: 0 !important;
+                        margin-bottom: 0 !important;
                     }
                     .bi-page-break {
                         page-break-after: always !important;
                         break-after: page !important;
                     }
                     .student-sep {
-                        display: block;
-                        height: 0;
-                        margin: 0;
-                        padding: 0;
-                        page-break-after: always !important;
-                        break-after: page !important;
+                        display: none !important;
                     }
-                    table.induk { font-size: 10.3pt !important; line-height: 1.32 !important; }
-                    table.induk td { padding: 4.5px 6px !important; }
-                    table.induk td.sec-title { padding: 5.5px 8px !important; font-size: 10.8pt !important; margin-top: 4px; }
-                    .header-wrap { margin-bottom: 10px !important; padding-bottom: 8px !important; }
+                    table.induk { font-size: 10.2pt !important; line-height: 1.28 !important; }
+                    table.induk td { padding: 4px 5.5px !important; }
+                    table.induk td.sec-title { padding: 5px 7px !important; font-size: 10.6pt !important; margin-top: 3px; }
+                    .header-wrap { margin-bottom: 8px !important; padding-bottom: 6px !important; }
                     .title-box h2 { font-size: 15pt !important; margin-bottom: 4px !important; }
-                    .foto-box { width: 82px !important; height: 106px !important; }
-                    .bi-footer-note { margin-top: 12px !important; padding-top: 6px !important; font-size: 9.2pt !important; }
+                    .foto-box { width: 80px !important; height: 104px !important; }
+                    .bi-footer-note { margin-top: 10px !important; padding-top: 5px !important; font-size: 9pt !important; }
                     table.induk tr { page-break-inside: avoid; break-inside: avoid; }
                 }
                 * { box-sizing: border-box; }
                 body { font-family: "Times New Roman", Times, serif; font-size: 10.6pt; color: #000; margin: 0 auto; padding: 10mm 12mm 10mm 25mm; width: 100%; max-width: 215mm; line-height: 1.2; }
                 .bi-sheet { width: 100%; }
+                .bi-sheet + .bi-sheet { margin-top: 24px; border-top: 2px dashed #94a3b8; padding-top: 18px; }
                 .bi-page { width: 100%; display: block; padding-bottom: 4px; }
                 .bi-page-break { page-break-after: always; break-after: page; }
                 .header-wrap { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; gap: 12px; border-bottom: 2px solid #000; padding-bottom: 5px; }
@@ -4150,10 +4154,7 @@ ON CONFLICT (id) DO NOTHING;</div>
             if (list.length === 0) { showToast('Tidak ada data Buku Induk untuk dicetak.', 'warning'); return; }
             const win = window.open('', '_blank', 'width=820,height=1050');
             if (!win) { showToast('Izinkan popup browser untuk mencetak.', 'warning'); return; }
-            const pages = list.map((b, i) => `
-                ${buildBukuIndukPagesHTML(b)}
-                ${i < list.length - 1 ? '<div class="bi-page-break"></div>' : ''}
-            `).join('');
+            const pages = list.map((b) => buildBukuIndukPagesHTML(b)).join('');
             win.document.write(`
                 <!DOCTYPE html><html><head><title>Buku Induk Siswa - ${unitFilter}</title>
                 <style>${getBukuIndukPrintCSS()}</style></head><body>
