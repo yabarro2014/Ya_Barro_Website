@@ -3805,198 +3805,692 @@ ON CONFLICT (id) DO NOTHING;</div>
                     <div class="col-12 mt-2"><div class="badge bg-success w-100 text-start py-1 px-2">D. KETERANGAN PENDIDIKAN</div></div>
                     <div class="col-md-4"><label class="form-label small fw-semibold mb-0">18a. Sekolah Asal</label><input type="text" id="bi-form-prevschool" class="form-control form-control-sm" value="${b.prevSchool || ''}"></div>
                     <div class="col-md-4"><label class="form-label small fw-semibold mb-0">18b. Tgl &amp; No. Ijazah</label><input type="text" id="bi-form-prevcert" class="form-control form-control-sm" value="${b.prevCertNo || ''}"></div>
-                    <div class="col-md-4"><label class="form-label small fw-semibold mb-0">19. Lama Belajar</label><input type="text" id="bi-form-prevdur" class="form-control form-control-sm" value="${b.prevDuration || ''}"></div>
-                    <div class="col-md-6"><label class="form-label small fw-semibold mb-0">20. Pindahan Dari (Alasan)</label><input type="text" id="bi-form-transfer" class="form-control form-control-sm" value="${b.transferReason || ''}"></div>
-                    <div class="col-md-6"><label class="form-label small fw-semibold mb-0">Tanggal Diterima</label><input type="date" id="bi-form-datein" class="form-control form-control-sm" value="${b.dateIn || ''}"></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold mb-0">18c. Lama Belajar</label><input type="text" id="bi-form-prevdur" class="form-control form-control-sm" value="${b.prevDuration || ''}"></div>
+                    <div class="col-md-6"><label class="form-label small fw-semibold mb-0">19b. Alasan Pindahan</label><input type="text" id="bi-form-transferreason" class="form-control form-control-sm" value="${b.transferReason || ''}"></div>
+                    <div class="col-md-6"><label class="form-label small fw-semibold mb-0">20b. Tanggal Diterima</label><input type="date" id="bi-form-datein" class="form-control form-control-sm" value="${b.dateIn || ''}"></div>
 
-                    <div class="col-12 mt-2"><div class="badge bg-success w-100 text-start py-1 px-2">E. KETERANGAN ORANG TUA (AYAH &amp; IBU)</div></div>
-                    <div class="col-md-6"><label class="form-label small fw-semibold mb-0">21. Nama Ayah</label><input type="text" id="bi-form-father" class="form-control form-control-sm" value="${b.fatherName || ''}"></div>
-                    <div class="col-md-6"><label class="form-label small fw-semibold mb-0">Nama Ibu</label><input type="text" id="bi-form-mother" class="form-control form-control-sm" value="${b.motherName || ''}"></div>
-                    <div class="col-md-3"><label class="form-label small fw-semibold mb-0">Agama Ayah</label><input type="text" id="bi-form-frel" class="form-control form-control-sm" value="${b.fatherReligion || 'Islam'}"></div>
-                    <div class="col-md-3"><label class="form-label small fw-semibold mb-0">Agama Ibu</label><input type="text" id="bi-form-mrel" class="form-control form-control-sm" value="${b.motherReligion || 'Islam'}"></div>
-                    <div class="col-md-3"><label class="form-label small fw-semibold mb-0">Warga Negara Ayah</label><input type="text" id="bi-form-fcit" class="form-control form-control-sm" value="${b.fatherCitizenship || 'WNI'}"></div>
-                    <div class="col-md-3"><label class="form-label small fw-semibold mb-0">Warga Negara Ibu</label><input type="text" id="bi-form-mcit" class="form-control form-control-sm" value="${b.motherCitizenship || 'WNI'}"></div>
-                    <div class="col-md-3"><label class="form-label small fw-semibold mb-0">Pendidikan Ayah</label><input type="text" id="bi-form-fedu" class="form-control form-control-sm" value="${b.fatherEdu || ''}"></div>
-                    <div class="col-md-3"><label class="form-label small fw-semibold mb-0">Pendidikan Ibu</label><input type="text" id="bi-form-medu" class="form-control form-control-sm" value="${b.motherEdu || ''}"></div>
-                    <div class="col-md-3"><label class="form-label small fw-semibold mb-0">Pekerjaan Ayah</label><input type="text" id="bi-form-fjob" class="form-control form-control-sm" value="${b.fatherJob || ''}"></div>
-                    <div class="col-md-3"><label class="form-label small fw-semibold mb-0">Pekerjaan Ibu</label><input type="text" id="bi-form-mjob" class="form-control form-control-sm" value="${b.motherJob || ''}"></div>
-                    <div class="col-md-3"><label class="form-label small fw-semibold mb-0">Penghasilan Ayah</label><input type="text" id="bi-form-income" class="form-control form-control-sm" value="${b.income || ''}"></div>
-                    <div class="col-md-3"><label class="form-label small fw-semibold mb-0">Penghasilan Ibu</label><input type="text" id="bi-form-mincome" class="form-control form-control-sm" value="${b.motherIncome || ''}"></div>
-                    <div class="col-md-3"><label class="form-label small fw-semibold mb-0">No. HP Ayah</label><input type="text" id="bi-form-fphone" class="form-control form-control-sm" value="${b.fatherPhone || ''}"></div>
-                    <div class="col-md-3"><label class="form-label small fw-semibold mb-0">No. HP Ibu</label><input type="text" id="bi-form-mphone" class="form-control form-control-sm" value="${b.motherPhone || ''}"></div>
+                    <div class="col-12 mt-2"><div class="badge bg-success w-100 text-start py-1 px-2">E. KETERANGAN ORANG TUA KANDUNG</div></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold mb-0">21a. Nama Ayah</label><input type="text" id="bi-form-father" class="form-control form-control-sm" value="${b.fatherName || ''}"></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold mb-0">21d. Pendidikan Ayah</label><input type="text" id="bi-form-fatheredu" class="form-control form-control-sm" value="${b.fatherEdu || ''}"></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold mb-0">21e. Pekerjaan Ayah</label><input type="text" id="bi-form-fatherjob" class="form-control form-control-sm" value="${b.fatherJob || ''}"></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold mb-0">21f. Penghasilan Ayah</label><input type="text" id="bi-form-income" class="form-control form-control-sm" value="${b.income || ''}"></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold mb-0">21h. No. HP Ayah</label><input type="text" id="bi-form-fatherphone" class="form-control form-control-sm" value="${b.fatherPhone || ''}"></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold mb-0">21i. Keadaan Ayah</label><input type="text" id="bi-form-fatherstatus" class="form-control form-control-sm" value="${b.fatherStatus || ''}"></div>
 
-                    <div class="col-12 mt-2"><div class="badge bg-success w-100 text-start py-1 px-2">F. KETERANGAN WALI</div></div>
-                    <div class="col-md-6"><label class="form-label small fw-semibold mb-0">Nama Wali</label><input type="text" id="bi-form-guardian" class="form-control form-control-sm" value="${b.guardianName || ''}"></div>
-                    <div class="col-md-6"><label class="form-label small fw-semibold mb-0">Pekerjaan &amp; Penghasilan Wali</label><input type="text" id="bi-form-gjob" class="form-control form-control-sm" value="${b.guardianJob || ''}"></div>
-                    <div class="col-md-8"><label class="form-label small fw-semibold mb-0">Alamat Wali</label><input type="text" id="bi-form-gaddr" class="form-control form-control-sm" value="${b.guardianAddress || ''}"></div>
-                    <div class="col-md-4"><label class="form-label small fw-semibold mb-0">No. HP Wali</label><input type="text" id="bi-form-gphone" class="form-control form-control-sm" value="${b.guardianPhone || ''}"></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold mb-0">22a. Nama Ibu</label><input type="text" id="bi-form-mother" class="form-control form-control-sm" value="${b.motherName || ''}"></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold mb-0">22d. Pendidikan Ibu</label><input type="text" id="bi-form-motheredu" class="form-control form-control-sm" value="${b.motherEdu || ''}"></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold mb-0">22e. Pekerjaan Ibu</label><input type="text" id="bi-form-motherjob" class="form-control form-control-sm" value="${b.motherJob || ''}"></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold mb-0">22f. Penghasilan Ibu</label><input type="text" id="bi-form-motherincome" class="form-control form-control-sm" value="${b.motherIncome || ''}"></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold mb-0">22h. No. HP Ibu</label><input type="text" id="bi-form-motherphone" class="form-control form-control-sm" value="${b.motherPhone || ''}"></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold mb-0">22i. Keadaan Ibu</label><input type="text" id="bi-form-motherstatus" class="form-control form-control-sm" value="${b.motherStatus || ''}"></div>
 
-                    <div class="col-12 mt-2"><div class="badge bg-success w-100 text-start py-1 px-2">G. KELUAR / TAMAT BELAJAR</div></div>
-                    <div class="col-md-4"><label class="form-label small fw-semibold mb-0">Tanggal Meninggalkan</label><input type="date" id="bi-form-leavedate" class="form-control form-control-sm" value="${b.leaveDate || ''}"></div>
-                    <div class="col-md-8"><label class="form-label small fw-semibold mb-0">Alasan Meninggalkan</label><input type="text" id="bi-form-leavereason" class="form-control form-control-sm" value="${b.leaveReason || ''}"></div>
-                    <div class="col-md-6"><label class="form-label small fw-semibold mb-0">Tgl Tamat / STTB</label><input type="date" id="bi-form-graddate" class="form-control form-control-sm" value="${b.gradDate || ''}"></div>
-                    <div class="col-md-6"><label class="form-label small fw-semibold mb-0">Nomor STTB / Ijazah</label><input type="text" id="bi-form-gradcert" class="form-control form-control-sm" value="${b.gradCertNo || ''}"></div>
+                    <div class="col-12 mt-2"><div class="badge bg-success w-100 text-start py-1 px-2">F. KETERANGAN TENTANG WALI</div></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold mb-0">23a. Nama Wali</label><input type="text" id="bi-form-guardian" class="form-control form-control-sm" value="${b.guardianName || ''}"></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold mb-0">23e. Pekerjaan Wali</label><input type="text" id="bi-form-guardianjob" class="form-control form-control-sm" value="${b.guardianJob || ''}"></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold mb-0">23h. No. HP Wali</label><input type="text" id="bi-form-guardianphone" class="form-control form-control-sm" value="${b.guardianPhone || ''}"></div>
 
-                    <div class="col-12 mt-3"><button type="submit" class="btn btn-success btn-sm rounded-pill px-4 fw-bold">Simpan Lembar Buku Induk</button></div>
+                    <div class="col-12 mt-2"><div class="badge bg-success w-100 text-start py-1 px-2">G. KETERANGAN PERKEMBANGAN PESERTA DIDIK</div></div>
+                    <div class="col-md-3"><label class="form-label small fw-semibold mb-0">24a. Tgl Meninggalkan</label><input type="date" id="bi-form-leavedate" class="form-control form-control-sm" value="${b.leaveDate || ''}"></div>
+                    <div class="col-md-3"><label class="form-label small fw-semibold mb-0">24b. Alasan</label><input type="text" id="bi-form-leavereason" class="form-control form-control-sm" value="${b.leaveReason || ''}"></div>
+                    <div class="col-md-3"><label class="form-label small fw-semibold mb-0">25a. Tgl Akhir Pend.</label><input type="date" id="bi-form-graddate" class="form-control form-control-sm" value="${b.gradDate || ''}"></div>
+                    <div class="col-md-3"><label class="form-label small fw-semibold mb-0">25b. Nomor Ijazah</label><input type="text" id="bi-form-gradcert" class="form-control form-control-sm" value="${b.gradCertNo || ''}"></div>
+
+                    <div class="col-12 mt-3 d-flex justify-content-end gap-2 sticky-bottom bg-white py-2 border-top">
+                        <button type="button" class="btn btn-light btn-sm rounded-pill px-3" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-success btn-sm rounded-pill px-4 fw-semibold">
+                            <i class="bi bi-save me-1"></i> ${isEdit ? 'Simpan Perubahan' : 'Simpan ke Buku Induk'}
+                        </button>
+                    </div>
                 </form>
             `;
             bootstrap.Modal.getOrCreateInstance(document.getElementById('ppdbDetailModal')).show();
         }
 
-        async function saveBukuIndukForm(e, idx) {
+        function saveBukuIndukForm(e, idx = -1) {
             e.preventDefault();
-            let photoDataUrl = idx >= 0 ? (state.bukuInduk[idx]?.photoDataUrl || '') : '';
-            const photoFile = document.getElementById('bi-form-photo')?.files?.[0];
-            if (photoFile) {
-                photoDataUrl = await compressImageFile(photoFile, 450, 0.78);
-            }
-            const entry = {
-                regNo: idx >= 0 ? (state.bukuInduk[idx].regNo || '') : `MANUAL-${Date.now()}`,
-                nim: document.getElementById('bi-form-nim').value.trim(),
-                nisn: document.getElementById('bi-form-nisn').value.trim(),
-                unit: document.getElementById('bi-form-unit').value,
-                path: idx >= 0 ? (state.bukuInduk[idx].path || 'Reguler') : 'Reguler',
-                statusSiswa: document.getElementById('bi-form-status').value,
-                photoDataUrl,
-                name: document.getElementById('bi-form-name').value.trim(),
-                nickname: document.getElementById('bi-form-nickname').value.trim(),
-                gender: document.getElementById('bi-form-gender').value,
-                pob: document.getElementById('bi-form-pob').value.trim(),
-                dob: document.getElementById('bi-form-dob').value,
-                religion: document.getElementById('bi-form-religion').value.trim(),
-                citizenship: document.getElementById('bi-form-citizenship').value.trim(),
-                childOrder: document.getElementById('bi-form-childorder').value.trim(),
-                siblingsCount: document.getElementById('bi-form-siblings').value.trim(),
-                stepSiblings: document.getElementById('bi-form-stepsiblings').value.trim(),
-                orphanStatus: document.getElementById('bi-form-orphan').value.trim(),
-                nik: document.getElementById('bi-form-nik').value.trim(),
-                address: document.getElementById('bi-form-address').value.trim(),
-                rtrw: document.getElementById('bi-form-rtrw').value.trim(),
-                postalCode: document.getElementById('bi-form-postal').value.trim(),
-                desa: document.getElementById('bi-form-desa').value.trim(),
-                kecamatan: document.getElementById('bi-form-kecamatan').value.trim(),
-                kabupaten: document.getElementById('bi-form-kabupaten').value.trim(),
-                provinsi: document.getElementById('bi-form-provinsi').value.trim(),
-                phone: document.getElementById('bi-form-phone').value.trim(),
-                livingWith: document.getElementById('bi-form-livingwith').value.trim(),
-                distanceToSchool: document.getElementById('bi-form-distance').value.trim(),
-                bloodType: document.getElementById('bi-form-blood').value.trim(),
-                pastIllness: document.getElementById('bi-form-illness').value.trim(),
-                physicalCondition: document.getElementById('bi-form-physical').value.trim(),
-                height: document.getElementById('bi-form-height').value.trim(),
-                weight: document.getElementById('bi-form-weight').value.trim(),
-                prevSchool: document.getElementById('bi-form-prevschool').value.trim(),
-                prevCertNo: document.getElementById('bi-form-prevcert').value.trim(),
-                prevDuration: document.getElementById('bi-form-prevdur').value.trim(),
-                transferReason: document.getElementById('bi-form-transfer').value.trim(),
-                dateIn: document.getElementById('bi-form-datein').value,
-                fatherName: document.getElementById('bi-form-father').value.trim(),
-                motherName: document.getElementById('bi-form-mother').value.trim(),
-                fatherReligion: document.getElementById('bi-form-frel').value.trim(),
-                motherReligion: document.getElementById('bi-form-mrel').value.trim(),
-                fatherCitizenship: document.getElementById('bi-form-fcit').value.trim(),
-                motherCitizenship: document.getElementById('bi-form-mcit').value.trim(),
-                fatherEdu: document.getElementById('bi-form-fedu').value.trim(),
-                motherEdu: document.getElementById('bi-form-medu').value.trim(),
-                fatherJob: document.getElementById('bi-form-fjob').value.trim(),
-                motherJob: document.getElementById('bi-form-mjob').value.trim(),
-                income: document.getElementById('bi-form-income').value.trim(),
-                motherIncome: document.getElementById('bi-form-mincome').value.trim(),
-                fatherPhone: document.getElementById('bi-form-fphone').value.trim(),
-                motherPhone: document.getElementById('bi-form-mphone').value.trim(),
-                guardianName: document.getElementById('bi-form-guardian').value.trim(),
-                guardianJob: document.getElementById('bi-form-gjob').value.trim(),
-                guardianAddress: document.getElementById('bi-form-gaddr').value.trim(),
-                guardianPhone: document.getElementById('bi-form-gphone').value.trim(),
-                leaveDate: document.getElementById('bi-form-leavedate').value,
-                leaveReason: document.getElementById('bi-form-leavereason').value.trim(),
-                gradDate: document.getElementById('bi-form-graddate').value,
-                gradCertNo: document.getElementById('bi-form-gradcert').value.trim()
-            };
             if (!Array.isArray(state.bukuInduk)) state.bukuInduk = [];
-            if (idx >= 0) state.bukuInduk[idx] = { ...state.bukuInduk[idx], ...entry };
-            else state.bukuInduk.unshift(entry);
-            saveStateToStorage();
-            bootstrap.Modal.getInstance(document.getElementById('ppdbDetailModal'))?.hide();
-            filterBukuInduk();
-            showToast('Lembar Buku Induk berhasil disimpan!');
+            const photoInput = document.getElementById('bi-form-photo');
+            const finishSave = (newPhotoUrl) => {
+                const existingPhoto = (idx >= 0 && state.bukuInduk[idx]) ? (state.bukuInduk[idx].photoDataUrl || state.bukuInduk[idx].files?.photo?.dataUrl || '') : '';
+                const record = {
+                    nim: document.getElementById('bi-form-nim').value.trim(),
+                    nisn: document.getElementById('bi-form-nisn').value.trim(),
+                    unit: document.getElementById('bi-form-unit').value,
+                    statusSiswa: document.getElementById('bi-form-status').value,
+                    name: document.getElementById('bi-form-name').value.trim(),
+                    nickname: document.getElementById('bi-form-nickname').value.trim(),
+                    gender: document.getElementById('bi-form-gender').value,
+                    pob: document.getElementById('bi-form-pob').value.trim(),
+                    dob: document.getElementById('bi-form-dob').value,
+                    religion: document.getElementById('bi-form-religion').value.trim(),
+                    citizenship: document.getElementById('bi-form-citizenship').value.trim(),
+                    childOrder: document.getElementById('bi-form-childorder').value.trim(),
+                    siblingsCount: document.getElementById('bi-form-siblings').value.trim(),
+                    stepSiblings: document.getElementById('bi-form-stepsiblings').value.trim(),
+                    orphanStatus: document.getElementById('bi-form-orphan').value.trim(),
+                    nik: document.getElementById('bi-form-nik').value.trim(),
+                    address: document.getElementById('bi-form-address').value.trim(),
+                    rtrw: document.getElementById('bi-form-rtrw').value.trim(),
+                    postalCode: document.getElementById('bi-form-postal').value.trim(),
+                    desa: document.getElementById('bi-form-desa').value.trim(),
+                    kecamatan: document.getElementById('bi-form-kecamatan').value.trim(),
+                    kabupaten: document.getElementById('bi-form-kabupaten').value.trim(),
+                    provinsi: document.getElementById('bi-form-provinsi').value.trim(),
+                    phone: document.getElementById('bi-form-phone').value.trim(),
+                    livingWith: document.getElementById('bi-form-livingwith').value.trim(),
+                    distanceToSchool: document.getElementById('bi-form-distance').value.trim(),
+                    bloodType: document.getElementById('bi-form-blood').value.trim(),
+                    pastIllness: document.getElementById('bi-form-illness').value.trim(),
+                    physicalCondition: document.getElementById('bi-form-physical').value.trim(),
+                    height: document.getElementById('bi-form-height').value.trim(),
+                    weight: document.getElementById('bi-form-weight').value.trim(),
+                    prevSchool: document.getElementById('bi-form-prevschool').value.trim(),
+                    prevCertNo: document.getElementById('bi-form-prevcert').value.trim(),
+                    prevDuration: document.getElementById('bi-form-prevdur').value.trim(),
+                    transferReason: document.getElementById('bi-form-transferreason').value.trim(),
+                    dateIn: document.getElementById('bi-form-datein').value,
+                    fatherName: document.getElementById('bi-form-father').value.trim(),
+                    fatherEdu: document.getElementById('bi-form-fatheredu').value.trim(),
+                    fatherJob: document.getElementById('bi-form-fatherjob').value.trim(),
+                    income: document.getElementById('bi-form-income').value.trim(),
+                    fatherPhone: document.getElementById('bi-form-fatherphone').value.trim(),
+                    fatherStatus: document.getElementById('bi-form-fatherstatus').value.trim(),
+                    motherName: document.getElementById('bi-form-mother').value.trim(),
+                    motherEdu: document.getElementById('bi-form-motheredu').value.trim(),
+                    motherJob: document.getElementById('bi-form-motherjob').value.trim(),
+                    motherIncome: document.getElementById('bi-form-motherincome').value.trim(),
+                    motherPhone: document.getElementById('bi-form-motherphone').value.trim(),
+                    motherStatus: document.getElementById('bi-form-motherstatus').value.trim(),
+                    guardianName: document.getElementById('bi-form-guardian').value.trim(),
+                    guardianJob: document.getElementById('bi-form-guardianjob').value.trim(),
+                    guardianPhone: document.getElementById('bi-form-guardianphone').value.trim(),
+                    leaveDate: document.getElementById('bi-form-leavedate').value,
+                    leaveReason: document.getElementById('bi-form-leavereason').value.trim(),
+                    gradDate: document.getElementById('bi-form-graddate').value,
+                    gradCertNo: document.getElementById('bi-form-gradcert').value.trim(),
+                    photoDataUrl: newPhotoUrl || existingPhoto
+                };
+                if (idx >= 0 && state.bukuInduk[idx]) {
+                    state.bukuInduk[idx] = { ...state.bukuInduk[idx], ...record };
+                    showToast(`Data Buku Induk ${record.name} berhasil diperbarui!`);
+                } else {
+                    state.bukuInduk.unshift(record);
+                    showToast(`Siswa ${record.name} berhasil ditambahkan ke Buku Induk!`);
+                }
+                saveStateToStorage();
+                filterBukuInduk();
+                const modalEl = document.getElementById('ppdbDetailModal');
+                const inst = bootstrap.Modal.getInstance(modalEl);
+                if (inst) inst.hide();
+            };
+
+            if (photoInput && photoInput.files && photoInput.files[0]) {
+                compressImageFile(photoInput.files[0], 320, 0.78).then(finishSave);
+            } else {
+                finishSave(null);
+            }
         }
 
-        function buildBukuIndukCoverHTML(unitObj, yayasanName, logoUrl) {
-            const unitName = unitObj?.name || 'SEMUA UNIT LEMBAGA';
-            const unitCode = unitObj?.code || 'YAYASAN';
-            const npsn = unitObj?.npsn || state.identity?.npsn || '-';
-            const nsm = unitObj?.nsm || '-';
-            const akreditasi = unitObj?.accreditation || state.identity?.accreditation || '-';
-            const address = state.identity?.address || '-';
-            const head = unitObj?.head || '-';
+        function buildBukuIndukPagesHTML(b) {
+            const val = (v) => (v !== undefined && v !== null && String(v).trim() !== '') ? String(v) : '&nbsp;';
+            const jk = b.gender === 'P' ? 'Perempuan' : (b.gender === 'L' ? 'Laki-laki' : '&nbsp;');
+            const isPindahan = b.regType === 'Pindahan';
+            const photoUrl = b.photoDataUrl || b.files?.photo?.dataUrl || '';
+            const namaSiswa = val(b.name);
+            const nisSiswa = val(b.nim);
+
             return `
-                <div class="cover-page">
-                    <div class="cover-frame">
-                        <div class="cover-top-badge">ARSIP RESMI LEMBAGA PENDIDIKAN</div>
-                        <div class="cover-logo-wrap">
-                            ${logoUrl ? `<img src="${logoUrl}" alt="Logo">` : `<div class="cover-logo-fallback">${unitCode}</div>`}
-                            <br>
+                <div class="bi-sheet">
+                    <!-- LEMBAR 1 (HALAMAN 1) -->
+                    <div class="bi-page bi-page-break">
+                        <div class="header-wrap">
+                            <div class="title-box">
+                                <h2>LEMBAR BUKU INDUK REGISTER</h2>
+                                <table class="meta-tbl">
+                                    <tr><td>NIS</td><td>:</td><td><strong>${nisSiswa}</strong></td></tr>
+                                    <tr><td>NISN</td><td>:</td><td>${val(b.nisn)}</td></tr>
+                                </table>
+                            </div>
+                            <div class="foto-box">
+                                ${photoUrl ? `<img src="${photoUrl}" alt="Pas Foto">` : `Pas Foto<br>3 x 4`}
+                            </div>
                         </div>
-                        <div class="cover-yayasan">${yayasanName}</div>
-                        <div class="cover-unit">${unitName}</div>
-                        <div class="cover-divider"></div>
-                        <div class="cover-main-title">BUKU INDUK<br>PESERTA DIDIK / SANTRI</div>
-                        <div class="cover-sub-title">REGISTER INDUK SISWA TERPADU</div>
 
-                        <table class="cover-meta">
-                            <tr><td class="c-lbl">Kode Unit</td><td class="c-val">: ${unitCode}</td></tr>
-                            <tr><td class="c-lbl">NPSN</td><td class="c-val">: ${npsn}</td></tr>
-                            <tr><td class="c-lbl">NSM</td><td class="c-val">: ${nsm}</td></tr>
-                            <tr><td class="c-lbl">Akreditasi</td><td class="c-val">: ${akreditasi}</td></tr>
-                            <tr><td class="c-lbl">Kepala / Pengasuh</td><td class="c-val">: ${head}</td></tr>
-                            <tr><td class="c-lbl">Alamat</td><td class="c-val">: ${address}</td></tr>
+                        <table class="induk"><colgroup><col style="width:32px;"><col style="width:26px;"><col style="width:215px;"><col style="width:16px;"><col style="width:auto;"></colgroup>
+                            <tr><td colspan="5" class="sec-title">A. KETERANGAN PESERTA DIDIK</td></tr>
+                            <tr><td class="num">1</td><td class="sub">a.</td><td class="label">Nama Lengkap</td><td class="colon">:</td><td class="val"><strong>${namaSiswa}</strong></td></tr>
+                            <tr><td></td><td class="sub">b.</td><td class="label">Nama Panggilan</td><td class="colon">:</td><td class="val">${val(b.nickname)}</td></tr>
+                            <tr><td class="num">2</td><td colspan="2" class="label">Jenis Kelamin</td><td class="colon">:</td><td class="val">${jk}</td></tr>
+                            <tr><td class="num">3</td><td class="sub">a.</td><td class="label">Tempat Lahir</td><td class="colon">:</td><td class="val">${val(b.pob)}</td></tr>
+                            <tr><td></td><td class="sub">b.</td><td class="label">Tanggal Lahir</td><td class="colon">:</td><td class="val">${val(b.dob)}</td></tr>
+                            <tr><td class="num">4</td><td colspan="2" class="label">Agama</td><td class="colon">:</td><td class="val">${val(b.religion)}</td></tr>
+                            <tr><td class="num">5</td><td colspan="2" class="label">Kewarganegaraan</td><td class="colon">:</td><td class="val">${val(b.citizenship)}</td></tr>
+                            <tr><td class="num">6</td><td colspan="2" class="label">Anak ke</td><td class="colon">:</td><td class="val">${val(b.childOrder)}</td></tr>
+                            <tr><td class="num">7</td><td colspan="2" class="label">Jumlah Saudara Kandung</td><td class="colon">:</td><td class="val">${val(b.siblingsCount)}</td></tr>
+                            <tr><td class="num">8</td><td colspan="2" class="label">Jumlah Saudara Tiri</td><td class="colon">:</td><td class="val">${val(b.stepSiblings)}</td></tr>
+                            <tr><td class="num">9</td><td colspan="2" class="label">Anak Yatim / Yatim Piatu</td><td class="colon">:</td><td class="val">${val(b.orphanStatus)}</td></tr>
+
+                            <tr><td colspan="5" class="sec-title">B. KETERANGAN TEMPAT TINGGAL</td></tr>
+                            <tr><td class="num">10</td><td colspan="2" class="label">Alamat</td><td class="colon">:</td><td></td></tr>
+                            <tr><td></td><td class="sub"></td><td class="label">Jalan</td><td class="colon">:</td><td class="val">${val(b.address)}</td></tr>
+                            <tr><td></td><td class="sub"></td><td class="label">Desa / Kelurahan</td><td class="colon">:</td><td class="val">${val(b.desa)}</td></tr>
+                            <tr><td></td><td class="sub"></td><td class="label">Kecamatan</td><td class="colon">:</td><td class="val">${val(b.kecamatan)}</td></tr>
+                            <tr><td></td><td class="sub"></td><td class="label">Kabupaten / Kota</td><td class="colon">:</td><td class="val">${val(b.kabupaten)}</td></tr>
+                            <tr><td></td><td class="sub"></td><td class="label">Provinsi</td><td class="colon">:</td><td class="val">${val(b.provinsi)}</td></tr>
+                            <tr><td></td><td class="sub"></td><td class="label">Nomor Telepon</td><td class="colon">:</td><td class="val">${val(b.phone)}</td></tr>
+                            <tr><td class="num">11</td><td colspan="2" class="label">Tinggal bersama</td><td class="colon">:</td><td class="val">${val(b.livingWith)}</td></tr>
+                            <tr><td class="num">12</td><td colspan="2" class="label">Jarak ke sekolah</td><td class="colon">:</td><td class="val">${val(b.distanceToSchool)}</td></tr>
+
+                            <tr><td colspan="5" class="sec-title">C. KETERANGAN KESEHATAN</td></tr>
+                            <tr><td class="num">14</td><td colspan="2" class="label">Golongan darah</td><td class="colon">:</td><td class="val">${val(b.bloodType)}</td></tr>
+                            <tr><td class="num">15</td><td colspan="2" class="label">Penyakit yang pernah diderita</td><td class="colon">:</td><td class="val">${val(b.pastIllness)}</td></tr>
+                            <tr><td class="num">16</td><td colspan="2" class="label">Kelainan jasmani</td><td class="colon">:</td><td class="val">${val(b.physicalCondition)}</td></tr>
+                            <tr><td class="num">17</td><td class="sub">a.</td><td class="label">Tinggi badan</td><td class="colon">:</td><td class="val">${val(b.height)}</td></tr>
+                            <tr><td></td><td class="sub">b.</td><td class="label">Berat badan</td><td class="colon">:</td><td class="val">${val(b.weight)}</td></tr>
+                            <tr><td colspan="5" class="sec-title">D. KETERANGAN PENDIDIKAN</td></tr>
+                            <tr><td class="num">18</td><td colspan="2" class="label">Pendidikan sebelumnya</td><td class="colon">:</td><td></td></tr>
+                            <tr><td></td><td class="sub">a.</td><td class="label">Lulusan dari</td><td class="colon">:</td><td class="val">${val(b.prevSchool)}</td></tr>
+                            <tr><td></td><td class="sub">b.</td><td class="label">Tanggal &amp; Nomor Ijazah</td><td class="colon">:</td><td class="val">${val(b.prevCertNo)}</td></tr>
+                            <tr><td></td><td class="sub">c.</td><td class="label">Lama belajar</td><td class="colon">:</td><td class="val">${val(b.prevDuration)}</td></tr>
+                            <tr><td class="num">19</td><td colspan="2" class="label">Pindahan</td><td class="colon">:</td><td></td></tr>
+                            <tr><td></td><td class="sub">a.</td><td class="label">Dari sekolah</td><td class="colon">:</td><td class="val">${isPindahan ? val(b.prevSchool) : '&nbsp;'}</td></tr>
+                            <tr><td></td><td class="sub">b.</td><td class="label">Alasan</td><td class="colon">:</td><td class="val">${val(b.transferReason)}</td></tr>
+                            <tr><td class="num">20</td><td colspan="2" class="label">Diterima di sekolah ini</td><td class="colon">:</td><td></td></tr>
+                            <tr><td></td><td class="sub">a.</td><td class="label">Di kelas</td><td class="colon">:</td><td class="val">${val(b.unit)}</td></tr>
+                            <tr><td></td><td class="sub">b.</td><td class="label">Pada tanggal</td><td class="colon">:</td><td class="val">${val(b.dateIn)}</td></tr>
                         </table>
+                        <div class="bi-footer-note">
+                            <span>Lembar 1 dari 2 &mdash; ${namaSiswa}</span>
+                            <span>NIS: ${nisSiswa}</span>
+                        </div>
+                    </div>
 
-                        <div class="cover-footer">
-                            Dicetak pada: ${new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' })}
+                    <!-- LEMBAR 2 (HALAMAN 2) -->
+                    <div class="bi-page">
+                        <div class="bi-page2-head">
+                            <div><strong>LANJUTAN BUKU INDUK REGISTER</strong> &mdash; ${namaSiswa}</div>
+                            <div>NIS: <strong>${nisSiswa}</strong> &bull; NISN: ${val(b.nisn)}</div>
+                        </div>
+                        <table class="induk"><colgroup><col style="width:32px;"><col style="width:26px;"><col style="width:215px;"><col style="width:16px;"><col style="width:auto;"></colgroup>
+                            <tr><td colspan="5" class="sec-title">E. KETERANGAN ORANG TUA KANDUNG</td></tr>
+                            <tr><td class="num">21</td><td colspan="2" class="label">Ayah Kandung</td><td class="colon">:</td><td></td></tr>
+                            <tr><td></td><td class="sub">a.</td><td class="label">Nama</td><td class="colon">:</td><td class="val">${val(b.fatherName)}</td></tr>
+                            <tr><td></td><td class="sub">b.</td><td class="label">Agama</td><td class="colon">:</td><td class="val">${val(b.fatherReligion)}</td></tr>
+                            <tr><td></td><td class="sub">c.</td><td class="label">Kewarganegaraan</td><td class="colon">:</td><td class="val">${val(b.fatherCitizenship)}</td></tr>
+                            <tr><td></td><td class="sub">d.</td><td class="label">Pendidikan</td><td class="colon">:</td><td class="val">${val(b.fatherEdu)}</td></tr>
+                            <tr><td></td><td class="sub">e.</td><td class="label">Pekerjaan</td><td class="colon">:</td><td class="val">${val(b.fatherJob)}</td></tr>
+                            <tr><td></td><td class="sub">f.</td><td class="label">Penghasilan per bulan</td><td class="colon">:</td><td class="val">${val(b.income)}</td></tr>
+                            <tr><td></td><td class="sub">g.</td><td class="label">Alamat rumah</td><td class="colon">:</td><td class="val">${val(b.address)}</td></tr>
+                            <tr><td></td><td class="sub">h.</td><td class="label">Nomor telepon</td><td class="colon">:</td><td class="val">${val(b.fatherPhone)}</td></tr>
+                            <tr><td></td><td class="sub">i.</td><td class="label">Masih hidup / Meninggal dunia</td><td class="colon">:</td><td class="val">${val(b.fatherStatus)}</td></tr>
+
+                            <tr><td class="num">22</td><td colspan="2" class="label">Ibu Kandung</td><td class="colon">:</td><td></td></tr>
+                            <tr><td></td><td class="sub">a.</td><td class="label">Nama</td><td class="colon">:</td><td class="val">${val(b.motherName)}</td></tr>
+                            <tr><td></td><td class="sub">b.</td><td class="label">Agama</td><td class="colon">:</td><td class="val">${val(b.motherReligion)}</td></tr>
+                            <tr><td></td><td class="sub">c.</td><td class="label">Kewarganegaraan</td><td class="colon">:</td><td class="val">${val(b.motherCitizenship)}</td></tr>
+                            <tr><td></td><td class="sub">d.</td><td class="label">Pendidikan</td><td class="colon">:</td><td class="val">${val(b.motherEdu)}</td></tr>
+                            <tr><td></td><td class="sub">e.</td><td class="label">Pekerjaan</td><td class="colon">:</td><td class="val">${val(b.motherJob)}</td></tr>
+                            <tr><td></td><td class="sub">f.</td><td class="label">Penghasilan per bulan</td><td class="colon">:</td><td class="val">${val(b.motherIncome)}</td></tr>
+                            <tr><td></td><td class="sub">g.</td><td class="label">Alamat rumah</td><td class="colon">:</td><td class="val">${val(b.address)}</td></tr>
+                            <tr><td></td><td class="sub">h.</td><td class="label">Nomor telepon</td><td class="colon">:</td><td class="val">${val(b.motherPhone)}</td></tr>
+                            <tr><td></td><td class="sub">i.</td><td class="label">Masih hidup / Meninggal dunia</td><td class="colon">:</td><td class="val">${val(b.motherStatus)}</td></tr>
+
+                            <tr><td colspan="5" class="sec-title">F. KETERANGAN TENTANG WALI</td></tr>
+                            <tr><td class="num">23</td><td class="sub">a.</td><td class="label">Nama</td><td class="colon">:</td><td class="val">${val(b.guardianName)}</td></tr>
+                            <tr><td></td><td class="sub">b.</td><td class="label">Agama</td><td class="colon">:</td><td class="val">${val(b.guardianReligion)}</td></tr>
+                            <tr><td></td><td class="sub">c.</td><td class="label">Kewarganegaraan</td><td class="colon">:</td><td class="val">${val(b.guardianCitizenship)}</td></tr>
+                            <tr><td></td><td class="sub">d.</td><td class="label">Pendidikan</td><td class="colon">:</td><td class="val">${val(b.guardianEdu)}</td></tr>
+                            <tr><td></td><td class="sub">e.</td><td class="label">Pekerjaan</td><td class="colon">:</td><td class="val">${val(b.guardianJob)}</td></tr>
+                            <tr><td></td><td class="sub">f.</td><td class="label">Penghasilan per bulan</td><td class="colon">:</td><td class="val">${val(b.guardianIncome)}</td></tr>
+                            <tr><td></td><td class="sub">g.</td><td class="label">Alamat rumah</td><td class="colon">:</td><td class="val">${val(b.guardianAddress)}</td></tr>
+                            <tr><td></td><td class="sub">h.</td><td class="label">Nomor telepon</td><td class="colon">:</td><td class="val">${val(b.guardianPhone)}</td></tr>
+
+                            <tr><td colspan="5" class="sec-title">G. KETERANGAN PERKEMBANGAN PESERTA DIDIK</td></tr>
+                            <tr><td class="num">24</td><td colspan="2" class="label">Meninggalkan sekolah ini</td><td class="colon">:</td><td></td></tr>
+                            <tr><td></td><td class="sub">a.</td><td class="label">Tanggal</td><td class="colon">:</td><td class="val">${val(b.leaveDate)}</td></tr>
+                            <tr><td></td><td class="sub">b.</td><td class="label">Alasan</td><td class="colon">:</td><td class="val">${val(b.leaveReason)}</td></tr>
+                            <tr><td class="num">25</td><td colspan="2" class="label">Akhir pendidikan</td><td class="colon">:</td><td></td></tr>
+                            <tr><td></td><td class="sub">a.</td><td class="label">Tanggal</td><td class="colon">:</td><td class="val">${val(b.gradDate)}</td></tr>
+                            <tr><td></td><td class="sub">b.</td><td class="label">Nomor Ijazah / STTB</td><td class="colon">:</td><td class="val">${val(b.gradCertNo)}</td></tr>
+                        </table>
+                        <div class="bi-footer-note">
+                            <span>Lembar 2 dari 2 &mdash; ${namaSiswa}</span>
+                            <span>NIS: ${nisSiswa}</span>
                         </div>
                     </div>
                 </div>
             `;
         }
 
-        function getBukuIndukCoverCSS() {
+        function getBukuIndukPrintCSS() {
             return `
-                .cover-page { page-break-after: always; break-after: page; display: flex; align-items: stretch; justify-content: center; min-height: 268mm; padding: 2mm; }
-                .cover-frame { width: 100%; min-height: 264mm; border: 4px double #065f46; border-radius: 10px; padding: 10mm 11mm; text-align: center; display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%); }
-                .cover-top-badge { display: inline-block; margin: 0 auto 4mm auto; padding: 5px 14px; border-radius: 999px; background: #065f46; color: #fef3c7; font-size: 10px; font-weight: 700; letter-spacing: 1.5px; }
-                .cover-logo-wrap { margin: 4mm auto; }
-                .cover-logo-wrap img { height: 124px; width: auto; object-fit: contain; margin-bottom: 10mm; display: block; margin-left: auto; margin-right: auto; }
-                .cover-logo-fallback { width: 108px; height: 108px; line-height: 108px; border-radius: 50%; background: #065f46; color: #fbbf24; font-weight: 700; font-size: 24px; margin: 0 auto 10mm auto; }
-                .cover-yayasan { font-size: 16px; font-weight: 700; color: #064e3b; text-transform: uppercase; letter-spacing: 1px; }
-                .cover-unit { font-size: 13.5px; font-weight: 700; color: #047857; text-transform: uppercase; margin-top: 2px; }
-                .cover-divider { width: 110px; height: 3px; background: #f59e0b; margin: 6mm auto; border-radius: 2px; }
-                .cover-main-title { font-size: 26px; font-weight: 800; color: #022c22; line-height: 1.25; letter-spacing: 1px; margin: 3mm 0; }
-                .cover-sub-title { font-size: 12px; font-weight: 700; color: #b45309; letter-spacing: 2px; margin-bottom: 6mm; }
-                .cover-meta { width: 92%; margin: 4mm auto; border-collapse: collapse; text-align: left; font-size: 12px; background: #ffffff; border: 1px solid #cbd5e1; }
-                .cover-meta td { padding: 9px 12px; border-bottom: 1px solid #e2e8f0; }
-                .cover-meta td.c-lbl { width: 34%; font-weight: 700; color: #065f46; }
-                .cover-footer { font-size: 10.5px; color: #475569; border-top: 1px dashed #94a3b8; padding-top: 5mm; margin-top: 8mm; }
+                @page { size: 215mm 330mm portrait; margin: 8mm 12mm 8mm 30mm; }
+                @media print {
+                    html, body { width: 100%; margin: 0 !important; padding: 0 !important; }
+                    .no-print { display: none !important; }
+                    .bi-sheet {
+                        display: block !important;
+                        break-inside: auto;
+                        page-break-inside: auto;
+                    }
+                    .bi-sheet + .bi-sheet {
+                        page-break-before: always !important;
+                        break-before: page !important;
+                    }
+                    .bi-page {
+                        width: 100% !important;
+                        height: auto !important;
+                        min-height: 0 !important;
+                        max-height: none !important;
+                        display: block !important;
+                        overflow: visible !important;
+                        page-break-inside: avoid !important;
+                        break-inside: avoid !important;
+                        padding-bottom: 0 !important;
+                        margin-bottom: 0 !important;
+                    }
+                    .bi-page-break {
+                        page-break-after: always !important;
+                        break-after: page !important;
+                    }
+                    .student-sep {
+                        display: none !important;
+                    }
+                    table.induk { font-size: 9.5pt !important; line-height: 1.15 !important; }
+                    .bi-page2-head { font-size: 10.2pt !important; padding-bottom: 3px !important; margin-bottom: 5px !important; }
+                    table.induk td { padding: 2.5px 4px !important; }
+                    table.induk td.sec-title { padding: 3.5px 6px !important; font-size: 10pt !important; margin-top: 2px; }
+                    .header-wrap { margin-bottom: 6px !important; padding-bottom: 4px !important; }
+                    .title-box h2 { font-size: 14pt !important; margin-bottom: 3px !important; }
+                    .foto-box { width: 76px !important; height: 98px !important; }
+                    .bi-footer-note { margin-top: 6px !important; padding-top: 4px !important; font-size: 8.5pt !important; }
+                    table.induk tr { page-break-inside: avoid; break-inside: avoid; }
+                }
+                * { box-sizing: border-box; }
+                body { font-family: "Times New Roman", Times, serif; font-size: 10.6pt; color: #000; margin: 0 auto; padding: 10mm 12mm 10mm 30mm; width: 100%; max-width: 215mm; line-height: 1.2; }
+                .bi-sheet { width: 100%; }
+                .bi-sheet + .bi-sheet { margin-top: 24px; border-top: 2px dashed #94a3b8; padding-top: 18px; }
+                .bi-page { width: 100%; display: block; padding-bottom: 4px; }
+                .bi-page-break { page-break-after: always; break-after: page; }
+                .header-wrap { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; gap: 12px; border-bottom: 2px solid #000; padding-bottom: 5px; }
+                .title-box { flex: 1; text-align: left; min-width: 0; }
+                .title-box h2 { margin: 0 0 4px 0; font-size: 15pt; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; text-align: left; }
+                .meta-tbl { margin: 0; border-collapse: collapse; font-size: 10.8pt; }
+                .meta-tbl td { padding: 1px 6px 1px 0; text-align: left; vertical-align: top; }
+                .meta-tbl td:first-child { width: 64px; font-weight: 600; }
+                .meta-tbl td:nth-child(2) { width: 14px; text-align: center; }
+                .foto-box { width: 78px; height: 100px; border: 1.5px solid #000; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 9.5pt; flex-shrink: 0; overflow: hidden; background: #fafafa; }
+                .foto-box img { width: 100%; height: 100%; object-fit: cover; }
+                table.induk { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 10.3pt; line-height: 1.18; text-align: left; }
+                table.induk td { padding: 4px 5px; vertical-align: top; text-align: left !important; overflow-wrap: break-word; word-break: normal; }
+                table.induk td.sec-title { font-weight: 700; font-size: 11pt; background: #f1f5f9; padding: 5px 7px; border-top: 1.5px solid #000; border-bottom: 1.2px solid #000; text-align: left !important; page-break-after: avoid; break-after: avoid; }
+                table.induk td.num { width: 32px; text-align: left !important; padding-right: 4px; font-weight: 600; }
+                table.induk td.sub { width: 26px; text-align: left !important; }
+                table.induk td.label { width: 215px; text-align: left !important; }
+                table.induk td.colon { width: 16px; text-align: center !important; padding-left: 0; padding-right: 0; font-weight: 600; }
+                table.induk td.val { border-bottom: 1px dotted #475569; text-align: left !important; padding-left: 6px; }
+                .bi-page2-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #000; padding-bottom: 5px; margin-bottom: 8px; font-size: 11.2pt; }
+                .bi-footer-note { margin-top: 8px; padding-top: 5px; border-top: 1px solid #94a3b8; display: flex; justify-content: space-between; font-size: 9.2pt; color: #334155; }
+                .cover-page { page-break-after: always; break-after: page; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; min-height: 295mm; padding: 22px 18px; border: 4px double #065f46; }
+                .cover-title { font-size: 26pt; font-weight: 700; letter-spacing: 1.2px; color: #065f46; margin: 10px 0 6px 0; }
+                .cover-sub { font-size: 17pt; font-weight: 700; margin: 6px 0; }
+                .cover-box { border: 2px solid #065f46; padding: 14px 20px; border-radius: 6px; width: 100%; max-width: 540px; margin: 16px auto; text-align: left; font-size: 13pt; line-height: 1.75; }
+                @media print { .no-print { display: none !important; } }
             `;
         }
 
         function printBukuIndukCoverOnly() {
             const unitFilter = document.getElementById('bi-unit-filter')?.value || 'ALL';
-            const unitObj = unitFilter !== 'ALL' ? (state.units || []).find(u => u.code === unitFilter) : null;
+            const unitObj = state.units.find(u => u.code === unitFilter);
             const yayasanName = state.identity?.name || 'YAYASAN YA-BARRO';
-            const logoUrl = (unitObj && unitObj.logo) || state.identity?.logo || '';
-            const win = window.open('', '_blank', 'width=840,height=1080');
+            const lembagaLabel = unitObj ? `${unitObj.name} (${unitObj.code})` : 'SEMUA LEMBAGA PENDIDIKAN';
+            const coverDocTitle = unitFilter === 'PONPES'
+                ? 'BUKU INDUK SANTRI'
+                : (unitFilter === 'LKSA'
+                    ? 'BUKU INDUK ANAK ASUH'
+                    : (unitObj ? 'BUKU INDUK SISWA' : 'BUKU INDUK SISWA / SANTRI'));
+            const logoSrc = (unitObj && unitObj.logo) || state.identity?.logo || '';
+            const npsn = (unitObj && unitObj.npsn) ? unitObj.npsn : (state.identity?.npsn || '-');
+            const akreditasi = (unitObj && unitObj.accreditation) ? unitObj.accreditation : (state.identity?.accreditation || '-');
+            const nsmRaw = (unitObj && unitObj.nsm) ? String(unitObj.nsm).replace(/\D/g, '').slice(0, 12) : '';
+            const nsmBoxes = Array.from({ length: 12 }, (_, i) => `<div style="width:18px;height:20px;border:1px solid #064e3b;display:flex;align-items:center;justify-content:center;font-size:9.5pt;font-weight:700;background:#fff;">${nsmRaw[i] || ''}</div>`).join('');
+            const alamat = state.identity?.address || '';
+            const printDate = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+            const nowYear = new Date().getFullYear();
+            const tahunPelajaran = `${nowYear} / ${nowYear + 1}`;
+            const win = window.open('', '_blank', 'width=840,height=1100');
             if (!win) { showToast('Izinkan popup browser untuk mencetak cover.', 'warning'); return; }
             win.document.write(`
-                <!DOCTYPE html><html><head><title>Cover Buku Induk - ${unitObj?.name || yayasanName}</title>
-                <style>
-                    @page { size: A4 portrait; margin: 12mm; }
-                    * { box-sizing: border-box; }
-                    body { font-family: Arial, Helvetica, sans-serif; margin: 0; padding: 0; color: #0f172a; }
-                    ${getBukuIndukCoverCSS()}
-                </style></head><body>
-                ${buildBukuIndukCoverHTML(unitObj, yayasanName, logoUrl)}
+                <!DOCTYPE html>
+                <html lang="id">
+                <head>
+                    <meta charset="UTF-8">
+                    <title>Cover Buku Induk - ${lembagaLabel}</title>
+                    <style>
+                        @page { size: 215mm 330mm portrait; margin: 10mm 12mm 10mm 25mm; }
+                        * { box-sizing: border-box; }
+                        body {
+                            margin: 0;
+                            padding: 0;
+                            font-family: "Times New Roman", Georgia, serif;
+                            background: #f1f5f9;
+                            color: #0f172a;
+                            -webkit-print-color-adjust: exact !important;
+                            print-color-adjust: exact !important;
+                        }
+                        .cover-sheet {
+                            width: 178mm;
+                            min-height: 300mm;
+                            margin: 12px auto;
+                            background: #ffffff;
+                            position: relative;
+                            border: 3px solid #064e3b;
+                            padding: 6mm;
+                            display: flex;
+                            flex-direction: column;
+                            justify-content: space-between;
+                            box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+                        }
+                        .cover-inner-border {
+                            border: 1.5px solid #d97706;
+                            flex: 1;
+                            display: flex;
+                            flex-direction: column;
+                            justify-content: space-between;
+                            align-items: center;
+                            text-align: center;
+                            padding: 10mm 12mm 8mm 12mm;
+                            position: relative;
+                            background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 50%, #ffffff 100%);
+                        }
+                        .corner {
+                            position: absolute;
+                            width: 18px;
+                            height: 18px;
+                            border: 3px solid #065f46;
+                        }
+                        .corner-tl { top: 4px; left: 4px; border-right: none; border-bottom: none; }
+                        .corner-tr { top: 4px; right: 4px; border-left: none; border-bottom: none; }
+                        .corner-bl { bottom: 4px; left: 4px; border-right: none; border-top: none; }
+                        .corner-br { bottom: 4px; right: 4px; border-left: none; border-top: none; }
+
+                        .top-bar {
+                            width: 100%;
+                            border-bottom: 2px solid #065f46;
+                            padding-bottom: 10px;
+                            margin-bottom: 10px;
+                        }
+                        .logo-wrap {
+                            margin-top: 8px;
+                            margin-bottom: 22px;
+                        }
+                        .logo-wrap img {
+                            max-height: 122px;
+                            width: auto;
+                            object-fit: contain;
+                            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.12));
+                        }
+                        .eyebrow {
+                            font-family: Arial, Helvetica, sans-serif;
+                            font-size: 9.5pt;
+                            font-weight: 700;
+                            letter-spacing: 2.5px;
+                            color: #065f46;
+                            text-transform: uppercase;
+                            margin-bottom: 4px;
+                        }
+                        .yayasan-title {
+                            font-size: 20pt;
+                            font-weight: 700;
+                            color: #022c22;
+                            letter-spacing: 1px;
+                            margin: 0;
+                            text-transform: uppercase;
+                        }
+                        .unit-subtitle {
+                            font-family: Arial, Helvetica, sans-serif;
+                            font-size: 12pt;
+                            font-weight: 700;
+                            color: #b45309;
+                            margin-top: 4px;
+                            text-transform: uppercase;
+                            letter-spacing: 0.8px;
+                        }
+                        .address-text {
+                            font-family: Arial, Helvetica, sans-serif;
+                            font-size: 9pt;
+                            color: #475569;
+                            margin-top: 5px;
+                        }
+
+                        .main-hero {
+                            width: 100%;
+                            margin: 12mm 0;
+                        }
+                        .doc-badge {
+                            display: inline-block;
+                            background: #065f46;
+                            color: #fef3c7;
+                            font-family: Arial, Helvetica, sans-serif;
+                            font-size: 9pt;
+                            font-weight: 700;
+                            letter-spacing: 2px;
+                            padding: 5px 18px;
+                            border-radius: 999px;
+                            text-transform: uppercase;
+                            margin-bottom: 12px;
+                        }
+                        .main-title-box {
+                            border-top: 3px double #065f46;
+                            border-bottom: 3px double #065f46;
+                            background: #ecfdf5;
+                            padding: 18px 14px;
+                            margin: 0 auto;
+                        }
+                        .main-title {
+                            font-size: 28pt;
+                            font-weight: 700;
+                            color: #064e3b;
+                            letter-spacing: 2.5px;
+                            line-height: 1.2;
+                            margin: 0;
+                            text-transform: uppercase;
+                        }
+                        .main-sub {
+                            font-family: Arial, Helvetica, sans-serif;
+                            font-size: 11pt;
+                            font-weight: 600;
+                            color: #047857;
+                            letter-spacing: 1.5px;
+                            margin-top: 8px;
+                            text-transform: uppercase;
+                        }
+
+                        .info-card {
+                            width: 100%;
+                            max-width: 138mm;
+                            margin: 14mm auto 10mm auto;
+                            background: #ffffff;
+                            border: 1.5px solid #065f46;
+                            border-radius: 6px;
+                            overflow: hidden;
+                            box-shadow: 0 2px 8px rgba(6, 95, 70, 0.08);
+                        }
+                        .info-card-head {
+                            background: #065f46;
+                            color: #ffffff;
+                            font-family: Arial, Helvetica, sans-serif;
+                            font-size: 9.5pt;
+                            font-weight: 700;
+                            letter-spacing: 1.2px;
+                            padding: 9px 14px;
+                            text-transform: uppercase;
+                            text-align: left;
+                            border-bottom: 2px solid #f59e0b;
+                        }
+                        table.meta-table {
+                            width: 100%;
+                            border-collapse: collapse;
+                            font-family: Arial, Helvetica, sans-serif;
+                            font-size: 10.5pt;
+                        }
+                        table.meta-table td {
+                            padding: 9px 14px;
+                            line-height: 1.05;
+                            border-bottom: 1px solid #e2e8f0;
+                            text-align: left;
+                            vertical-align: top;
+                        }
+                        table.meta-table tr:last-child td { border-bottom: none; }
+                        table.meta-table td.m-lbl {
+                            width: 42%;
+                            font-weight: 700;
+                            color: #064e3b;
+                            background: #f8fafc;
+                        }
+                        table.meta-table td.m-sep {
+                            width: 5%;
+                            text-align: center;
+                            font-weight: 700;
+                            color: #64748b;
+                        }
+                        table.meta-table td.m-val {
+                            width: 53%;
+                            color: #0f172a;
+                            font-weight: 600;
+                        }
+
+                        .footer-area {
+                            width: 100%;
+                            margin-top: auto;
+                            padding-top: 12px;
+                            border-top: 1.5px solid #cbd5e1;
+                            display: flex;
+                            justify-content: space-between;
+                            align-items: flex-end;
+                            font-family: Arial, Helvetica, sans-serif;
+                            font-size: 9.5pt;
+                            color: #334155;
+                        }
+                        .footer-left {
+                            text-align: left;
+                            font-size: 8.5pt;
+                            color: #64748b;
+                        }
+                        .ttd-block {
+                            text-align: center;
+                            min-width: 210px;
+                        }
+                        .ttd-line {
+                            margin-top: 40px;
+                            font-weight: 700;
+                            color: #022c22;
+                            border-bottom: 1.5px solid #022c22;
+                            padding-bottom: 2px;
+                            display: inline-block;
+                            min-width: 195px;
+                        }
+
+                        @media print {
+                            body { background: #ffffff !important; }
+                            .no-print { display: none !important; }
+                            .cover-sheet {
+                                margin: 0 auto !important;
+                                width: 100% !important;
+                                min-height: 298mm !important;
+                                box-shadow: none !important;
+                            }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="cover-sheet">
+                        <div class="cover-inner-border">
+                            <div class="corner corner-tl"></div>
+                            <div class="corner corner-tr"></div>
+                            <div class="corner corner-bl"></div>
+                            <div class="corner corner-br"></div>
+
+                            <div class="top-bar" style="position:relative;">
+                                <div style="text-align:left; margin-bottom:8px;">
+                                    <div style="font-family:Arial,Helvetica,sans-serif; font-size:8pt; font-weight:700; color:#064e3b; margin-bottom:3px; letter-spacing:0.3px;">Nomor Statistik Madrasah</div>
+                                    <div style="display:inline-flex; gap:0; border-collapse:collapse;">
+                                        ${nsmBoxes}
+                                    </div>
+                                </div>
+                                <div class="logo-wrap">
+                                    ${logoSrc ? `<img src="${logoSrc}" alt="Logo ${yayasanName}">` : ''}
+                                </div>
+                                <div class="eyebrow">Arsip Resmi Pendidikan</div>
+                                <h1 class="yayasan-title">${yayasanName}</h1>
+                                <div class="unit-subtitle">${lembagaLabel}</div>
+                                <div class="address-text">${alamat}</div>
+                            </div>
+
+                            <div class="main-hero">
+                                <div class="doc-badge">Dokumen Register Induk</div>
+                                <div class="main-title-box">
+                                    <h2 class="main-title" style="white-space:nowrap; font-size:23pt; letter-spacing:1.4px;">${coverDocTitle}</h2>
+                                    <div class="main-sub">Tahun Pelajaran ${tahunPelajaran}</div>
+                                </div>
+
+                                <div class="info-card">
+                                    <div class="info-card-head">Identitas Lembaga &amp; Arsip</div>
+                                    <table class="meta-table">
+                                        <tr>
+                                            <td class="m-lbl">Unit Lembaga</td>
+                                            <td class="m-sep">:</td>
+                                            <td class="m-val">${lembagaLabel}</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="m-lbl">NPSN Lembaga</td>
+                                            <td class="m-sep">:</td>
+                                            <td class="m-val">${npsn}</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="m-lbl">Status Akreditasi</td>
+                                            <td class="m-sep">:</td>
+                                            <td class="m-val">${akreditasi}</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="m-lbl">Tanggal Cetak</td>
+                                            <td class="m-sep">:</td>
+                                            <td class="m-val">${printDate}</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="footer-area">
+                                <div class="footer-left">
+                                    <div>Dokumen ini dicetak otomatis melalui Portal Terintegrasi</div>
+                                </div>
+                                <div class="ttd-block">
+                                    <div class="ttd-line">&nbsp;</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="no-print" style="position:fixed;top:12px;right:12px;z-index:9999;display:flex;gap:8px;background:#022c22;padding:8px 12px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.25);">
+                        <button onclick="window.onafterprint=function(){window.close();};window.print();" style="background:#f59e0b;color:#022c22;border:none;padding:6px 14px;border-radius:6px;font-weight:700;cursor:pointer;">Cetak / Simpan PDF</button>
+                        <button onclick="window.close()" style="background:#e2e8f0;color:#0f172a;border:none;padding:6px 12px;border-radius:6px;font-weight:600;cursor:pointer;">Tutup</button>
+                    </div>
+                </body>
+                </html>
+            `);
+            win.document.close();
+        }
+
+        function printBukuIndukSingle(idx) {
+            const b = state.bukuInduk?.[idx];
+            if (!b) return;
+            const win = window.open('', '_blank', 'width=800,height=1050');
+            if (!win) { showToast('Izinkan popup browser untuk mencetak.', 'warning'); return; }
+            win.document.write(`
+                <!DOCTYPE html><html><head><title>Buku Induk - ${String(b.name || b.nim || 'Siswa').replace(/[\\/:*?"<>|]+/g, '_')}</title>
+                <style>${getBukuIndukPrintCSS()}</style></head><body>
+                ${buildBukuIndukPagesHTML(b)}
                 <div class="no-print" style="position:fixed;top:12px;right:12px;z-index:9999;display:flex;gap:8px;background:#022c22;padding:8px 12px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.25);">
 <button onclick="window.onafterprint=function(){window.close();};window.print();" style="background:#f59e0b;color:#022c22;border:none;padding:6px 14px;border-radius:6px;font-weight:700;cursor:pointer;">Cetak / Simpan PDF</button>
 <button onclick="window.close()" style="background:#e2e8f0;color:#0f172a;border:none;padding:6px 12px;border-radius:6px;font-weight:600;cursor:pointer;">Tutup</button>
@@ -4007,155 +4501,22 @@ ON CONFLICT (id) DO NOTHING;</div>
             win.document.close();
         }
 
-        function buildBukuIndukSheetHTML(b, unitObj, yayasanName, logoUrl, includeCover = false) {
-            const val = (v) => (v && String(v).trim()) ? String(v).trim() : '-';
-            const jk = b.gender === 'P' ? 'Perempuan' : 'Laki-laki';
-            const photoUrl = b.photoDataUrl || b.files?.photo?.dataUrl || '';
-            const addressFull = [b.address, b.rtrw ? `RT/RW ${b.rtrw}` : '', b.desa, b.kecamatan, b.kabupaten, b.provinsi, b.postalCode].filter(Boolean).join(', ') || '-';
-            const coverHTML = includeCover ? buildBukuIndukCoverHTML(unitObj, yayasanName, logoUrl) : '';
-            return `
-                ${coverHTML}
-                <div class="sheet-page">
-                    <div class="kop">
-                        ${logoUrl ? `<img src="${logoUrl}" alt="Logo">` : ''}
-                        <div class="kop-text">
-                            <div class="kop-title">${yayasanName}</div>
-                            <div class="kop-unit">${unitObj?.name ? `${unitObj.name} (${b.unit})` : b.unit || '-'}</div>
-                            <div class="kop-sub">${state.identity?.address || '-'} &bull; NPSN: ${unitObj?.npsn || state.identity?.npsn || '-'} &bull; NSM: ${val(unitObj?.nsm)}</div>
-                        </div>
-                    </div>
-                    <div class="sheet-title">LEMBAR BUKU INDUK PESERTA DIDIK / SANTRI</div>
-                    <div class="meta-strip">
-                        <div><strong>No. Induk (NIM/NIS):</strong> ${val(b.nim)}</div>
-                        <div><strong>NISN:</strong> ${val(b.nisn)}</div>
-                        <div><strong>Status:</strong> ${val(b.statusSiswa || 'Aktif')}</div>
-                        <div><strong>Tgl Masuk:</strong> ${val(b.dateIn)}</div>
-                    </div>
-
-                    <div class="top-flex">
-                        <div class="top-tbl-wrap">
-                            <div class="sec">A. KETERANGAN PESERTA DIDIK</div>
-                            <table class="bi-tbl">
-                                <tr><td class="no">1a</td><td class="lbl">Nama Lengkap</td><td class="colon">:</td><td class="value"><strong>${val(b.name)}</strong></td></tr>
-                                <tr><td class="no">1b</td><td class="lbl">Nama Panggilan</td><td class="colon">:</td><td class="value">${val(b.nickname)}</td></tr>
-                                <tr><td class="no">2</td><td class="lbl">Jenis Kelamin</td><td class="colon">:</td><td class="value">${jk}</td></tr>
-                                <tr><td class="no">3</td><td class="lbl">Tempat, Tanggal Lahir</td><td class="colon">:</td><td class="value">${[b.pob, b.dob].filter(Boolean).join(', ') || '-'}</td></tr>
-                                <tr><td class="no">4</td><td class="lbl">Agama</td><td class="colon">:</td><td class="value">${val(b.religion || 'Islam')}</td></tr>
-                                <tr><td class="no">5</td><td class="lbl">Kewarganegaraan</td><td class="colon">:</td><td class="value">${val(b.citizenship || 'WNI')}</td></tr>
-                                <tr><td class="no">6-8</td><td class="lbl">Anak ke / Sdr Kandung / Tiri</td><td class="colon">:</td><td class="value">${val(b.childOrder)} / ${val(b.siblingsCount)} / ${val(b.stepSiblings)}</td></tr>
-                                <tr><td class="no">9</td><td class="lbl">Anak Yatim / Piatu</td><td class="colon">:</td><td class="value">${val(b.orphanStatus)}</td></tr>
-                            </table>
-                        </div>
-                        <div class="photo-3x4">${photoUrl ? `<img src="${photoUrl}" alt="Foto">` : `PAS FOTO<br>3 x 4`}</div>
-                    </div>
-
-                    <div class="sec">B. KETERANGAN TEMPAT TINGGAL</div>
-                    <table class="bi-tbl">
-                        <tr><td class="no">10</td><td class="lbl">Alamat Lengkap</td><td class="colon">:</td><td class="value">${addressFull}</td></tr>
-                        <tr><td class="no">11</td><td class="lbl">Nomor Telepon / HP</td><td class="colon">:</td><td class="value">${val(b.phone)}</td></tr>
-                        <tr><td class="no">12</td><td class="lbl">Tinggal bersama</td><td class="colon">:</td><td class="value">${val(b.livingWith)}</td></tr>
-                        <tr><td class="no">13</td><td class="lbl">Jarak ke sekolah</td><td class="colon">:</td><td class="value">${val(b.distanceToSchool)}</td></tr>
-                    </table>
-
-                    <div class="sec">C. KETERANGAN KESEHATAN</div>
-                    <table class="bi-tbl">
-                        <tr><td class="no">14</td><td class="lbl">Golongan Darah</td><td class="colon">:</td><td class="value">${val(b.bloodType)}</td></tr>
-                        <tr><td class="no">15</td><td class="lbl">Penyakit pernah diderita</td><td class="colon">:</td><td class="value">${val(b.pastIllness)}</td></tr>
-                        <tr><td class="no">16</td><td class="lbl">Kelainan jasmani</td><td class="colon">:</td><td class="value">${val(b.physicalCondition)}</td></tr>
-                        <tr><td class="no">17</td><td class="lbl">Tinggi / Berat Badan</td><td class="colon">:</td><td class="value">${val(b.height)} cm / ${val(b.weight)} kg</td></tr>
-                    </table>
-
-                    <div class="sec">D. KETERANGAN PENDIDIKAN</div>
-                    <table class="bi-tbl">
-                        <tr><td class="no">18</td><td class="lbl">Sekolah Asal &amp; Ijazah/STTB</td><td class="colon">:</td><td class="value">${val(b.prevSchool)} (${val(b.prevCertNo)})</td></tr>
-                        <tr><td class="no">19</td><td class="lbl">Lama Belajar</td><td class="colon">:</td><td class="value">${val(b.prevDuration)}</td></tr>
-                        <tr><td class="no">20</td><td class="lbl">Pindahan Dari / Alasan</td><td class="colon">:</td><td class="value">${val(b.transferReason)}</td></tr>
-                    </table>
-
-                    <div class="sec">E. KETERANGAN ORANG TUA KANDUNG</div>
-                    <table class="bi-tbl">
-                        <tr><td class="no">21</td><td class="lbl">Nama Ayah / Ibu</td><td class="colon">:</td><td class="value">${val(b.fatherName)} / ${val(b.motherName)}</td></tr>
-                        <tr><td class="no">22</td><td class="lbl">Agama / Kewarganegaraan</td><td class="colon">:</td><td class="value">Ayah: ${val(b.fatherReligion)} (${val(b.fatherCitizenship)}) &bull; Ibu: ${val(b.motherReligion)} (${val(b.motherCitizenship)})</td></tr>
-                        <tr><td class="no">23</td><td class="lbl">Pendidikan Terakhir</td><td class="colon">:</td><td class="value">Ayah: ${val(b.fatherEdu)} &bull; Ibu: ${val(b.motherEdu)}</td></tr>
-                        <tr><td class="no">24</td><td class="lbl">Pekerjaan</td><td class="colon">:</td><td class="value">Ayah: ${val(b.fatherJob)} &bull; Ibu: ${val(b.motherJob)}</td></tr>
-                        <tr><td class="no">25</td><td class="lbl">Penghasilan / No. HP</td><td class="colon">:</td><td class="value">Ayah: ${val(b.income)} (${val(b.fatherPhone)}) &bull; Ibu: ${val(b.motherIncome)} (${val(b.motherPhone)})</td></tr>
-                    </table>
-
-                    <div class="sec">F. KETERANGAN WALI</div>
-                    <table class="bi-tbl">
-                        <tr><td class="no">26</td><td class="lbl">Nama &amp; Pekerjaan Wali</td><td class="colon">:</td><td class="value">${val(b.guardianName)} (${val(b.guardianJob)})</td></tr>
-                        <tr><td class="no">27</td><td class="lbl">Alamat &amp; No. HP Wali</td><td class="colon">:</td><td class="value">${val(b.guardianAddress)} / ${val(b.guardianPhone)}</td></tr>
-                    </table>
-
-                    <div class="sec">G. KELUAR / TAMAT BELAJAR</div>
-                    <table class="bi-tbl">
-                        <tr><td class="no">28</td><td class="lbl">Tanggal &amp; Alasan Meninggalkan</td><td class="colon">:</td><td class="value">${val(b.leaveDate)} &bull; ${val(b.leaveReason)}</td></tr>
-                        <tr><td class="no">29</td><td class="lbl">Tanggal &amp; No. STTB / Ijazah</td><td class="colon">:</td><td class="value">${val(b.gradDate)} &bull; ${val(b.gradCertNo)}</td></tr>
-                    </table>
-
-                    <div class="ttd-grid">
-                        <div class="ttd-cell">
-                            <div>Mengetahui,</div>
-                            <div>Kepala / Pengasuh ${unitObj?.name || 'Lembaga'}</div>
-                            <div class="ttd-line">( ${val(unitObj?.head)} )</div>
-                        </div>
-                        <div class="ttd-cell">
-                            <div>${(state.identity?.address || '').split(',')[1]?.trim() || 'Tempat'}, ${new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' })}</div>
-                            <div>Petugas Tata Usaha / Registrasi</div>
-                            <div class="ttd-line">( _______________________ )</div>
-                        </div>
-                    </div>
-                </div>
-            `;
-        }
-
-        function getBukuIndukSheetCSS() {
-            return `
-                ${getBukuIndukCoverCSS()}
-                .sheet-page { page-break-after: always; break-after: page; }
-                .sheet-page:last-child { page-break-after: auto; break-after: auto; }
-                .kop { display: flex; align-items: center; gap: 10px; border-bottom: 2.5px solid #065f46; padding-bottom: 6px; margin-bottom: 8px; }
-                .kop img { height: 50px; width: auto; object-fit: contain; flex-shrink: 0; }
-                .kop-text { flex: 1; text-align: center; }
-                .kop-title { font-size: 15px; font-weight: 700; color: #065f46; text-transform: uppercase; }
-                .kop-unit { font-size: 12px; font-weight: 700; color: #064e3b; text-transform: uppercase; }
-                .kop-sub { font-size: 9.5px; color: #475569; }
-                .sheet-title { text-align: center; font-size: 12.5px; font-weight: 700; background: #ecfdf5; border: 1.5px solid #065f46; color: #064e3b; padding: 5px; margin-bottom: 7px; }
-                .meta-strip { display: flex; justify-content: space-between; gap: 8px; font-size: 10px; padding: 5px 8px; background: #f8fafc; border: 1px solid #cbd5e1; margin-bottom: 8px; }
-                .top-flex { display: flex; gap: 8px; align-items: flex-start; }
-                .top-tbl-wrap { flex: 1; }
-                .photo-3x4 { width: 82px; height: 108px; border: 1.5px solid #065f46; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 9.5px; color: #64748b; flex-shrink: 0; overflow: hidden; background: #f8fafc; }
-                .photo-3x4 img { width: 100%; height: 100%; object-fit: cover; }
-                .sec { font-size: 10.5px; font-weight: 700; color: #065f46; background: #f1f5f9; border-left: 3.5px solid #065f46; padding: 3px 7px; margin: 6px 0 3px 0; page-break-after: avoid; }
-                table.bi-tbl { width: 100%; border-collapse: collapse; }
-                table.bi-tbl td { padding: 5.5px 6px; border-bottom: 1px dotted #cbd5e1; vertical-align: top; }
-                table.bi-tbl td.no { width: 34px; color: #475569; font-weight: 600; }
-                table.bi-tbl td.lbl { width: 31%; font-weight: 600; color: #334155; }
-                table.bi-tbl td.colon { width: 12px; text-align: center; }
-                table.bi-tbl td.value { color: #0f172a; }
-                .ttd-grid { display: flex; justify-content: space-between; margin-top: 26px; page-break-inside: avoid; font-size: 11px; }
-                .ttd-cell { width: 45%; text-align: center; }
-                .ttd-line { margin-top: 66px; font-weight: 700; text-decoration: underline; }
-            `;
-        }
-
-        function printBukuIndukSheet(idx) {
-            const b = state.bukuInduk?.[idx];
-            if (!b) return;
-            const unitObj = (state.units || []).find(u => u.code === b.unit) || null;
-            const yayasanName = state.identity?.name || 'YAYASAN YA-BARRO';
-            const logoUrl = (unitObj && unitObj.logo) || state.identity?.logo || '';
-            const win = window.open('', '_blank', 'width=840,height=1080');
-            if (!win) { showToast('Izinkan popup browser untuk mencetak lembar Buku Induk.', 'warning'); return; }
+        function exportBukuIndukPDF() {
+            const unitFilter = document.getElementById('bi-unit-filter')?.value || 'ALL';
+            const q = (document.getElementById('bi-search')?.value || '').trim().toLowerCase();
+            const list = (state.bukuInduk || []).filter(b => {
+                const matchUnit = unitFilter === 'ALL' || b.unit === unitFilter;
+                const matchQ = !q || [b.name, b.nim, b.nisn, b.nik, b.fatherName, b.motherName].some(v => String(v || '').toLowerCase().includes(q));
+                return matchUnit && matchQ;
+            });
+            if (list.length === 0) { showToast('Tidak ada data Buku Induk untuk dicetak.', 'warning'); return; }
+            const win = window.open('', '_blank', 'width=820,height=1050');
+            if (!win) { showToast('Izinkan popup browser untuk mencetak.', 'warning'); return; }
+            const pages = list.map((b) => buildBukuIndukPagesHTML(b)).join('');
             win.document.write(`
-                <!DOCTYPE html><html><head><title>Buku Induk - ${String(b.name || b.nim).replace(/[\\/:*?"<>|]+/g, '_')}</title>
-                <style>
-                    @page { size: A4 portrait; margin: 11mm 13mm; }
-                    * { box-sizing: border-box; }
-                    body { font-family: Arial, Helvetica, sans-serif; margin: 0; padding: 0; color: #0f172a; font-size: 10.5px; line-height: 1.35; }
-                    ${getBukuIndukSheetCSS()}
-                </style></head><body>
-                ${buildBukuIndukSheetHTML(b, unitObj, yayasanName, logoUrl, true)}
+                <!DOCTYPE html><html><head><title>${list.length === 1 ? `Buku Induk - ${String(list[0].name || list[0].nim || 'Siswa').replace(/[\\/:*?"<>|]+/g, '_')}` : `Buku Induk Siswa - ${unitFilter}`}</title>
+                <style>${getBukuIndukPrintCSS()}</style></head><body>
+                ${pages}
                 <div class="no-print" style="position:fixed;top:12px;right:12px;z-index:9999;display:flex;gap:8px;background:#022c22;padding:8px 12px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.25);">
 <button onclick="window.onafterprint=function(){window.close();};window.print();" style="background:#f59e0b;color:#022c22;border:none;padding:6px 14px;border-radius:6px;font-weight:700;cursor:pointer;">Cetak / Simpan PDF</button>
 <button onclick="window.close()" style="background:#e2e8f0;color:#0f172a;border:none;padding:6px 12px;border-radius:6px;font-weight:600;cursor:pointer;">Tutup</button>
@@ -4169,56 +4530,30 @@ ON CONFLICT (id) DO NOTHING;</div>
         function syncPPDBToBukuInduk(p) {
             if (!p) return;
             if (!Array.isArray(state.bukuInduk)) state.bukuInduk = [];
-            const exists = state.bukuInduk.some(b =>
-                (p.regNo && b.regNo && b.regNo === p.regNo) ||
-                (p.nim && b.nim && b.nim === p.nim)
-            );
-            if (!exists) {
-                state.bukuInduk.unshift({
-                    regNo: p.regNo,
-                    nim: p.nim || '',
-                    name: p.name,
-                    unit: p.unit,
-                    gender: p.gender || 'L',
-                    path: p.path || 'Reguler',
-                    nik: p.nik || '',
-                    nisn: p.nisn || '',
-                    kk: p.kk || '',
-                    pob: p.pob || '',
-                    dob: p.dob || '',
-                    religion: p.religion || 'Islam',
-                    phone: p.phone || '',
-                    address: p.address || '',
-                    provinsi: p.provinsi || '',
-                    kabupaten: p.kabupaten || '',
-                    kecamatan: p.kecamatan || '',
-                    desa: p.desa || '',
-                    prevSchool: p.prevSchool || '',
-                    fatherName: p.fatherName || '',
-                    fatherNik: p.fatherNik || '',
-                    motherName: p.motherName || '',
-                    motherNik: p.motherNik || '',
-                    income: p.income || '',
-                    guardianName: p.guardianName || '',
-                    photoDataUrl: p.files?.photo?.dataUrl || '',
-                    statusSiswa: 'Aktif',
-                    dateIn: p.date || new Date().toISOString().slice(0, 10)
-                });
+            const existsIdx = state.bukuInduk.findIndex(b => (p.regNo && b.regNo === p.regNo) || (p.nim && b.nim === p.nim));
+            const entry = {
+                regNo: p.regNo, nim: p.nim, name: p.name, unit: p.unit, gender: p.gender,
+                path: p.path, regType: p.regType, program: p.program, nik: p.nik, nisn: p.nisn,
+                kk: p.kk, pob: p.pob, dob: p.dob, religion: p.religion || 'Islam', phone: p.phone, address: p.address,
+                provinsi: p.provinsi, kabupaten: p.kabupaten, kecamatan: p.kecamatan, desa: p.desa,
+                prevSchool: p.prevSchool, fatherName: p.fatherName, fatherNik: p.fatherNik,
+                motherName: p.motherName, motherNik: p.motherNik, income: p.income,
+                guardianName: p.guardianName, statusSiswa: 'Aktif', dateIn: p.date || new Date().toISOString().slice(0, 10),
+                photoDataUrl: p.files?.photo?.dataUrl || ''
+            };
+            if (existsIdx >= 0) {
+                state.bukuInduk[existsIdx] = { ...state.bukuInduk[existsIdx], ...entry };
+            } else {
+                state.bukuInduk.unshift(entry);
             }
         }
 
         function syncAllAcceptedPPDBToBukuInduk() {
-            let added = 0;
-            (state.ppdbList || []).forEach(p => {
-                if (p.status === 'Lulus seleksi' || p.status === 'Daftar ulang') {
-                    const before = (state.bukuInduk || []).length;
-                    syncPPDBToBukuInduk(p);
-                    if ((state.bukuInduk || []).length > before) added++;
-                }
-            });
+            const accepted = (state.ppdbList || []).filter(p => p.status === 'Lulus seleksi' || p.status === 'Daftar ulang');
+            accepted.forEach(p => syncPPDBToBukuInduk(p));
             saveStateToStorage();
             filterBukuInduk();
-            showToast(added > 0 ? `${added} siswa baru berhasil disinkronkan ke Buku Induk!` : 'Buku Induk sudah sinkron (tidak ada duplikat).');
+            showToast(`Sinkronisasi selesai! ${accepted.length} data pendaftar Lulus/Daftar ulang diperiksa.`);
         }
 
         function filterBukuInduk() {
@@ -4228,19 +4563,15 @@ ON CONFLICT (id) DO NOTHING;</div>
             if (tbody) tbody.innerHTML = renderBukuIndukRows(unitFilter, q);
         }
 
-        function renderBukuIndukRows(unitFilter = 'ALL', query = '') {
-            const q = (query || '').trim().toLowerCase();
+        function renderBukuIndukRows(unitFilter = 'ALL', searchQuery = '') {
+            const q = String(searchQuery || '').trim().toLowerCase();
             const list = (state.bukuInduk || []).filter(b => {
                 const matchUnit = unitFilter === 'ALL' || b.unit === unitFilter;
-                const matchQ = !q ||
-                    String(b.name || '').toLowerCase().includes(q) ||
-                    String(b.nim || '').toLowerCase().includes(q) ||
-                    String(b.nik || '').toLowerCase().includes(q) ||
-                    String(b.nisn || '').toLowerCase().includes(q);
+                const matchQ = !q || [b.name, b.nim, b.nisn, b.nik, b.fatherName, b.motherName].some(v => String(v || '').toLowerCase().includes(q));
                 return matchUnit && matchQ;
             });
             if (list.length === 0) {
-                return `<tr><td colspan="7" class="text-center text-muted small py-4">Belum ada data di Buku Induk untuk filter ini.</td></tr>`;
+                return `<tr><td colspan="7" class="text-center text-muted small py-4">Belum ada data di Buku Induk.</td></tr>`;
             }
             return list.map(b => {
                 const realIdx = state.bukuInduk.indexOf(b);
@@ -4251,99 +4582,178 @@ ON CONFLICT (id) DO NOTHING;</div>
                             <div class="fw-bold">${b.name}</div>
                             <div class="text-muted">${b.gender === 'P' ? 'Perempuan' : 'Laki-laki'} &bull; ${b.phone || '-'}</div>
                         </td>
-                        <td class="small"><span class="badge bg-success-subtle text-success">${b.unit}</span> <span class="text-muted">${b.path || ''}</span></td>
+                        <td class="small"><span class="badge bg-success-subtle text-success">${b.unit}</span><div class="text-muted">${b.path || '-'}</div></td>
                         <td class="small"><div>NIK: ${b.nik || '-'}</div><div class="text-muted">NISN: ${b.nisn || '-'}</div></td>
                         <td class="small"><div>Ayah: ${b.fatherName || '-'}</div><div class="text-muted">Ibu: ${b.motherName || '-'}</div></td>
                         <td><span class="badge bg-primary rounded-pill">${b.statusSiswa || 'Aktif'}</span></td>
-                        <td class="text-end">
-                            <div class="d-inline-flex gap-1">
-                                <button type="button" onclick="openBukuIndukFormModal(${realIdx})" class="btn btn-sm btn-outline-primary rounded-pill" title="Lengkapi / Edit Lembar Buku Induk"><i class="bi bi-pencil-square"></i></button>
-                                <button type="button" onclick="printBukuIndukSheet(${realIdx})" class="btn btn-sm btn-outline-success rounded-pill" title="Cetak Lembar Buku Induk"><i class="bi bi-printer"></i></button>
-                                <button type="button" onclick="deleteBukuInduk(${realIdx})" class="btn btn-sm btn-outline-danger rounded-pill" title="Hapus"><i class="bi bi-trash"></i></button>
-                            </div>
+                        <td class="text-end text-nowrap">
+                            <button type="button" onclick="openBukuIndukFormModal(${realIdx})" class="btn btn-sm btn-outline-primary rounded-pill me-1" title="Edit Lembar Buku Induk"><i class="bi bi-pencil"></i></button>
+                            <button type="button" onclick="printBukuIndukSingle(${realIdx})" class="btn btn-sm btn-outline-success rounded-pill me-1" title="Cetak Lembar Buku Induk"><i class="bi bi-printer"></i></button>
+                            <button type="button" onclick="deleteBukuInduk(${realIdx})" class="btn btn-sm btn-outline-danger rounded-pill" title="Hapus"><i class="bi bi-trash"></i></button>
                         </td>
                     </tr>
                 `;
             }).join('');
         }
 
-        function exportPPDBCSV() {
-            const unitFilter = document.getElementById('admin-ppdb-filter')?.value || 'ALL';
-            const list = (state.ppdbList || []).filter(p => unitFilter === 'ALL' || p.unit === unitFilter);
-            const headers = ['No. Reg', 'NIM', 'PIN', 'Nama', 'Unit', 'Jalur', 'Status', 'HP', 'NIK', 'NISN', 'Ayah', 'Ibu', 'Tanggal'];
-            const rows = list.map(p => [p.regNo, p.nim || '', p.pin || '', p.name, p.unit, p.path || '', p.status, p.phone || '', p.nik || '', p.nisn || '', p.fatherName || '', p.motherName || '', p.date || '']);
-            const csv = [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+        function exportBukuIndukCSV() {
+            const unitFilter = document.getElementById('bi-unit-filter')?.value || 'ALL';
+            const q = (document.getElementById('bi-search')?.value || '').trim().toLowerCase();
+            const list = (state.bukuInduk || []).filter(b => {
+                const matchUnit = unitFilter === 'ALL' || b.unit === unitFilter;
+                const matchQ = !q || [b.name, b.nim, b.nisn, b.nik, b.fatherName, b.motherName].some(v => String(v || '').toLowerCase().includes(q));
+                return matchUnit && matchQ;
+            });
+            const headers = ['NIM','NISN','Nama Lengkap','Unit','Jalur','JK','NIK','No KK','TTL','No HP','Alamat','Sekolah Asal','Nama Ayah','Nama Ibu','Status','Tanggal Masuk'];
+            const rows = list.map(b => [
+                b.nim, b.nisn, b.name, b.unit, b.path, b.gender, b.nik, b.kk,
+                `${b.pob || ''}, ${b.dob || ''}`, b.phone, b.address, b.prevSchool,
+                b.fatherName, b.motherName, b.statusSiswa || 'Aktif', b.dateIn
+            ]);
+            const csv = '\uFEFF' + [headers, ...rows].map(r => r.map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(',')).join('\n');
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `PPDB-YaBarro-${unitFilter}-${new Date().toISOString().slice(0, 10)}.csv`;
-            document.body.appendChild(a);
+            a.download = `Buku_Induk_YaBarro_${unitFilter}_${new Date().toISOString().slice(0,10)}.csv`;
             a.click();
-            a.remove();
+            URL.revokeObjectURL(url);
+        }
+
+        function exportPPDBCSV() {
+            const unitFilter = document.getElementById('admin-ppdb-filter')?.value || 'ALL';
+            const list = (state.ppdbList || []).filter(p => unitFilter === 'ALL' || p.unit === unitFilter);
+            const headers = ['No Reg','NIM','PIN','Nama','Unit','Jalur','JK','NIK','NISN','No KK','No HP','Status','Catatan','Tanggal'];
+            const rows = list.map(p => [p.regNo, p.nim, p.pin, p.name, p.unit, p.path, p.gender, p.nik, p.nisn, p.kk, p.phone, p.status, p.notes, p.date]);
+            const csv = '\uFEFF' + [headers, ...rows].map(r => r.map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Data_PPDB_YaBarro_${unitFilter}_${new Date().toISOString().slice(0,10)}.csv`;
+            a.click();
             URL.revokeObjectURL(url);
         }
 
         function exportPPDBPDF() {
             const unitFilter = document.getElementById('admin-ppdb-filter')?.value || 'ALL';
             const list = (state.ppdbList || []).filter(p => unitFilter === 'ALL' || p.unit === unitFilter);
-            const win = window.open('', '_blank', 'width=960,height=700');
-            if (!win) { showToast('Izinkan popup browser untuk mencetak PDF.', 'warning'); return; }
-            win.document.write(`
-                <!DOCTYPE html><html><head><title>Laporan PPDB - ${unitFilter}</title>
-                <style>body{font-family:Arial,sans-serif;padding:20px;font-size:12px;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #cbd5e1;padding:6px;text-align:left;}th{background:#ecfdf5;}</style></head><body>
-                <h3>Rekap Pendaftar PPDB Online (${unitFilter})</h3>
-                <table><thead><tr><th>No. Reg</th><th>NIM</th><th>Nama</th><th>Unit</th><th>Jalur</th><th>Status</th><th>HP</th></tr></thead>
-                <tbody>${list.map(p => `<tr><td>${p.regNo}</td><td>${p.nim || '-'}</td><td>${p.name}</td><td>${p.unit}</td><td>${p.path || '-'}</td><td>${p.status}</td><td>${p.phone || '-'}</td></tr>`).join('')}</tbody></table>
-                <div class="no-print" style="position:fixed;top:12px;right:12px;z-index:9999;display:flex;gap:8px;background:#022c22;padding:8px 12px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.25);">
-<button onclick="window.onafterprint=function(){window.close();};window.print();" style="background:#f59e0b;color:#022c22;border:none;padding:6px 14px;border-radius:6px;font-weight:700;cursor:pointer;">Cetak / Simpan PDF</button>
-<button onclick="window.close()" style="background:#e2e8f0;color:#0f172a;border:none;padding:6px 12px;border-radius:6px;font-weight:600;cursor:pointer;">Tutup</button>
-</div>
-
-                </body></html>
-            `);
-            win.document.close();
-        }
-
-        function exportBukuIndukCSV() {
-            const unitFilter = document.getElementById('bi-unit-filter')?.value || 'ALL';
-            const q = (document.getElementById('bi-search')?.value || '').trim().toLowerCase();
-            const list = (state.bukuInduk || []).filter(b => (unitFilter === 'ALL' || b.unit === unitFilter) && (!q || String(b.name || '').toLowerCase().includes(q) || String(b.nim || '').toLowerCase().includes(q)));
-            const headers = ['NIM', 'Nama', 'Unit', 'JK', 'NIK', 'NISN', 'Ayah', 'Ibu', 'HP', 'Status', 'Tgl Masuk'];
-            const rows = list.map(b => [b.nim || '', b.name, b.unit, b.gender || '', b.nik || '', b.nisn || '', b.fatherName || '', b.motherName || '', b.phone || '', b.statusSiswa || 'Aktif', b.dateIn || '']);
-            const csv = [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `Buku-Induk-YaBarro-${unitFilter}-${new Date().toISOString().slice(0, 10)}.csv`;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            URL.revokeObjectURL(url);
-        }
-
-        function exportBukuIndukPDF() {
-            const unitFilter = document.getElementById('bi-unit-filter')?.value || 'ALL';
-            const q = (document.getElementById('bi-search')?.value || '').trim().toLowerCase();
-            const list = (state.bukuInduk || []).filter(b => (unitFilter === 'ALL' || b.unit === unitFilter) && (!q || String(b.name || '').toLowerCase().includes(q) || String(b.nim || '').toLowerCase().includes(q)));
-            const unitObj = unitFilter !== 'ALL' ? (state.units || []).find(u => u.code === unitFilter) : null;
+            if (list.length === 0) { showToast('Tidak ada data pendaftar PPDB untuk dicetak.', 'warning'); return; }
             const yayasanName = state.identity?.name || 'YAYASAN YA-BARRO';
-            const logoUrl = (unitObj && unitObj.logo) || state.identity?.logo || '';
-            const win = window.open('', '_blank', 'width=920,height=1080');
-            if (!win) { showToast('Izinkan popup browser untuk mencetak PDF Buku Induk.', 'warning'); return; }
-            const sheets = list.map(b => buildBukuIndukSheetHTML(b, unitObj, yayasanName, logoUrl, false)).join('');
-            const cover = buildBukuIndukCoverHTML(unitObj, yayasanName, logoUrl);
+            const win = window.open('', '_blank', 'width=840,height=1050');
+            if (!win) { showToast('Izinkan popup browser untuk mencetak.', 'warning'); return; }
+            const pagesHTML = list.map((p, idx) => {
+                const unitObj = (state.units || []).find(u => u.code === p.unit) || null;
+                const kopLogo = (unitObj && unitObj.logo) || state.identity?.logo || '';
+                const alamatGabung = [p.address, p.desa, p.kecamatan, p.kabupaten, p.provinsi].filter(Boolean).join(', ') || '-';
+                const ttlGabung = [p.pob, p.dob].filter(Boolean).join(', ') || '-';
+                const jkLabel = p.gender === 'P' ? 'Perempuan' : 'Laki-laki';
+                const photoUrl = p.files?.photo?.dataUrl || '';
+                const pageBreak = idx < list.length - 1 ? 'page-break' : '';
+                return `
+                <div class="formulir-page ${pageBreak}">
+                    <div class="kop">
+                        ${kopLogo ? `<img src="${kopLogo}" alt="Logo">` : ''}
+                        <div class="kop-text">
+                            <div class="kop-title">${yayasanName}</div>
+                            ${unitObj?.name ? `<div style="font-size:12.5px;font-weight:700;color:#064e3b;">${unitObj.name}</div>` : ''}
+                            <div class="kop-sub">${state.identity?.address || '-'} &bull; NPSN: ${state.identity?.npsn || '-'}</div>
+                        </div>
+                    </div>
+                    <div class="doc-title">FORMULIR PENDAFTARAN PESERTA DIDIK BARU (PPDB ONLINE 2027/2028)</div>
+                    <div class="meta-bar">
+                        <div><strong>No. Registrasi:</strong> ${p.regNo}</div>
+                        <div><strong>NIM Otomatis:</strong> ${p.nim || '-'}</div>
+                        <div><strong>Status:</strong> ${p.status || '-'}</div>
+                        <div><strong>Tanggal:</strong> ${p.date || '-'}</div>
+                    </div>
+
+                    <div class="sec">1. Pilihan Pendaftaran &amp; NIM</div>
+                    <div class="top-grid">
+                        <div class="top-left">
+                            <table class="form-tbl">
+                                <tr><td class="lbl">Unit Lembaga</td><td class="val">${unitObj?.name ? `${unitObj.name} (${p.unit})` : p.unit}</td></tr>
+                                <tr><td class="lbl">Jalur Pendaftaran</td><td class="val">${p.path || '-'}</td></tr>
+                                <tr><td class="lbl">Jenis Pendaftaran</td><td class="val">${p.regType || 'Siswa Baru'}</td></tr>
+                                <tr><td class="lbl">Program Asrama</td><td class="val">${p.program || 'Non-Mukim'}</td></tr>
+                                <tr><td class="lbl">NIM Lanjutan</td><td class="val">${p.prevNim || '-'}</td></tr>
+                            </table>
+                        </div>
+                        <div class="foto-box">${photoUrl ? `<img src="${photoUrl}" alt="Pas Foto">` : `Pas Foto<br>3 x 4`}</div>
+                    </div>
+
+                    <div class="sec">2. Identitas Calon Santri / Siswa</div>
+                    <table class="form-tbl">
+                        <tr><td class="lbl">Nama Lengkap</td><td class="val"><strong>${p.name || '-'}</strong></td></tr>
+                        <tr><td class="lbl">Jenis Kelamin</td><td class="val">${jkLabel}</td></tr>
+                        <tr><td class="lbl">NIK (16 Digit)</td><td class="val">${p.nik || '-'}</td></tr>
+                        <tr><td class="lbl">NISN</td><td class="val">${p.nisn || '-'}</td></tr>
+                        <tr><td class="lbl">No. KK (16 Digit)</td><td class="val">${p.kk || '-'}</td></tr>
+                        <tr><td class="lbl">Tempat, Tanggal Lahir</td><td class="val">${ttlGabung}</td></tr>
+                        <tr><td class="lbl">No. WhatsApp / HP</td><td class="val">${p.phone || '-'}</td></tr>
+                        <tr><td class="lbl">Alamat Lengkap</td><td class="val">${alamatGabung}</td></tr>
+                        <tr><td class="lbl">Sekolah Asal</td><td class="val">${p.prevSchool || '-'}</td></tr>
+                    </table>
+
+                    <div class="sec">3. Data Orang Tua / Wali</div>
+                    <table class="form-tbl">
+                        <tr><td class="lbl">Nama Ayah</td><td class="val">${p.fatherName || '-'}</td></tr>
+                        <tr><td class="lbl">NIK Ayah</td><td class="val">${p.fatherNik || '-'}</td></tr>
+                        <tr><td class="lbl">Nama Ibu</td><td class="val">${p.motherName || '-'}</td></tr>
+                        <tr><td class="lbl">NIK Ibu</td><td class="val">${p.motherNik || '-'}</td></tr>
+                        <tr><td class="lbl">Penghasilan Orang Tua</td><td class="val">${p.income || '-'}</td></tr>
+                        <tr><td class="lbl">Nama Wali</td><td class="val">${p.guardianName || '-'}</td></tr>
+                    </table>
+
+                    <div class="sec">4. Catatan Panitia Verifikasi</div>
+                    <table class="form-tbl">
+                        <tr><td class="lbl">Catatan</td><td class="val">${p.notes || '-'}</td></tr>
+                    </table>
+
+                    <div class="ttd-wrap">
+                        <div class="ttd-box">
+                            <div>Panitia PPDB / Verifikator,</div>
+                            <div class="ttd-line">( _______________________ )</div>
+                        </div>
+                        <div class="ttd-box">
+                            <div>${(state.identity?.address || '').split(',')[1]?.trim() || 'Tempat'}, ${new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' })}</div>
+                            <div>Orang Tua / Wali Calon Peserta Didik,</div>
+                            <div class="ttd-line">( ${p.fatherName || p.motherName || '_______________________'} )</div>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+
             win.document.write(`
-                <!DOCTYPE html><html><head><title>Buku Induk Siswa - ${unitFilter}</title>
+                <!DOCTYPE html><html><head><title>${list.length === 1 ? `Formulir PPDB - ${String(list[0].name || list[0].regNo || 'Siswa').replace(/[\\/:*?"<>|]+/g, '_')}` : `Formulir PPDB Online - ${unitFilter}`}</title>
                 <style>
-                    @page { size: A4 portrait; margin: 11mm 13mm; }
+                    @page { size: A4 portrait; margin: 12mm 14mm; }
                     * { box-sizing: border-box; }
-                    body { font-family: Arial, Helvetica, sans-serif; margin: 0; padding: 0; color: #0f172a; font-size: 10.5px; line-height: 1.35; }
-                    ${getBukuIndukSheetCSS()}
+                    body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; font-size: 11px; margin: 0; padding: 0; line-height: 1.38; }
+                    .formulir-page { width: 100%; }
+                    .page-break { page-break-after: always; break-after: page; }
+                    .kop { display: flex; align-items: center; gap: 12px; border-bottom: 3px solid #065f46; padding-bottom: 8px; margin-bottom: 10px; }
+                    .kop img { height: 54px; width: auto; object-fit: contain; flex-shrink: 0; }
+                    .kop-text { flex: 1; text-align: center; }
+                    .kop-title { font-size: 16px; font-weight: 700; color: #065f46; text-transform: uppercase; margin: 0; }
+                    .kop-sub { font-size: 10.5px; color: #475569; margin-top: 2px; }
+                    .doc-title { text-align: center; font-size: 13px; font-weight: 700; background: #ecfdf5; border: 1.5px solid #065f46; color: #064e3b; padding: 6px 10px; margin-bottom: 10px; border-radius: 4px; }
+                    .meta-bar { display: flex; justify-content: space-between; gap: 10px; font-size: 10.5px; margin-bottom: 10px; padding: 6px 10px; background: #f8fafc; border: 1px solid #cbd5e1; }
+                    .sec { font-weight: 700; font-size: 11px; color: #065f46; background: #f1f5f9; border-left: 4px solid #065f46; padding: 4px 8px; margin: 8px 0 4px 0; page-break-after: avoid; break-after: avoid; }
+                    table.form-tbl { width: 100%; border-collapse: collapse; table-layout: fixed; }
+                    table.form-tbl td { border: 1px solid #cbd5e1; padding: 4px 7px; vertical-align: top; word-wrap: break-word; }
+                    table.form-tbl td.lbl { width: 32%; background: #f8fafc; font-weight: 600; color: #334155; }
+                    table.form-tbl td.val { width: 68%; color: #0f172a; }
+                    .top-grid { display: flex; gap: 10px; align-items: flex-start; }
+                    .top-left { flex: 1; }
+                    .foto-box { width: 88px; height: 114px; border: 1.5px solid #065f46; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 10px; color: #64748b; flex-shrink: 0; overflow: hidden; background: #f8fafc; }
+                    .foto-box img { width: 100%; height: 100%; object-fit: cover; }
+                    .ttd-wrap { display: flex; justify-content: space-between; margin-top: 18px; page-break-inside: avoid; break-inside: avoid; font-size: 11px; }
+                    .ttd-box { width: 45%; text-align: center; }
+                    .ttd-line { margin-top: 56px; font-weight: 700; text-decoration: underline; }
+                    @media print { .no-print { display: none !important; } }
                 </style></head><body>
-                ${cover}
-                ${sheets || '<div style="padding:24px;text-align:center;color:#64748b;">Belum ada data siswa pada filter ini.</div>'}
+                ${pagesHTML}
                 <div class="no-print" style="position:fixed;top:12px;right:12px;z-index:9999;display:flex;gap:8px;background:#022c22;padding:8px 12px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.25);">
 <button onclick="window.onafterprint=function(){window.close();};window.print();" style="background:#f59e0b;color:#022c22;border:none;padding:6px 14px;border-radius:6px;font-weight:700;cursor:pointer;">Cetak / Simpan PDF</button>
 <button onclick="window.close()" style="background:#e2e8f0;color:#0f172a;border:none;padding:6px 12px;border-radius:6px;font-weight:600;cursor:pointer;">Tutup</button>
@@ -4370,10 +4780,10 @@ ON CONFLICT (id) DO NOTHING;</div>
                         state.pengurus[idx].quote = quote;
                         if (photo) state.pengurus[idx].photo = photo;
                     }
-                    showToast('Pengurus yayasan diperbarui!');
+                    showToast('Pengurus yayasan berhasil diperbarui!');
                 } else {
                     state.pengurus.push({ id: Date.now(), name, role, quote, photo: photo || 'https://placehold.co/200x200/065f46/ffffff?text=Pengurus' });
-                    showToast('Pengurus yayasan ditambahkan!');
+                    showToast('Pengurus yayasan baru ditambahkan!');
                 }
                 saveStateToStorage();
                 navigateAdmin('pengurus_admin');
@@ -4397,7 +4807,7 @@ ON CONFLICT (id) DO NOTHING;</div>
         function deletePengurus(id) {
             state.pengurus = state.pengurus.filter(p => p.id !== id);
             saveStateToStorage();
-            showToast('Pengurus dihapus.', 'warning');
+            showToast('Pengurus yayasan dihapus.', 'warning');
             navigateAdmin('pengurus_admin');
         }
 
@@ -4407,13 +4817,14 @@ ON CONFLICT (id) DO NOTHING;</div>
             u.name = document.getElementById(`unit-name-${idx}`).value.trim();
             u.head = document.getElementById(`unit-head-${idx}`).value.trim();
             u.accreditation = document.getElementById(`unit-accreditation-${idx}`).value.trim();
-            u.npsn = document.getElementById(`unit-npsn-${idx}`).value.trim();
-            u.nsm = document.getElementById(`unit-nsm-${idx}`).value.trim();
-            u.students = parseInt(document.getElementById(`unit-students-${idx}`).value, 10) || 0;
-            u.teachers = parseInt(document.getElementById(`unit-teachers-${idx}`).value, 10) || 0;
+            u.npsn = (document.getElementById(`unit-npsn-${idx}`)?.value || '').trim();
+            u.nsm = (document.getElementById(`unit-nsm-${idx}`)?.value || '').trim();
+            u.students = Number(document.getElementById(`unit-students-${idx}`).value) || 0;
+            u.teachers = Number(document.getElementById(`unit-teachers-${idx}`).value) || 0;
             u.vision = document.getElementById(`unit-vision-${idx}`).value.trim();
             u.mission = document.getElementById(`unit-mission-${idx}`).value.trim();
             saveStateToStorage();
+            renderNavigation();
             showToast(`Data ${u.code} berhasil disimpan!`);
         }
 
@@ -4425,7 +4836,7 @@ ON CONFLICT (id) DO NOTHING;</div>
                 if (!dataUrl) return;
                 state.units[idx][field] = dataUrl;
                 saveStateToStorage();
-                showToast(`Gambar ${field} ${state.units[idx].code} tersimpan!`);
+                showToast(`Gambar ${field} ${state.units[idx].code} berhasil disimpan!`);
             });
         }
 
@@ -4437,9 +4848,9 @@ ON CONFLICT (id) DO NOTHING;</div>
             const fileInput = document.getElementById(`us-file-${idx}`);
             const finish = (photo) => {
                 if (!Array.isArray(state.units[idx].structure)) state.units[idx].structure = [];
-                state.units[idx].structure.push({ id: Date.now(), name, role, quote, photo: photo || 'https://placehold.co/200x200/065f46/ffffff?text=Pengurus' });
+                state.units[idx].structure.push({ id: Date.now(), name, role, quote, photo: photo || 'https://placehold.co/180x200/065f46/ffffff?text=Pengurus' });
                 saveStateToStorage();
-                showToast('Anggota struktur pengurus ditambahkan!');
+                showToast('Pengurus unit ditambahkan!');
                 navigateAdmin('units_admin');
             };
             if (fileInput?.files?.[0]) compressImageFile(fileInput.files[0], 450, 0.72).then(finish);
@@ -4449,7 +4860,7 @@ ON CONFLICT (id) DO NOTHING;</div>
         function deleteUnitStructureMember(idx, memberId) {
             state.units[idx].structure = (state.units[idx].structure || []).filter(s => s.id !== memberId);
             saveStateToStorage();
-            showToast('Anggota struktur dihapus.', 'warning');
+            showToast('Pengurus unit dihapus.', 'warning');
             navigateAdmin('units_admin');
         }
 
@@ -4463,11 +4874,11 @@ ON CONFLICT (id) DO NOTHING;</div>
             const today = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
             if (editId) {
                 const idx = state.news.findIndex(n => n.id == editId);
-                if (idx !== -1) { state.news[idx].title = title; state.news[idx].unit = unit; state.news[idx].category = category; state.news[idx].summary = summary; }
+                if (idx !== -1) Object.assign(state.news[idx], { title, unit, category, summary });
                 showToast('Berita diperbarui!');
             } else {
-                state.news.unshift({ id: Date.now(), title, unit, category, date: today, views: 1, summary });
-                showToast('Berita ditambahkan!');
+                state.news.unshift({ id: Date.now(), title, unit, category, summary, date: today, views: 1 });
+                showToast('Berita baru ditambahkan!');
             }
             saveStateToStorage();
             navigateAdmin('news_admin');
@@ -4501,7 +4912,11 @@ ON CONFLICT (id) DO NOTHING;</div>
             const finish = (image) => {
                 if (editId) {
                     const idx = state.galleries.findIndex(g => g.id == editId);
-                    if (idx !== -1) { state.galleries[idx].title = title; state.galleries[idx].unit = unit; if (image) state.galleries[idx].image = image; }
+                    if (idx !== -1) {
+                        state.galleries[idx].title = title;
+                        state.galleries[idx].unit = unit;
+                        if (image) state.galleries[idx].image = image;
+                    }
                     showToast('Galeri diperbarui!');
                 } else {
                     state.galleries.unshift({ id: Date.now(), title, unit, date: today, image: image || 'https://placehold.co/600x400/065f46/ffffff?text=Galeri' });
@@ -4530,20 +4945,10 @@ ON CONFLICT (id) DO NOTHING;</div>
             navigateAdmin('gallery_admin');
         }
 
-        function onNimArchiveUnitChange(unit) {
-            const cfg = (state.unitNimConfig && state.unitNimConfig[unit]) || { year: '27', prefix: unit, lastSeq: 0 };
-            const yEl = document.getElementById('cfg-nim-year');
-            const pEl = document.getElementById('cfg-nim-prefix');
-            const sEl = document.getElementById('cfg-nim-last-seq');
-            if (yEl) yEl.value = cfg.year || '27';
-            if (pEl) pEl.value = cfg.prefix || unit;
-            if (sEl) sEl.value = cfg.lastSeq ?? 0;
-        }
-
         async function submitPPDBToCloudDirect(entry) {
-            if (!window.YB_SUPABASE_SYNC || typeof window.YB_SUPABASE_SYNC.upsertPPDBEntry !== 'function') return false;
+            if (!window.YB_SUPABASE_SYNC || typeof window.YB_SUPABASE_SYNC.upsertPPDB !== 'function') return false;
             try {
-                await window.YB_SUPABASE_SYNC.upsertPPDBEntry(entry);
+                await window.YB_SUPABASE_SYNC.upsertPPDB(entry);
                 return true;
             } catch {
                 return false;
@@ -4551,47 +4956,245 @@ ON CONFLICT (id) DO NOTHING;</div>
         }
 
         async function syncNowToCloud() {
-            if (!window.YB_SUPABASE_SYNC || typeof window.YB_SUPABASE_SYNC.pushState !== 'function') {
+            if (!window.YB_SUPABASE_SYNC || typeof window.YB_SUPABASE_SYNC.saveStateToCloud !== 'function') {
                 showToast('Konektor Supabase belum aktif.', 'warning');
                 return;
             }
             try {
-                await window.YB_SUPABASE_SYNC.pushState(buildStatePayload());
+                await window.YB_SUPABASE_SYNC.saveStateToCloud(buildStatePayload());
                 showToast('Sinkronisasi ke Supabase Cloud berhasil!');
             } catch (err) {
-                showToast('Gagal sync ke Cloud: ' + (err.message || err), 'danger');
+                showToast(err.message || 'Gagal sinkronisasi ke Cloud.', 'danger');
             }
         }
 
-        function restoreViewFromStorage() {
+        function restoreViewStateOnBoot() {
             try {
                 const rawView = localStorage.getItem(YB_VIEW_STATE_KEY);
+                const viewState = rawView ? JSON.parse(rawView) : null;
+                if (viewState && viewState.publicRoute) {
+                    state.publicRoute = viewState.publicRoute;
+                    state.activeUnitCode = viewState.activeUnitCode || null;
+                }
+                if (viewState && viewState.adminRoute) {
+                    state.adminRoute = viewState.adminRoute;
+                }
                 const rawSess = localStorage.getItem(YB_ADMIN_SESSION_KEY);
-                const view = rawView ? JSON.parse(rawView) : null;
                 const sess = rawSess ? JSON.parse(rawSess) : null;
-                if (view?.publicRoute) state.publicRoute = view.publicRoute;
-                if (view?.activeUnitCode) state.activeUnitCode = view.activeUnitCode;
-                if (sess?.loggedIn) {
+                const authSess = window.YB_SUPABASE_SYNC?.getAuthSession?.();
+                if (authSess && authSess.access_token) {
                     state.isAdminLoggedIn = true;
-                    state.adminRoute = view?.adminRoute || sess.adminRoute || 'dashboard';
+                    state.adminAuth.email = authSess.user?.email || '';
+                    if (viewState && viewState.isAdminView) {
+                        openAdminPortal();
+                        return;
+                    }
+                } else if (sess && sess.loggedIn) {
+                    clearAdminSession();
                 }
-                if (sess?.loggedIn && view?.isAdminView) {
-                    document.getElementById('public-app').classList.add('d-none');
-                    document.getElementById('admin-app').classList.remove('d-none');
-                    syncSidebarLogoUI();
-                    renderAdminMenu();
-                    navigateAdmin(state.adminRoute);
-                    return;
-                }
-            } catch {}
+            } catch (err) {}
             navigatePublic(state.publicRoute || 'beranda');
         }
 
-        loadStateFromStorage();
-        syncIdentityUI();
-        renderNavigation();
-        restoreViewFromStorage();
-        restorePPDBInfoFromIDB().then(() => restoreAllStudentPPDBFilesFromIDB());
+        window.addEventListener('DOMContentLoaded', async () => {
+            loadStateFromStorage();
+            syncIdentityUI();
+            renderNavigation();
+            await restorePPDBInfoFromIDB();
+            await restoreAllStudentPPDBFilesFromIDB();
+            restoreViewStateOnBoot();
+            if (window.YB_SUPABASE_SYNC && typeof window.YB_SUPABASE_SYNC.init === 'function') {
+                window.YB_SUPABASE_SYNC.init(state, {
+                    onRemoteStateLoaded: () => {
+                        syncIdentityUI();
+                        renderNavigation();
+                        if (!document.getElementById('admin-app').classList.contains('d-none')) {
+                            navigateAdmin(state.adminRoute || 'dashboard');
+                        } else {
+                            navigatePublic(state.publicRoute || 'beranda');
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        (function () {
+            const SUPABASE_URL = 'https://qkpxrlglfetlqgyxlzfg.supabase.co';
+            const SUPABASE_KEY = 'sb_publishable_kpjcBDvYMQQLHhiArkISiA_vSXeYhPY';
+            const TABLE_NAME = 'portal_state_sync';
+            const ROW_ID = 'yabarro_main';
+            const AUTH_STORAGE_KEY = 'yabarro_sb_auth_v1';
+
+            let client = null;
+            let currentSession = null;
+            let boundState = null;
+            let callbacks = {};
+            let syncTimer = null;
+
+            function getClient() {
+                if (client) return client;
+                if (window.supabase && typeof window.supabase.createClient === 'function') {
+                    client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+                        auth: {
+                            persistSession: true,
+                            autoRefreshToken: true,
+                            storageKey: AUTH_STORAGE_KEY
+                        }
+                    });
+                }
+                return client;
+            }
+
+            function saveSessionCache(session) {
+                currentSession = session || null;
+                try {
+                    if (session) localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(session));
+                    else localStorage.removeItem(AUTH_STORAGE_KEY);
+                } catch (_) {}
+            }
+
+            function loadSessionCache() {
+                try {
+                    const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+                    if (raw) currentSession = JSON.parse(raw);
+                } catch (_) {}
+                return currentSession;
+            }
+
+            function applyRemotePayload(payload) {
+                if (!boundState || !payload || typeof payload !== 'object') return;
+                if (payload.identity) boundState.identity = { ...boundState.identity, ...payload.identity };
+                if (Array.isArray(payload.pengurus)) boundState.pengurus = payload.pengurus;
+                if (Array.isArray(payload.units)) boundState.units = payload.units;
+                if (Array.isArray(payload.galleries)) boundState.galleries = payload.galleries;
+                if (Array.isArray(payload.news)) boundState.news = payload.news;
+                if (Array.isArray(payload.documents)) boundState.documents = payload.documents;
+                if (Array.isArray(payload.teacherDocs)) boundState.teacherDocs = payload.teacherDocs;
+                if (Array.isArray(payload.teachers)) boundState.teachers = payload.teachers;
+                if (Array.isArray(payload.ppdbList)) boundState.ppdbList = payload.ppdbList;
+                if (Array.isArray(payload.bukuInduk)) boundState.bukuInduk = payload.bukuInduk;
+                if (payload.ppdbInfo) boundState.ppdbInfo = { ...boundState.ppdbInfo, ...payload.ppdbInfo };
+                if (typeof payload.ppdbCounter === 'number') boundState.ppdbCounter = payload.ppdbCounter;
+                if (payload.nimEntryYear) boundState.nimEntryYear = payload.nimEntryYear;
+                if (typeof payload.nimLastSequence === 'number') boundState.nimLastSequence = payload.nimLastSequence;
+                if (payload.unitNimConfig) boundState.unitNimConfig = { ...boundState.unitNimConfig, ...payload.unitNimConfig };
+            }
+
+            async function saveStateToCloud(payload) {
+                const sb = getClient();
+                if (!sb) throw new Error('SDK Supabase belum termuat.');
+                const { error } = await sb
+                    .from(TABLE_NAME)
+                    .upsert({
+                        id: ROW_ID,
+                        payload: payload || (typeof buildStatePayload === 'function' ? buildStatePayload() : {}),
+                        updated_at: new Date().toISOString()
+                    }, { onConflict: 'id' });
+                if (error) throw error;
+            }
+
+            async function loadStateFromCloud() {
+                const sb = getClient();
+                if (!sb) return null;
+                const { data, error } = await sb
+                    .from(TABLE_NAME)
+                    .select('payload')
+                    .eq('id', ROW_ID)
+                    .maybeSingle();
+                if (error) {
+                    console.warn('[YB-SB-LOAD]', error.message);
+                    return null;
+                }
+                return data?.payload || null;
+            }
+
+            window.queueAutoSyncToCloud = function () {
+                if (!currentSession || !currentSession.access_token) return;
+                clearTimeout(syncTimer);
+                syncTimer = setTimeout(async () => {
+                    try {
+                        const payload = typeof buildStatePayload === 'function' ? buildStatePayload() : null;
+                        if (payload) await saveStateToCloud(payload);
+                    } catch (err) {
+                        console.warn('[YB-SB-AUTO-SYNC]', err.message || err);
+                    }
+                }, 1200);
+            };
+
+            window.YB_SUPABASE_SYNC = {
+                async init(stateRef, opts = {}) {
+                    boundState = stateRef;
+                    callbacks = opts || {};
+                    const sb = getClient();
+                    if (sb) {
+                        try {
+                            const { data } = await sb.auth.getSession();
+                            if (data?.session) saveSessionCache(data.session);
+                            sb.auth.onAuthStateChange((_event, session) => {
+                                saveSessionCache(session);
+                                if (boundState) {
+                                    boundState.isAdminLoggedIn = Boolean(session && session.access_token);
+                                    boundState.adminAuth.email = session?.user?.email || '';
+                                }
+                            });
+                        } catch (err) {
+                            console.warn('[YB-SB-AUTH-INIT]', err.message || err);
+                        }
+                    }
+                    const remotePayload = await loadStateFromCloud();
+                    if (remotePayload && Object.keys(remotePayload).length > 0) {
+                        applyRemotePayload(remotePayload);
+                        if (typeof saveStateToStorage === 'function') {
+                            try { localStorage.setItem(YB_STORAGE_KEY, JSON.stringify(remotePayload)); } catch (_) {}
+                        }
+                        if (typeof callbacks.onRemoteStateLoaded === 'function') {
+                            callbacks.onRemoteStateLoaded(remotePayload);
+                        }
+                    }
+                },
+                getAuthSession() {
+                    return loadSessionCache();
+                },
+                async signInWithPassword(email, password) {
+                    const sb = getClient();
+                    if (!sb) throw new Error('SDK Supabase belum termuat.');
+                    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+                    if (error) throw error;
+                    saveSessionCache(data.session);
+                    return data.session;
+                },
+                async sendPasswordReset(email) {
+                    const sb = getClient();
+                    if (!sb) throw new Error('SDK Supabase belum termuat.');
+                    const { error } = await sb.auth.resetPasswordForEmail(email, {
+                        redirectTo: window.location.origin + window.location.pathname
+                    });
+                    if (error) throw error;
+                },
+                async updatePassword(newPassword) {
+                    const sb = getClient();
+                    if (!sb) throw new Error('SDK Supabase belum termuat.');
+                    const { error } = await sb.auth.updateUser({ password: newPassword });
+                    if (error) throw error;
+                },
+                async signOutAuth() {
+                    const sb = getClient();
+                    saveSessionCache(null);
+                    if (sb) {
+                        try { await sb.auth.signOut(); } catch (_) {}
+                    }
+                },
+                saveStateToCloud,
+                async upsertPPDB(entry) {
+                    if (!boundState) return;
+                    const payload = typeof buildStatePayload === 'function' ? buildStatePayload() : boundState;
+                    await saveStateToCloud(payload);
+                    return entry;
+                }
+            };
+        })();
     </script>
 </body>
 </html>
