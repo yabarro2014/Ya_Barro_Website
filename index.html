@@ -1969,7 +1969,6 @@
                                 <h3 class="fw-extrabold text-success mb-1">Formulir PPDB Online 2027/2028</h3>
                                 <p class="text-muted small mb-3">Nomor Registrasi: <strong id="ppdb-reg-preview">${next.regNo}</strong> &bull; NIM Otomatis: <strong class="text-success" id="preview-nim-badge">${next.nim}</strong></p>
 
-                                <div id="ppdb-result-box" class="mb-3"></div>
                                 <form onsubmit="submitPPDBForm(event)" class="row g-3">
                                     <!-- Bagian 1: Pilihan Pendaftaran -->
                                     <div class="col-12">
@@ -2056,6 +2055,7 @@
                                     </div>
                                     <div class="col-12"><button type="submit" id="ppdb-submit-btn" class="btn btn-success fw-bold rounded-pill px-4 py-2" disabled><i class="bi bi-send-fill me-1"></i> Kirim Pendaftaran PPDB</button></div>
                                 </form>
+                                <div id="ppdb-result-box" class="mt-3"></div>
                             </div>
                         </div>
                         <div class="col-lg-4">
@@ -2288,7 +2288,7 @@
             const today = new Date().toISOString().slice(0, 10);
 
             const uploadedFiles = { photo: photoFile, kk: kkFile, akta: aktaFile, ijazah: ijazahFile, extra: extraFile };
-            await saveStudentPPDBFilesToIDB(gen.regNo, uploadedFiles);
+            saveStudentPPDBFilesToIDB(gen.regNo, uploadedFiles).catch(() => {});
             const newEntry = {
                 regNo: gen.regNo, nim: finalNim, prevNim, pin, name, unit, gender, path, regType, program,
                 nik, nisn, kk, pob, dob, phone, address, provinsi, kabupaten, kecamatan, desa, prevSchool,
