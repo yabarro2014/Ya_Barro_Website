@@ -4015,9 +4015,11 @@ ON CONFLICT (id) DO NOTHING;</div>
                     .bi-page {
                         width: 100% !important;
                         height: auto !important;
-                        min-height: 0 !important;
+                        min-height: 300mm !important;
                         max-height: none !important;
-                        display: block !important;
+                        display: flex !important;
+                        flex-direction: column !important;
+                        justify-content: space-between !important;
                         overflow: visible !important;
                         page-break-inside: avoid !important;
                         break-inside: avoid !important;
@@ -4034,13 +4036,13 @@ ON CONFLICT (id) DO NOTHING;</div>
                         page-break-after: always !important;
                         break-after: page !important;
                     }
-                    table.induk { font-size: 9.2pt !important; line-height: 1.08 !important; }
-                    table.induk td { padding: 1px 4px !important; }
-                    table.induk td.sec-title { padding: 2px 6px !important; font-size: 9.8pt !important; }
-                    .header-wrap { margin-bottom: 4px !important; padding-bottom: 3px !important; }
-                    .title-box h2 { font-size: 13.5pt !important; margin-bottom: 2px !important; }
-                    .foto-box { width: 70px !important; height: 88px !important; }
-                    .bi-footer-note { margin-top: 4px !important; padding-top: 3px !important; font-size: 8.5pt !important; }
+                    table.induk { font-size: 10.3pt !important; line-height: 1.32 !important; }
+                    table.induk td { padding: 4.5px 6px !important; }
+                    table.induk td.sec-title { padding: 5.5px 8px !important; font-size: 10.8pt !important; margin-top: 4px; }
+                    .header-wrap { margin-bottom: 10px !important; padding-bottom: 8px !important; }
+                    .title-box h2 { font-size: 15pt !important; margin-bottom: 4px !important; }
+                    .foto-box { width: 82px !important; height: 106px !important; }
+                    .bi-footer-note { margin-top: 12px !important; padding-top: 6px !important; font-size: 9.2pt !important; }
                     table.induk tr { page-break-inside: avoid; break-inside: avoid; }
                 }
                 * { box-sizing: border-box; }
@@ -4058,8 +4060,8 @@ ON CONFLICT (id) DO NOTHING;</div>
                 .foto-box { width: 78px; height: 100px; border: 1.5px solid #000; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 9.5pt; flex-shrink: 0; overflow: hidden; background: #fafafa; }
                 .foto-box img { width: 100%; height: 100%; object-fit: cover; }
                 table.induk { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 10.3pt; line-height: 1.18; text-align: left; }
-                table.induk td { padding: 1.8px 5px; vertical-align: top; text-align: left !important; overflow-wrap: break-word; word-break: normal; }
-                table.induk td.sec-title { font-weight: 700; font-size: 11pt; background: #f1f5f9; padding: 3px 7px; border-top: 1.5px solid #000; border-bottom: 1.2px solid #000; text-align: left !important; page-break-after: avoid; break-after: avoid; }
+                table.induk td { padding: 4px 5px; vertical-align: top; text-align: left !important; overflow-wrap: break-word; word-break: normal; }
+                table.induk td.sec-title { font-weight: 700; font-size: 11pt; background: #f1f5f9; padding: 5px 7px; border-top: 1.5px solid #000; border-bottom: 1.2px solid #000; text-align: left !important; page-break-after: avoid; break-after: avoid; }
                 table.induk td.num { width: 32px; text-align: left !important; padding-right: 4px; font-weight: 600; }
                 table.induk td.sub { width: 26px; text-align: left !important; }
                 table.induk td.label { width: 215px; text-align: left !important; }
