@@ -4144,6 +4144,11 @@ ON CONFLICT (id) DO NOTHING;</div>
             const unitObj = state.units.find(u => u.code === unitFilter);
             const yayasanName = state.identity?.name || 'YAYASAN YA-BARRO';
             const lembagaLabel = unitObj ? `${unitObj.name} (${unitObj.code})` : 'SEMUA LEMBAGA PENDIDIKAN';
+            const coverDocTitle = unitFilter === 'PONPES'
+                ? 'BUKU INDUK SANTRI'
+                : (unitFilter === 'LKSA'
+                    ? 'BUKU INDUK ANAK ASUH'
+                    : (unitObj ? 'BUKU INDUK SISWA' : 'BUKU INDUK SISWA / SANTRI'));
             const logoSrc = (unitObj && unitObj.logo) || state.identity?.logo || '';
             const npsn = (unitObj && unitObj.npsn) ? unitObj.npsn : (state.identity?.npsn || '-');
             const akreditasi = (unitObj && unitObj.accreditation) ? unitObj.accreditation : (state.identity?.accreditation || '-');
@@ -4421,7 +4426,7 @@ ON CONFLICT (id) DO NOTHING;</div>
                             <div class="main-hero">
                                 <div class="doc-badge">Dokumen Register Induk</div>
                                 <div class="main-title-box">
-                                    <h2 class="main-title">BUKU INDUK<br>SISWA / SANTRI</h2>
+                                    <h2 class="main-title" style="white-space:nowrap; font-size:23pt; letter-spacing:1.4px;">${coverDocTitle}</h2>
                                     <div class="main-sub">Tahun Pelajaran 2026 / 2027 &ndash; 2027 / 2028</div>
                                 </div>
 
@@ -4454,12 +4459,9 @@ ON CONFLICT (id) DO NOTHING;</div>
 
                             <div class="footer-area">
                                 <div class="footer-left">
-                                    <div><strong>${yayasanName}</strong></div>
                                     <div>Dokumen ini dicetak otomatis melalui Portal Terintegrasi</div>
                                 </div>
                                 <div class="ttd-block">
-                                    <div>Mengetahui,</div>
-                                    <div style="font-weight:600;margin-top:2px;">Kepala Lembaga / Pengasuh</div>
                                     <div class="ttd-line">&nbsp;</div>
                                 </div>
                             </div>
