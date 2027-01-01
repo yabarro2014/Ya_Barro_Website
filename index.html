@@ -1241,11 +1241,20 @@
         }
 
         function onPPDBUnitChange(unitCode) {
-            const next = generateNextPPDBNumbers(unitCode);
             const nimInput = document.getElementById('ppdb-nim');
             const badge = document.getElementById('preview-nim-badge');
+            const regPreview = document.getElementById('ppdb-reg-preview');
+            if (!unitCode) {
+                if (nimInput) nimInput.value = '';
+                if (badge) badge.textContent = '-';
+                if (regPreview) regPreview.textContent = '-';
+                updateManualFormButtonLabel('');
+                return;
+            }
+            const next = generateNextPPDBNumbers(unitCode);
             if (nimInput) nimInput.value = next.nim;
             if (badge) badge.textContent = next.nim;
+            if (regPreview) regPreview.textContent = next.regNo;
             updateManualFormButtonLabel(unitCode);
         }
 
@@ -1977,7 +1986,7 @@
                                                 <i class="bi bi-1-circle-fill me-1"></i> Pilihan Pendaftaran &amp; NIM
                                             </div>
                                             <div class="row g-3">
-                                                <div class="col-md-6"><label class="form-label small fw-semibold">Unit Lembaga *</label><select id="ppdb-unit" class="form-select form-select-sm" onchange="onPPDBUnitChange(this.value)">${state.units.map(u => `<option value="${u.code}">${u.name} (${u.code})</option>`).join('')}</select></div>
+                                                <div class="col-md-6"><label class="form-label small fw-semibold">Unit Lembaga *</label><select id="ppdb-unit" class="form-select form-select-sm" onchange="onPPDBUnitChange(this.value)" required><option value="" selected>-- Pilih Lembaga --</option>${state.units.map(u => `<option value="${u.code}">${u.name} (${u.code})</option>`).join('')}</select></div>
                                                 <div class="col-md-6"><label class="form-label small fw-semibold">Jalur *</label><select id="ppdb-path" class="form-select form-select-sm"><option value="Reguler">Reguler</option><option value="Prestasi">Prestasi</option><option value="Tahfidz">Tahfidz</option><option value="Afirmasi">Afirmasi</option></select></div>
                                                 <div class="col-md-6"><label class="form-label small fw-semibold">Jenis Pendaftaran</label><select id="ppdb-reg-type" class="form-select form-select-sm"><option value="Siswa Baru">Siswa Baru</option><option value="Pindahan">Pindahan</option></select></div>
                                                 <div class="col-md-6"><label class="form-label small fw-semibold">Program Asrama</label><select id="ppdb-program" class="form-select form-select-sm"><option value="Non-Mukim">Non-Mukim</option><option value="Mukim">Mukim (Asrama)</option></select></div>
@@ -2087,6 +2096,7 @@
                                             <i class="bi bi-building me-1"></i>Pilih Lembaga (Formulir Manual):
                                         </label>
                                         <select id="ppdb-manual-unit-select" class="form-select form-select-sm rounded-3 mb-2" onchange="updateManualFormButtonLabel(this.value)">
+                                            <option value="" selected>-- Pilih Lembaga --</option>
                                             ${state.units.map(u => `<option value="${u.code}">${u.name} (${u.code})</option>`).join('')}
                                         </select>
                                         <button type="button" id="ppdb-manual-form-btn" onclick="previewPPDBInfoFile('manualFormFile', document.getElementById('ppdb-manual-unit-select')?.value || 'TK')" class="btn btn-sm btn-outline-primary rounded-pill px-3 text-start text-truncate fw-semibold w-100">
@@ -2328,13 +2338,14 @@
                 </div>
             `;
             e.target.reset();
-            const after = generateNextPPDBNumbers(unit);
+            const ppdbUnitEl = document.getElementById('ppdb-unit');
+            if (ppdbUnitEl) ppdbUnitEl.value = '';
             const nimInput = document.getElementById('ppdb-nim');
             const regPreview = document.getElementById('ppdb-reg-preview');
             const badge = document.getElementById('preview-nim-badge');
-            if (nimInput) nimInput.value = after.nim;
-            if (regPreview) regPreview.textContent = after.regNo;
-            if (badge) badge.textContent = after.nim;
+            if (nimInput) nimInput.value = '';
+            if (regPreview) regPreview.textContent = '-';
+            if (badge) badge.textContent = '-';
             showToast(`Pendaftaran ${name} berhasil! NIM: ${finalNim}`);
         }
 
@@ -2947,6 +2958,7 @@
                             <div class="col-md-2">
                                 <label class="form-label small fw-semibold mb-0">Unit Lembaga *</label>
                                 <select id="guru-unit" class="form-select form-select-sm" required>
+                                    <option value="" selected>-- Pilih Lembaga --</option>
                                     ${state.units.map(u => `<option value="${u.code}">${u.code}</option>`).join('')}
                                 </select>
                             </div>
@@ -2996,6 +3008,7 @@
                             <div class="col-md-3">
                                 <label class="form-label small fw-semibold">Pilih Lembaga</label>
                                 <select id="td-unit" class="form-select form-select-sm" required>
+                                    <option value="" selected>-- Pilih Lembaga --</option>
                                     ${state.units.map(u => `<option value="${u.code}">${u.name} (${u.code})</option>`).join('')}
                                 </select>
                             </div>
@@ -3058,7 +3071,7 @@
                         <form onsubmit="saveNews(event)" class="row g-2">
                             <input type="hidden" id="news-edit-id" value="">
                             <div class="col-md-6"><input type="text" id="news-title" class="form-control form-control-sm" placeholder="Judul berita..." required></div>
-                            <div class="col-md-3"><select id="news-unit" class="form-select form-select-sm">${state.units.map(u => `<option value="${u.code}">${u.code}</option>`).join('')}</select></div>
+                            <div class="col-md-3"><select id="news-unit" class="form-select form-select-sm" required><option value="" selected>-- Pilih Lembaga --</option>${state.units.map(u => `<option value="${u.code}">${u.code}</option>`).join('')}</select></div>
                             <div class="col-md-3"><select id="news-category" class="form-select form-select-sm"><option value="Kegiatan">Kegiatan</option><option value="Prestasi">Prestasi</option><option value="Pengumuman">Pengumuman</option></select></div>
                             <div class="col-12"><textarea id="news-summary" class="form-control form-control-sm" rows="2" placeholder="Ringkasan isi berita..." required></textarea></div>
                             <div class="col-12 d-flex gap-2">
@@ -3097,7 +3110,7 @@
                         <form onsubmit="saveGallery(event)" class="row g-2">
                             <input type="hidden" id="gallery-edit-id" value="">
                             <div class="col-md-5"><input type="text" id="gallery-title" class="form-control form-control-sm" placeholder="Judul foto / kegiatan..." required></div>
-                            <div class="col-md-3"><select id="gallery-unit" class="form-select form-select-sm">${state.units.map(u => `<option value="${u.code}">${u.code}</option>`).join('')}</select></div>
+                            <div class="col-md-3"><select id="gallery-unit" class="form-select form-select-sm" required><option value="" selected>-- Pilih Lembaga --</option>${state.units.map(u => `<option value="${u.code}">${u.code}</option>`).join('')}</select></div>
                             <div class="col-md-4"><input type="file" id="gallery-file" accept="image/*" class="form-control form-control-sm"></div>
                             <div class="col-12 d-flex gap-2">
                                 <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3">Simpan Galeri</button>
@@ -3137,7 +3150,8 @@
                             </div>
                             <div class="col-md-3">
                                 <label class="form-label small fw-semibold mb-0">Pilih Lembaga</label>
-                                <select id="cfg-nim-unit" class="form-select form-select-sm" onchange="const c=state.unitNimConfig[this.value]||{year:'27',prefix:this.value,lastSeq:0}; document.getElementById('cfg-nim-year').value=c.year; document.getElementById('cfg-nim-prefix').value=c.prefix; document.getElementById('cfg-nim-last-seq').value=c.lastSeq;">
+                                <select id="cfg-nim-unit" class="form-select form-select-sm" required onchange="if(!this.value){document.getElementById('cfg-nim-year').value='';document.getElementById('cfg-nim-prefix').value='';document.getElementById('cfg-nim-last-seq').value='';return;} const c=state.unitNimConfig[this.value]||{year:'27',prefix:this.value,lastSeq:0}; document.getElementById('cfg-nim-year').value=c.year; document.getElementById('cfg-nim-prefix').value=c.prefix; document.getElementById('cfg-nim-last-seq').value=c.lastSeq;">
+                                    <option value="" selected>-- Pilih Lembaga --</option>
                                     ${state.units.map(u => `<option value="${u.code}">${u.name} (${u.code})</option>`).join('')}
                                 </select>
                             </div>
@@ -3188,6 +3202,7 @@
                             <div class="row g-2 align-items-center mb-2">
                                 <div class="col-md-4">
                                     <select id="cfg-manual-unit" class="form-select form-select-sm">
+                                        <option value="" selected>-- Pilih Lembaga --</option>
                                         ${state.units.map(u => `<option value="${u.code}">${u.name} (${u.code})</option>`).join('')}
                                     </select>
                                 </div>
@@ -3721,7 +3736,7 @@ ON CONFLICT (id) DO NOTHING;</div>
         function openBukuIndukFormModal(idx = -1) {
             const isEdit = idx >= 0 && state.bukuInduk?.[idx];
             const b = isEdit ? state.bukuInduk[idx] : {
-                nim: '', regNo: '', name: '', nickname: '', unit: state.units?.[0]?.code || 'TK', path: 'Reguler',
+                nim: '', regNo: '', name: '', nickname: '', unit: '', path: 'Reguler',
                 gender: 'L', nik: '', nisn: '', kk: '', pob: '', dob: '', religion: 'Islam', citizenship: 'WNI',
                 childOrder: '', siblingsCount: '', stepSiblings: '', orphanStatus: '',
                 phone: '', address: '', rtrw: '', desa: '', kecamatan: '', kabupaten: '', provinsi: '', postalCode: '',
@@ -3742,7 +3757,7 @@ ON CONFLICT (id) DO NOTHING;</div>
                 <form onsubmit="saveBukuIndukForm(event, ${idx})" class="row g-2" style="max-height:68vh; overflow-y:auto; padding-right:4px;">
                     <div class="col-md-3"><label class="form-label small fw-semibold mb-0">NIS / NIM *</label><input type="text" id="bi-form-nim" class="form-control form-control-sm" value="${b.nim || ''}" required></div>
                     <div class="col-md-3"><label class="form-label small fw-semibold mb-0">NISN</label><input type="text" id="bi-form-nisn" class="form-control form-control-sm" value="${b.nisn || ''}"></div>
-                    <div class="col-md-3"><label class="form-label small fw-semibold mb-0">Lembaga</label><select id="bi-form-unit" class="form-select form-select-sm">${state.units.map(u => `<option value="${u.code}" ${b.unit === u.code ? 'selected' : ''}>${u.code}</option>`).join('')}</select></div>
+                    <div class="col-md-3"><label class="form-label small fw-semibold mb-0">Lembaga</label><select id="bi-form-unit" class="form-select form-select-sm" required><option value="" ${!b.unit ? 'selected' : ''}>-- Pilih Lembaga --</option>${state.units.map(u => `<option value="${u.code}" ${b.unit === u.code ? 'selected' : ''}>${u.code}</option>`).join('')}</select></div>
                     <div class="col-md-3"><label class="form-label small fw-semibold mb-0">Status</label><select id="bi-form-status" class="form-select form-select-sm">${['Aktif','Diterima (Lulus)','Pindah / Mutasi','Lulus / Alumni','Cuti','Keluar / DO'].map(st => `<option value="${st}" ${(b.statusSiswa || 'Aktif') === st ? 'selected' : ''}>${st}</option>`).join('')}</select></div>
                     <div class="col-12 mt-1">
                         <label class="form-label small fw-semibold mb-0">Pas Foto Siswa 3x4 (Opsional — Otomatis tampil di Lembar Buku Induk)</label>
