@@ -2337,7 +2337,7 @@
             const win = window.open('', '_blank', 'width=800,height=1050');
             if (!win) { showToast('Izinkan popup browser untuk mencetak kartu.', 'warning'); return; }
             win.document.write(`
-                <!DOCTYPE html><html><head><title>Bukti Pendaftaran ${p.regNo}</title>
+                <!DOCTYPE html><html><head><title>Bukti Pendaftaran - ${String(p.name || p.regNo).replace(/[\\/:*?"<>|]+/g, '_')}</title>
                 <style>
                     @page { size: A4 portrait; margin: 15mm; }
                     * { box-sizing: border-box; }
@@ -2389,7 +2389,7 @@
             const win = window.open('', '_blank', 'width=840,height=1050');
             if (!win) { showToast('Izinkan popup browser untuk mencetak formulir.', 'warning'); return; }
             win.document.write(`
-                <!DOCTYPE html><html><head><title>Formulir PPDB Online - ${p.regNo}</title>
+                <!DOCTYPE html><html><head><title>Formulir PPDB - ${String(p.name || p.regNo).replace(/[\\/:*?"<>|]+/g, '_')}</title>
                 <style>
                     @page { size: A4 portrait; margin: 12mm 14mm; }
                     * { box-sizing: border-box; }
@@ -4136,7 +4136,7 @@ ON CONFLICT (id) DO NOTHING;</div>
             const win = window.open('', '_blank', 'width=800,height=1050');
             if (!win) { showToast('Izinkan popup browser untuk mencetak.', 'warning'); return; }
             win.document.write(`
-                <!DOCTYPE html><html><head><title>Buku Induk - ${b.name}</title>
+                <!DOCTYPE html><html><head><title>Buku Induk - ${String(b.name || b.nim || 'Siswa').replace(/[\\/:*?"<>|]+/g, '_')}</title>
                 <style>${getBukuIndukPrintCSS()}</style></head><body>
                 ${buildBukuIndukPagesHTML(b)}
                 <div class="no-print" style="position:fixed;top:12px;right:12px;z-index:9999;display:flex;gap:8px;background:#022c22;padding:8px 12px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.25);">
@@ -4162,7 +4162,7 @@ ON CONFLICT (id) DO NOTHING;</div>
             if (!win) { showToast('Izinkan popup browser untuk mencetak.', 'warning'); return; }
             const pages = list.map((b) => buildBukuIndukPagesHTML(b)).join('');
             win.document.write(`
-                <!DOCTYPE html><html><head><title>Buku Induk Siswa - ${unitFilter}</title>
+                <!DOCTYPE html><html><head><title>${list.length === 1 ? `Buku Induk - ${String(list[0].name || list[0].nim || 'Siswa').replace(/[\\/:*?"<>|]+/g, '_')}` : `Buku Induk Siswa - ${unitFilter}`}</title>
                 <style>${getBukuIndukPrintCSS()}</style></head><body>
                 ${pages}
                 <div class="no-print" style="position:fixed;top:12px;right:12px;z-index:9999;display:flex;gap:8px;background:#022c22;padding:8px 12px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.25);">
@@ -4373,7 +4373,7 @@ ON CONFLICT (id) DO NOTHING;</div>
             }).join('');
 
             win.document.write(`
-                <!DOCTYPE html><html><head><title>Formulir PPDB Online - ${unitFilter}</title>
+                <!DOCTYPE html><html><head><title>${list.length === 1 ? `Formulir PPDB - ${String(list[0].name || list[0].regNo || 'Siswa').replace(/[\\/:*?"<>|]+/g, '_')}` : `Formulir PPDB Online - ${unitFilter}`}</title>
                 <style>
                     @page { size: A4 portrait; margin: 12mm 14mm; }
                     * { box-sizing: border-box; }
