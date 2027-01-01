@@ -1996,13 +1996,13 @@
                                             <div class="row g-3">
                                                 <div class="col-md-8"><label class="form-label small fw-semibold">Nama Lengkap *</label><input type="text" id="ppdb-name" class="form-control form-control-sm" required></div>
                                                 <div class="col-md-4"><label class="form-label small fw-semibold">Jenis Kelamin</label><select id="ppdb-gender" class="form-select form-select-sm"><option value="L">Laki-laki</option><option value="P">Perempuan</option></select></div>
-                                                <div class="col-md-4"><label class="form-label small fw-semibold">Agama *</label><select id="ppdb-religion" class="form-select form-select-sm" required><option value="Islam">Islam</option><option value="Kristen">Kristen</option><option value="Katolik">Katolik</option><option value="Hindu">Hindu</option><option value="Buddha">Buddha</option><option value="Konghucu">Konghucu</option></select></div>
                                                 <div class="col-md-4"><label class="form-label small fw-semibold">NIK (16 Digit) *</label><input type="text" id="ppdb-nik" class="form-control form-control-sm" oninput="enforceNumericOnly(this,16,'err-nik')" required><div id="err-nik" class="text-danger small d-none"></div></div>
                                                 <div class="col-md-4"><label class="form-label small fw-semibold">NISN</label><input type="text" id="ppdb-nisn" class="form-control form-control-sm"></div>
                                                 <div class="col-md-4"><label class="form-label small fw-semibold">No. KK (16 Digit) *</label><input type="text" id="ppdb-kk" class="form-control form-control-sm" oninput="enforceNumericOnly(this,16,'err-kk')" required><div id="err-kk" class="text-danger small d-none"></div></div>
-                                                <div class="col-md-4"><label class="form-label small fw-semibold">Tempat Lahir</label><input type="text" id="ppdb-pob" class="form-control form-control-sm"></div>
-                                                <div class="col-md-4"><label class="form-label small fw-semibold">Tanggal Lahir</label><input type="date" id="ppdb-dob" class="form-control form-control-sm"></div>
+                                                <div class="col-md-4"><label class="form-label small fw-semibold">Tempat Lahir *</label><input type="text" id="ppdb-pob" class="form-control form-control-sm" required></div>
+                                                <div class="col-md-4"><label class="form-label small fw-semibold">Tanggal Lahir *</label><input type="date" id="ppdb-dob" class="form-control form-control-sm" required></div>
                                                 <div class="col-md-4"><label class="form-label small fw-semibold">No. WA / HP *</label><input type="text" id="ppdb-phone" class="form-control form-control-sm" oninput="enforceNumericOnly(this,15,'err-hp')" required><div id="err-hp" class="text-danger small d-none"></div></div>
+                                                <div class="col-md-4"><label class="form-label small fw-semibold">Agama *</label><select id="ppdb-religion" class="form-select form-select-sm" required><option value="Islam">Islam</option><option value="Kristen">Kristen</option><option value="Katolik">Katolik</option><option value="Hindu">Hindu</option><option value="Buddha">Buddha</option><option value="Khonghucu">Khonghucu</option></select></div>
                                                 <div class="col-md-6"><label class="form-label small fw-semibold">Provinsi</label><select id="ppdb-provinsi" class="form-select form-select-sm" onchange="onProvinsiChange(this.value)"><option value="">Memuat provinsi...</option></select></div>
                                                 <div class="col-md-6"><label class="form-label small fw-semibold">Kabupaten / Kota</label><select id="ppdb-kabupaten" class="form-select form-select-sm" onchange="onKabupatenChange(this.value)"><option value="">-- Pilih Kabupaten/Kota --</option></select></div>
                                                 <div class="col-md-6"><label class="form-label small fw-semibold">Kecamatan</label><select id="ppdb-kecamatan" class="form-select form-select-sm" onchange="onKecamatanChange(this.value)"><option value="">-- Pilih Kecamatan --</option></select></div>
@@ -2239,13 +2239,13 @@
             const regType = document.getElementById('ppdb-reg-type').value;
             const program = document.getElementById('ppdb-program').value;
             const gender = document.getElementById('ppdb-gender').value;
-            const religion = document.getElementById('ppdb-religion')?.value || 'Islam';
             const prevNim = (document.getElementById('ppdb-prev-nim')?.value || '').trim();
             const nik = document.getElementById('ppdb-nik').value.trim();
             const nisn = document.getElementById('ppdb-nisn').value.trim();
             const kk = document.getElementById('ppdb-kk').value.trim();
             const pob = document.getElementById('ppdb-pob').value.trim();
             const dob = document.getElementById('ppdb-dob').value;
+            const religion = document.getElementById('ppdb-religion')?.value || 'Islam';
             const phone = document.getElementById('ppdb-phone').value.trim();
             const address = document.getElementById('ppdb-address').value.trim();
             const provinsiEl = document.getElementById('ppdb-provinsi');
@@ -2267,10 +2267,8 @@
             if (nik.length !== 16) { showToast('NIK harus tepat 16 digit angka!', 'danger'); return; }
             if (kk.length !== 16) { showToast('No. KK harus tepat 16 digit angka!', 'danger'); return; }
             if (phone.length < 10) { showToast('No. WhatsApp / HP aktif minimal 10 digit angka!', 'danger'); return; }
-            if (!fatherName) { showToast('Nama Ayah wajib diisi!', 'danger'); return; }
-            if (fatherNik.length !== 16) { showToast('NIK Ayah wajib diisi dan harus tepat 16 digit angka!', 'danger'); return; }
-            if (!motherName) { showToast('Nama Ibu wajib diisi!', 'danger'); return; }
-            if (motherNik.length !== 16) { showToast('NIK Ibu wajib diisi dan harus tepat 16 digit angka!', 'danger'); return; }
+            if (fatherNik.length !== 16) { showToast('NIK Ayah harus tepat 16 digit angka!', 'danger'); return; }
+            if (motherNik.length !== 16) { showToast('NIK Ibu harus tepat 16 digit angka!', 'danger'); return; }
 
             const [photoFile, kkFile, aktaFile, ijazahFile, extraFile] = await Promise.all([
                 readFileAsDataURL('ppdb-file-photo'),
@@ -2296,8 +2294,8 @@
             const uploadedFiles = { photo: photoFile, kk: kkFile, akta: aktaFile, ijazah: ijazahFile, extra: extraFile };
             saveStudentPPDBFilesToIDB(gen.regNo, uploadedFiles).catch(() => {});
             const newEntry = {
-                regNo: gen.regNo, nim: finalNim, prevNim, pin, name, unit, gender, religion, path, regType, program,
-                nik, nisn, kk, pob, dob, phone, address, provinsi, kabupaten, kecamatan, desa, prevSchool,
+                regNo: gen.regNo, nim: finalNim, prevNim, pin, name, unit, gender, path, regType, program,
+                nik, nisn, kk, pob, dob, religion, phone, address, provinsi, kabupaten, kecamatan, desa, prevSchool,
                 fatherName, fatherNik, motherName, motherNik, income, guardianName,
                 files: uploadedFiles,
                 status: 'Menunggu verifikasi',
@@ -2461,7 +2459,6 @@
                 <table class="form-tbl">
                     <tr><td class="lbl">Nama Lengkap</td><td class="val"><strong>${p.name || '-'}</strong></td></tr>
                     <tr><td class="lbl">Jenis Kelamin</td><td class="val">${jkLabel}</td></tr>
-                    <tr><td class="lbl">Agama</td><td class="val">${p.religion || '-'}</td></tr>
                     <tr><td class="lbl">NIK (16 Digit)</td><td class="val">${p.nik || '-'}</td></tr>
                     <tr><td class="lbl">NISN</td><td class="val">${p.nisn || '-'}</td></tr>
                     <tr><td class="lbl">No. KK (16 Digit)</td><td class="val">${p.kk || '-'}</td></tr>
@@ -4219,9 +4216,9 @@ ON CONFLICT (id) DO NOTHING;</div>
             if (!Array.isArray(state.bukuInduk)) state.bukuInduk = [];
             const existsIdx = state.bukuInduk.findIndex(b => (p.regNo && b.regNo === p.regNo) || (p.nim && b.nim === p.nim));
             const entry = {
-                regNo: p.regNo, nim: p.nim, name: p.name, unit: p.unit, gender: p.gender, religion: p.religion || 'Islam',
+                regNo: p.regNo, nim: p.nim, name: p.name, unit: p.unit, gender: p.gender,
                 path: p.path, regType: p.regType, program: p.program, nik: p.nik, nisn: p.nisn,
-                kk: p.kk, pob: p.pob, dob: p.dob, phone: p.phone, address: p.address,
+                kk: p.kk, pob: p.pob, dob: p.dob, religion: p.religion || 'Islam', phone: p.phone, address: p.address,
                 provinsi: p.provinsi, kabupaten: p.kabupaten, kecamatan: p.kecamatan, desa: p.desa,
                 prevSchool: p.prevSchool, fatherName: p.fatherName, fatherNik: p.fatherNik,
                 motherName: p.motherName, motherNik: p.motherNik, income: p.income,
@@ -4373,7 +4370,6 @@ ON CONFLICT (id) DO NOTHING;</div>
                     <table class="form-tbl">
                         <tr><td class="lbl">Nama Lengkap</td><td class="val"><strong>${p.name || '-'}</strong></td></tr>
                         <tr><td class="lbl">Jenis Kelamin</td><td class="val">${jkLabel}</td></tr>
-                    <tr><td class="lbl">Agama</td><td class="val">${p.religion || '-'}</td></tr>
                         <tr><td class="lbl">NIK (16 Digit)</td><td class="val">${p.nik || '-'}</td></tr>
                         <tr><td class="lbl">NISN</td><td class="val">${p.nisn || '-'}</td></tr>
                         <tr><td class="lbl">No. KK (16 Digit)</td><td class="val">${p.kk || '-'}</td></tr>
