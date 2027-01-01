@@ -2367,14 +2367,9 @@
                     </div>
                 </div>
                 <div class="no-print" style="position:fixed;top:12px;right:12px;z-index:9999;display:flex;gap:8px;background:#022c22;padding:8px 12px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.25);">
-<button onclick="window.print()" style="background:#f59e0b;color:#022c22;border:none;padding:6px 14px;border-radius:6px;font-weight:700;cursor:pointer;">Cetak / Simpan PDF</button>
+<button onclick="window.onafterprint=function(){window.close();};window.print();" style="background:#f59e0b;color:#022c22;border:none;padding:6px 14px;border-radius:6px;font-weight:700;cursor:pointer;">Cetak / Simpan PDF</button>
 <button onclick="window.close()" style="background:#e2e8f0;color:#0f172a;border:none;padding:6px 12px;border-radius:6px;font-weight:600;cursor:pointer;">Tutup</button>
 </div>
-<script>
-window.addEventListener('afterprint', function() {
-    window.close();
-});
-</script>
 
                 </body></html>
             `);
@@ -2489,14 +2484,9 @@ window.addEventListener('afterprint', function() {
                     </div>
                 </div>
                 <div class="no-print" style="position:fixed;top:12px;right:12px;z-index:9999;display:flex;gap:8px;background:#022c22;padding:8px 12px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.25);">
-<button onclick="window.print()" style="background:#f59e0b;color:#022c22;border:none;padding:6px 14px;border-radius:6px;font-weight:700;cursor:pointer;">Cetak / Simpan PDF</button>
+<button onclick="window.onafterprint=function(){window.close();};window.print();" style="background:#f59e0b;color:#022c22;border:none;padding:6px 14px;border-radius:6px;font-weight:700;cursor:pointer;">Cetak / Simpan PDF</button>
 <button onclick="window.close()" style="background:#e2e8f0;color:#0f172a;border:none;padding:6px 12px;border-radius:6px;font-weight:600;cursor:pointer;">Tutup</button>
 </div>
-<script>
-window.addEventListener('afterprint', function() {
-    window.close();
-});
-</script>
 
                 </body></html>
             `);
@@ -4131,14 +4121,9 @@ ON CONFLICT (id) DO NOTHING;</div>
                     </div>
                 </div>
                 <div class="no-print" style="position:fixed;top:12px;right:12px;z-index:9999;display:flex;gap:8px;background:#022c22;padding:8px 12px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.25);">
-<button onclick="window.print()" style="background:#f59e0b;color:#022c22;border:none;padding:6px 14px;border-radius:6px;font-weight:700;cursor:pointer;">Cetak / Simpan PDF</button>
+<button onclick="window.onafterprint=function(){window.close();};window.print();" style="background:#f59e0b;color:#022c22;border:none;padding:6px 14px;border-radius:6px;font-weight:700;cursor:pointer;">Cetak / Simpan PDF</button>
 <button onclick="window.close()" style="background:#e2e8f0;color:#0f172a;border:none;padding:6px 12px;border-radius:6px;font-weight:600;cursor:pointer;">Tutup</button>
 </div>
-<script>
-window.addEventListener('afterprint', function() {
-    window.close();
-});
-</script>
 
                 </body></html>
             `);
@@ -4155,14 +4140,9 @@ window.addEventListener('afterprint', function() {
                 <style>${getBukuIndukPrintCSS()}</style></head><body>
                 ${buildBukuIndukPagesHTML(b)}
                 <div class="no-print" style="position:fixed;top:12px;right:12px;z-index:9999;display:flex;gap:8px;background:#022c22;padding:8px 12px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.25);">
-<button onclick="window.print()" style="background:#f59e0b;color:#022c22;border:none;padding:6px 14px;border-radius:6px;font-weight:700;cursor:pointer;">Cetak / Simpan PDF</button>
+<button onclick="window.onafterprint=function(){window.close();};window.print();" style="background:#f59e0b;color:#022c22;border:none;padding:6px 14px;border-radius:6px;font-weight:700;cursor:pointer;">Cetak / Simpan PDF</button>
 <button onclick="window.close()" style="background:#e2e8f0;color:#0f172a;border:none;padding:6px 12px;border-radius:6px;font-weight:600;cursor:pointer;">Tutup</button>
 </div>
-<script>
-window.addEventListener('afterprint', function() {
-    window.close();
-});
-</script>
 
                 </body></html>
             `);
@@ -4186,14 +4166,9 @@ window.addEventListener('afterprint', function() {
                 <style>${getBukuIndukPrintCSS()}</style></head><body>
                 ${pages}
                 <div class="no-print" style="position:fixed;top:12px;right:12px;z-index:9999;display:flex;gap:8px;background:#022c22;padding:8px 12px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.25);">
-<button onclick="window.print()" style="background:#f59e0b;color:#022c22;border:none;padding:6px 14px;border-radius:6px;font-weight:700;cursor:pointer;">Cetak / Simpan PDF</button>
+<button onclick="window.onafterprint=function(){window.close();};window.print();" style="background:#f59e0b;color:#022c22;border:none;padding:6px 14px;border-radius:6px;font-weight:700;cursor:pointer;">Cetak / Simpan PDF</button>
 <button onclick="window.close()" style="background:#e2e8f0;color:#0f172a;border:none;padding:6px 12px;border-radius:6px;font-weight:600;cursor:pointer;">Tutup</button>
 </div>
-<script>
-window.addEventListener('afterprint', function() {
-    window.close();
-});
-</script>
 
                 </body></html>
             `);
@@ -4428,14 +4403,9 @@ window.addEventListener('afterprint', function() {
                 </style></head><body>
                 ${pagesHTML}
                 <div class="no-print" style="position:fixed;top:12px;right:12px;z-index:9999;display:flex;gap:8px;background:#022c22;padding:8px 12px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.25);">
-<button onclick="window.print()" style="background:#f59e0b;color:#022c22;border:none;padding:6px 14px;border-radius:6px;font-weight:700;cursor:pointer;">Cetak / Simpan PDF</button>
+<button onclick="window.onafterprint=function(){window.close();};window.print();" style="background:#f59e0b;color:#022c22;border:none;padding:6px 14px;border-radius:6px;font-weight:700;cursor:pointer;">Cetak / Simpan PDF</button>
 <button onclick="window.close()" style="background:#e2e8f0;color:#0f172a;border:none;padding:6px 12px;border-radius:6px;font-weight:600;cursor:pointer;">Tutup</button>
 </div>
-<script>
-window.addEventListener('afterprint', function() {
-    window.close();
-});
-</script>
 
                 </body></html>
             `);
