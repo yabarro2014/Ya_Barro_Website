@@ -1976,7 +1976,7 @@
                         <div class="col-lg-8">
                             <div class="yb-card p-4 bg-white">
                                 <h3 class="fw-extrabold text-success mb-1">Formulir PPDB Online 2027/2028</h3>
-                                <p class="text-muted small mb-3">Nomor Registrasi: <strong id="ppdb-reg-preview">${next.regNo}</strong> &bull; NIM Otomatis: <strong class="text-success" id="preview-nim-badge">${next.nim}</strong></p>
+                                <p class="text-muted small mb-3">Nomor Registrasi: <strong id="ppdb-reg-preview">-</strong> &bull; NIM Otomatis: <strong class="text-success" id="preview-nim-badge">-</strong></p>
 
                                 <form onsubmit="submitPPDBForm(event)" class="row g-3">
                                     <!-- Bagian 1: Pilihan Pendaftaran -->
@@ -1990,7 +1990,7 @@
                                                 <div class="col-md-6"><label class="form-label small fw-semibold">Jalur *</label><select id="ppdb-path" class="form-select form-select-sm"><option value="Reguler">Reguler</option><option value="Prestasi">Prestasi</option><option value="Tahfidz">Tahfidz</option><option value="Afirmasi">Afirmasi</option></select></div>
                                                 <div class="col-md-6"><label class="form-label small fw-semibold">Jenis Pendaftaran</label><select id="ppdb-reg-type" class="form-select form-select-sm"><option value="Siswa Baru">Siswa Baru</option><option value="Pindahan">Pindahan</option></select></div>
                                                 <div class="col-md-6"><label class="form-label small fw-semibold">Program Asrama</label><select id="ppdb-program" class="form-select form-select-sm"><option value="Non-Mukim">Non-Mukim</option><option value="Mukim">Mukim (Asrama)</option></select></div>
-                                                <div class="col-md-6"><label class="form-label small fw-semibold">NIM Otomatis</label><input type="text" id="ppdb-nim" class="form-control form-select-sm bg-white" value="${next.nim}" readonly></div>
+                                                <div class="col-md-6"><label class="form-label small fw-semibold">NIM Otomatis</label><input type="text" id="ppdb-nim" class="form-control form-select-sm bg-white" value="" placeholder="Pilih lembaga terlebih dahulu" readonly></div>
                                                 <div class="col-md-6"><label class="form-label small fw-semibold">NIM Lanjutan (Opsional)</label><input type="text" id="ppdb-prev-nim" class="form-control form-control-sm" placeholder="Jika pindahan/lanjutan"></div>
                                             </div>
                                         </div>
@@ -2004,7 +2004,7 @@
                                             </div>
                                             <div class="row g-3">
                                                 <div class="col-md-8"><label class="form-label small fw-semibold">Nama Lengkap *</label><input type="text" id="ppdb-name" class="form-control form-control-sm" required></div>
-                                                <div class="col-md-4"><label class="form-label small fw-semibold">Jenis Kelamin</label><select id="ppdb-gender" class="form-select form-select-sm"><option value="L">Laki-laki</option><option value="P">Perempuan</option></select></div>
+                                                <div class="col-md-4"><label class="form-label small fw-semibold">Jenis Kelamin *</label><select id="ppdb-gender" class="form-select form-select-sm" required><option value="" selected>-- Pilih Jenis Kelamin --</option><option value="L">Laki-laki</option><option value="P">Perempuan</option></select></div>
                                                 <div class="col-md-4"><label class="form-label small fw-semibold">NIK (16 Digit) *</label><input type="text" id="ppdb-nik" class="form-control form-control-sm" oninput="enforceNumericOnly(this,16,'err-nik')" required><div id="err-nik" class="text-danger small d-none"></div></div>
                                                 <div class="col-md-4"><label class="form-label small fw-semibold">NISN</label><input type="text" id="ppdb-nisn" class="form-control form-control-sm"></div>
                                                 <div class="col-md-4"><label class="form-label small fw-semibold">No. KK (16 Digit) *</label><input type="text" id="ppdb-kk" class="form-control form-control-sm" oninput="enforceNumericOnly(this,16,'err-kk')" required><div id="err-kk" class="text-danger small d-none"></div></div>
