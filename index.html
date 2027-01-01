@@ -3622,9 +3622,26 @@ ON CONFLICT (id) DO NOTHING;</div>
             const p = state.ppdbList?.[idx];
             if (!p) return;
             state.ppdbList.splice(idx, 1);
+            let removedFromBukuInduk = false;
+            if (Array.isArray(state.bukuInduk)) {
+                const beforeLen = state.bukuInduk.length;
+                state.bukuInduk = state.bukuInduk.filter(b => {
+                    const matchReg = p.regNo && b.regNo && b.regNo === p.regNo;
+                    const matchNim = p.nim && b.nim && b.nim === p.nim;
+                    return !(matchReg || matchNim);
+                });
+                removedFromBukuInduk = state.bukuInduk.length < beforeLen;
+            }
             saveStateToStorage();
             filterAdminPPDB(document.getElementById('admin-ppdb-filter')?.value || 'ALL');
-            showToast(`Data pendaftar ${p.name} (${p.regNo}) telah dihapus.`, 'warning');
+            if (typeof filterBukuInduk === 'function' && document.getElementById('bi-tbody')) {
+                filterBukuInduk();
+            }
+            if (removedFromBukuInduk) {
+                showToast(`Data pendaftar ${p.name} (${p.regNo}) telah dihapus dari Verifikasi PPDB & Buku Induk.`, 'warning');
+            } else {
+                showToast(`Data pendaftar ${p.name} (${p.regNo}) telah dihapus.`, 'warning');
+            }
         }
 
         async function viewPPDBDetail(idx) {
