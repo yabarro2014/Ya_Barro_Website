@@ -4143,40 +4143,325 @@ ON CONFLICT (id) DO NOTHING;</div>
             const yayasanName = state.identity?.name || 'YAYASAN YA-BARRO';
             const lembagaLabel = unitObj ? `${unitObj.name} (${unitObj.code})` : 'SEMUA LEMBAGA PENDIDIKAN';
             const logoSrc = (unitObj && unitObj.logo) || state.identity?.logo || '';
-            const win = window.open('', '_blank', 'width=800,height=1050');
+            const npsn = state.identity?.npsn || '-';
+            const akreditasi = state.identity?.accreditation || '-';
+            const alamat = state.identity?.address || '';
+            const printDate = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+            const win = window.open('', '_blank', 'width=840,height=1100');
             if (!win) { showToast('Izinkan popup browser untuk mencetak cover.', 'warning'); return; }
             win.document.write(`
-                <!DOCTYPE html><html><head><title>Cover Buku Induk - ${lembagaLabel}</title>
-                <style>${getBukuIndukPrintCSS()} .cover-page { page-break-after: auto; break-after: auto; }</style></head><body>
-                <div class="cover-page">
-                    <div>
-                        ${logoSrc ? `<img src="${logoSrc}" alt="Logo" style="max-height:115px;object-fit:contain;margin-bottom:10px;">` : ''}
-                        <div style="font-size:15px;font-weight:bold;letter-spacing:1px;">PEMERINTAH / YAYASAN PENDIDIKAN</div>
-                        <div class="cover-title">${yayasanName}</div>
-                        <div class="cover-sub">${lembagaLabel}</div>
-                        <div style="font-size:12px;color:#333;">${state.identity?.address || ''}</div>
-                    </div>
-                    <div>
-                        <div style="font-size:34px;font-weight:bold;letter-spacing:3px;border-top:3px solid #065f46;border-bottom:3px solid #065f46;padding:12px 24px;margin:16px 0;">BUKU INDUK SISWA / SANTRI</div>
-                        <div class="cover-box">
-                            <div><strong>Tahun Pelajaran</strong> : 2026 / 2027 &ndash; 2027 / 2028</div>
-                            <div><strong>NPSN Yayasan</strong> : ${state.identity?.npsn || '-'}</div>
-                            <div><strong>Akreditasi</strong> : ${state.identity?.accreditation || '-'}</div>
-                            <div><strong>Unit Lembaga</strong> : ${lembagaLabel}</div>
+                <!DOCTYPE html>
+                <html lang="id">
+                <head>
+                    <meta charset="UTF-8">
+                    <title>Cover Buku Induk - ${lembagaLabel}</title>
+                    <style>
+                        @page { size: 215mm 330mm portrait; margin: 10mm 12mm 10mm 25mm; }
+                        * { box-sizing: border-box; }
+                        body {
+                            margin: 0;
+                            padding: 0;
+                            font-family: "Times New Roman", Georgia, serif;
+                            background: #f1f5f9;
+                            color: #0f172a;
+                            -webkit-print-color-adjust: exact !important;
+                            print-color-adjust: exact !important;
+                        }
+                        .cover-sheet {
+                            width: 178mm;
+                            min-height: 308mm;
+                            margin: 12px auto;
+                            background: #ffffff;
+                            position: relative;
+                            border: 3px solid #064e3b;
+                            padding: 6mm;
+                            display: flex;
+                            flex-direction: column;
+                            justify-content: space-between;
+                            box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+                        }
+                        .cover-inner-border {
+                            border: 1.5px solid #d97706;
+                            flex: 1;
+                            display: flex;
+                            flex-direction: column;
+                            justify-content: space-between;
+                            align-items: center;
+                            text-align: center;
+                            padding: 14mm 12mm 12mm 12mm;
+                            position: relative;
+                            background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 50%, #ffffff 100%);
+                        }
+                        .corner {
+                            position: absolute;
+                            width: 18px;
+                            height: 18px;
+                            border: 3px solid #065f46;
+                        }
+                        .corner-tl { top: 4px; left: 4px; border-right: none; border-bottom: none; }
+                        .corner-tr { top: 4px; right: 4px; border-left: none; border-bottom: none; }
+                        .corner-bl { bottom: 4px; left: 4px; border-right: none; border-top: none; }
+                        .corner-br { bottom: 4px; right: 4px; border-left: none; border-top: none; }
+
+                        .top-bar {
+                            width: 100%;
+                            border-bottom: 2px solid #065f46;
+                            padding-bottom: 10px;
+                            margin-bottom: 10px;
+                        }
+                        .logo-wrap {
+                            margin-bottom: 10px;
+                        }
+                        .logo-wrap img {
+                            max-height: 98px;
+                            width: auto;
+                            object-fit: contain;
+                            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.12));
+                        }
+                        .eyebrow {
+                            font-family: Arial, Helvetica, sans-serif;
+                            font-size: 9.5pt;
+                            font-weight: 700;
+                            letter-spacing: 2.5px;
+                            color: #065f46;
+                            text-transform: uppercase;
+                            margin-bottom: 4px;
+                        }
+                        .yayasan-title {
+                            font-size: 20pt;
+                            font-weight: 700;
+                            color: #022c22;
+                            letter-spacing: 1px;
+                            margin: 0;
+                            text-transform: uppercase;
+                        }
+                        .unit-subtitle {
+                            font-family: Arial, Helvetica, sans-serif;
+                            font-size: 12pt;
+                            font-weight: 700;
+                            color: #b45309;
+                            margin-top: 4px;
+                            text-transform: uppercase;
+                            letter-spacing: 0.8px;
+                        }
+                        .address-text {
+                            font-family: Arial, Helvetica, sans-serif;
+                            font-size: 9pt;
+                            color: #475569;
+                            margin-top: 5px;
+                        }
+
+                        .main-hero {
+                            width: 100%;
+                            margin: 14mm 0;
+                        }
+                        .doc-badge {
+                            display: inline-block;
+                            background: #065f46;
+                            color: #fef3c7;
+                            font-family: Arial, Helvetica, sans-serif;
+                            font-size: 9pt;
+                            font-weight: 700;
+                            letter-spacing: 2px;
+                            padding: 5px 18px;
+                            border-radius: 999px;
+                            text-transform: uppercase;
+                            margin-bottom: 12px;
+                        }
+                        .main-title-box {
+                            border-top: 3px double #065f46;
+                            border-bottom: 3px double #065f46;
+                            background: #ecfdf5;
+                            padding: 18px 14px;
+                            margin: 0 auto;
+                        }
+                        .main-title {
+                            font-size: 28pt;
+                            font-weight: 700;
+                            color: #064e3b;
+                            letter-spacing: 2.5px;
+                            line-height: 1.2;
+                            margin: 0;
+                            text-transform: uppercase;
+                        }
+                        .main-sub {
+                            font-family: Arial, Helvetica, sans-serif;
+                            font-size: 11pt;
+                            font-weight: 600;
+                            color: #047857;
+                            letter-spacing: 1.5px;
+                            margin-top: 8px;
+                            text-transform: uppercase;
+                        }
+
+                        .info-card {
+                            width: 100%;
+                            max-width: 138mm;
+                            margin: 12mm auto 0 auto;
+                            background: #ffffff;
+                            border: 1.5px solid #065f46;
+                            border-radius: 6px;
+                            overflow: hidden;
+                            box-shadow: 0 2px 8px rgba(6, 95, 70, 0.08);
+                        }
+                        .info-card-head {
+                            background: #065f46;
+                            color: #ffffff;
+                            font-family: Arial, Helvetica, sans-serif;
+                            font-size: 9.5pt;
+                            font-weight: 700;
+                            letter-spacing: 1.2px;
+                            padding: 7px 14px;
+                            text-transform: uppercase;
+                            text-align: left;
+                            border-bottom: 2px solid #f59e0b;
+                        }
+                        table.meta-table {
+                            width: 100%;
+                            border-collapse: collapse;
+                            font-family: Arial, Helvetica, sans-serif;
+                            font-size: 10.5pt;
+                        }
+                        table.meta-table td {
+                            padding: 9px 14px;
+                            border-bottom: 1px solid #e2e8f0;
+                            text-align: left;
+                            vertical-align: top;
+                        }
+                        table.meta-table tr:last-child td { border-bottom: none; }
+                        table.meta-table td.m-lbl {
+                            width: 42%;
+                            font-weight: 700;
+                            color: #064e3b;
+                            background: #f8fafc;
+                        }
+                        table.meta-table td.m-sep {
+                            width: 5%;
+                            text-align: center;
+                            font-weight: 700;
+                            color: #64748b;
+                        }
+                        table.meta-table td.m-val {
+                            width: 53%;
+                            color: #0f172a;
+                            font-weight: 600;
+                        }
+
+                        .footer-area {
+                            width: 100%;
+                            margin-top: auto;
+                            padding-top: 12px;
+                            border-top: 1.5px solid #cbd5e1;
+                            display: flex;
+                            justify-content: space-between;
+                            align-items: flex-end;
+                            font-family: Arial, Helvetica, sans-serif;
+                            font-size: 9.5pt;
+                            color: #334155;
+                        }
+                        .footer-left {
+                            text-align: left;
+                            font-size: 8.5pt;
+                            color: #64748b;
+                        }
+                        .ttd-block {
+                            text-align: center;
+                            min-width: 210px;
+                        }
+                        .ttd-line {
+                            margin-top: 48px;
+                            font-weight: 700;
+                            color: #022c22;
+                            border-bottom: 1.5px solid #022c22;
+                            padding-bottom: 2px;
+                            display: inline-block;
+                            min-width: 195px;
+                        }
+
+                        @media print {
+                            body { background: #ffffff !important; }
+                            .no-print { display: none !important; }
+                            .cover-sheet {
+                                margin: 0 auto !important;
+                                width: 100% !important;
+                                min-height: 306mm !important;
+                                box-shadow: none !important;
+                            }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="cover-sheet">
+                        <div class="cover-inner-border">
+                            <div class="corner corner-tl"></div>
+                            <div class="corner corner-tr"></div>
+                            <div class="corner corner-bl"></div>
+                            <div class="corner corner-br"></div>
+
+                            <div class="top-bar">
+                                <div class="logo-wrap">
+                                    ${logoSrc ? `<img src="${logoSrc}" alt="Logo ${yayasanName}">` : ''}
+                                </div>
+                                <div class="eyebrow">Arsip Resmi Pendidikan</div>
+                                <h1 class="yayasan-title">${yayasanName}</h1>
+                                <div class="unit-subtitle">${lembagaLabel}</div>
+                                <div class="address-text">${alamat}</div>
+                            </div>
+
+                            <div class="main-hero">
+                                <div class="doc-badge">Dokumen Register Induk</div>
+                                <div class="main-title-box">
+                                    <h2 class="main-title">BUKU INDUK<br>SISWA / SANTRI</h2>
+                                    <div class="main-sub">Tahun Pelajaran 2026 / 2027 &ndash; 2027 / 2028</div>
+                                </div>
+
+                                <div class="info-card">
+                                    <div class="info-card-head">Identitas Lembaga &amp; Arsip</div>
+                                    <table class="meta-table">
+                                        <tr>
+                                            <td class="m-lbl">Unit Lembaga</td>
+                                            <td class="m-sep">:</td>
+                                            <td class="m-val">${lembagaLabel}</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="m-lbl">NPSN Yayasan</td>
+                                            <td class="m-sep">:</td>
+                                            <td class="m-val">${npsn}</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="m-lbl">Status Akreditasi</td>
+                                            <td class="m-sep">:</td>
+                                            <td class="m-val">${akreditasi}</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="m-lbl">Tanggal Cetak</td>
+                                            <td class="m-sep">:</td>
+                                            <td class="m-val">${printDate}</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="footer-area">
+                                <div class="footer-left">
+                                    <div><strong>${yayasanName}</strong></div>
+                                    <div>Dokumen ini dicetak otomatis melalui Portal Terintegrasi</div>
+                                </div>
+                                <div class="ttd-block">
+                                    <div>Mengetahui,</div>
+                                    <div style="font-weight:600;margin-top:2px;">Kepala Lembaga / Pengasuh</div>
+                                    <div class="ttd-line">&nbsp;</div>
+                                </div>
+                            </div>
                         </div>
                     </div>
-                    <div style="font-size:12px;width:100%;">
-                        <div>Dicetak pada: ${new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' })}</div>
-                        <div style="margin-top:24px;">Mengetahui, Kepala Lembaga / Pengasuh</div>
-                        <div style="margin-top:54px;font-weight:bold;text-decoration:underline;">( ___________________________ )</div>
-                    </div>
-                </div>
-                <div class="no-print" style="position:fixed;top:12px;right:12px;z-index:9999;display:flex;gap:8px;background:#022c22;padding:8px 12px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.25);">
-<button onclick="window.onafterprint=function(){window.close();};window.print();" style="background:#f59e0b;color:#022c22;border:none;padding:6px 14px;border-radius:6px;font-weight:700;cursor:pointer;">Cetak / Simpan PDF</button>
-<button onclick="window.close()" style="background:#e2e8f0;color:#0f172a;border:none;padding:6px 12px;border-radius:6px;font-weight:600;cursor:pointer;">Tutup</button>
-</div>
 
-                </body></html>
+                    <div class="no-print" style="position:fixed;top:12px;right:12px;z-index:9999;display:flex;gap:8px;background:#022c22;padding:8px 12px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.25);">
+                        <button onclick="window.onafterprint=function(){window.close();};window.print();" style="background:#f59e0b;color:#022c22;border:none;padding:6px 14px;border-radius:6px;font-weight:700;cursor:pointer;">Cetak / Simpan PDF</button>
+                        <button onclick="window.close()" style="background:#e2e8f0;color:#0f172a;border:none;padding:6px 12px;border-radius:6px;font-weight:600;cursor:pointer;">Tutup</button>
+                    </div>
+                </body>
+                </html>
             `);
             win.document.close();
         }
