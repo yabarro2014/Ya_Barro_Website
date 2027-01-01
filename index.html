@@ -4007,7 +4007,7 @@ ON CONFLICT (id) DO NOTHING;</div>
 
         function getBukuIndukPrintCSS() {
             return `
-                @page { size: 215mm 330mm portrait; margin: 8mm 10mm; }
+                @page { size: 215mm 330mm portrait; margin: 10mm 12mm 10mm 25mm; }
                 @media print {
                     html, body { width: 100%; margin: 0 !important; padding: 0 !important; }
                     .no-print { display: none !important; }
@@ -4044,7 +4044,7 @@ ON CONFLICT (id) DO NOTHING;</div>
                     table.induk tr { page-break-inside: avoid; break-inside: avoid; }
                 }
                 * { box-sizing: border-box; }
-                body { font-family: "Times New Roman", Times, serif; font-size: 10.6pt; color: #000; margin: 0; padding: 0; width: 100%; line-height: 1.2; }
+                body { font-family: "Times New Roman", Times, serif; font-size: 10.6pt; color: #000; margin: 0 auto; padding: 10mm 12mm 10mm 25mm; width: 100%; max-width: 215mm; line-height: 1.2; }
                 .bi-sheet { width: 100%; }
                 .bi-page { width: 100%; display: block; padding-bottom: 4px; }
                 .bi-page-break { page-break-after: always; break-after: page; }
