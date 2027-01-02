@@ -432,7 +432,7 @@
 
             <nav class="yb-navbar-main d-none d-lg-block">
                 <div class="container">
-                    <ul id="desktop-nav-menu" class="nav flex-nowrap py-1 gap-1 align-items-center"></ul>
+                    <div class="d-flex align-items-center justify-content-between gap-2"><ul id="desktop-nav-menu" class="nav flex-nowrap py-1 gap-1 align-items-center mb-0"></ul><div id="custom-public-menus" class="d-flex align-items-center gap-2 flex-nowrap"></div></div>
                 </div>
             </nav>
         </header>
@@ -505,6 +505,15 @@
                 </div>
                 <hr class="border-white border-opacity-25 mx-3 my-2">
                 <nav id="admin-sidebar-menu" class="nav flex-column flex-grow-1"></nav>
+                <div class="px-2 mt-2 pt-2 border-top border-white border-opacity-25">
+                    <button type="button" onclick="openCustomMenuManager()"
+                        class="btn btn-sm w-100 text-start text-white fw-semibold d-flex align-items-center gap-2 rounded-3"
+                        style="background: rgba(255,255,255,0.14);">
+                        <i class="bi bi-plus-square"></i>
+                        <span>Kelola Menu</span>
+                    </button>
+                    <div id="custom-sidebar-menus" class="nav flex-column mt-2 gap-1"></div>
+                </div>
                 <div class="px-3 mt-2 pt-3 border-top border-white border-opacity-25">
                     <button onclick="logoutAdmin()" class="btn btn-warning text-dark fw-bold btn-sm w-100 rounded-pill py-2 shadow-sm">
                         <i class="bi bi-box-arrow-right me-1"></i> Logout Admin
@@ -874,7 +883,8 @@
                 ppdbCounter: state.ppdbCounter,
                 nimEntryYear: state.nimEntryYear,
                 nimLastSequence: state.nimLastSequence,
-                unitNimConfig: state.unitNimConfig
+                unitNimConfig: state.unitNimConfig,
+                customMenus: state.customMenus || []
             };
         }
 
@@ -961,6 +971,7 @@
                 if (saved.nimEntryYear) state.nimEntryYear = saved.nimEntryYear;
                 if (typeof saved.nimLastSequence === 'number') state.nimLastSequence = saved.nimLastSequence;
                 if (saved.unitNimConfig) state.unitNimConfig = { ...state.unitNimConfig, ...saved.unitNimConfig };
+                if (Array.isArray(saved.customMenus)) state.customMenus = saved.customMenus;
             } catch (err) {
                 console.warn('Gagal memuat state dari localStorage:', err);
             }
@@ -2393,7 +2404,293 @@
 <button onclick="window.close()" style="background:#e2e8f0;color:#0f172a;border:none;padding:6px 12px;border-radius:6px;font-weight:600;cursor:pointer;">Tutup</button>
 </div>
 
-                </body></html>
+                
+    <script>
+    (function () {
+        const MENU_KEY = 'yb_custom_menus';
+        if (!Array.isArray(state.customMenus)) {
+            try {
+                state.customMenus = JSON.parse(localStorage.getItem(MENU_KEY) || '[]');
+            } catch (e) {
+                state.customMenus = [];
+            }
+        }
+
+        let tempImgData = '';
+
+        function saveMenus() {
+            try {
+                localStorage.setItem(MENU_KEY, JSON.stringify(state.customMenus || []));
+            } catch (_) {}
+            if (typeof saveStateToStorage === 'function') {
+                saveStateToStorage();
+            }
+        }
+
+        function esc(s) {
+            return String(s || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        window.renderAllCustomMenus = function () {
+            const pub = document.getElementById('custom-public-menus');
+            const side = document.getElementById('custom-sidebar-menus');
+            const list = Array.isArray(state.customMenus) ? state.customMenus : [];
+
+            if (pub) {
+                pub.innerHTML = list
+                    .filter(m => m.showPublic !== false)
+                    .map(m => `<a href="javascript:void(0)" onclick="openCustomMenuPage('${m.id}')" class="nav-link yb-nav-link">${esc(m.title)}</a>`)
+                    .join('');
+            }
+
+            if (side) {
+                side.innerHTML = list
+                    .filter(m => m.showSidebar !== false)
+                    .map(m => `
+                        <a href="javascript:void(0)" onclick="openCustomMenuPage('${m.id}')"
+                           class="nav-link text-white small d-flex align-items-center gap-2 py-1 px-2 rounded-2"
+                           style="background: rgba(255,255,255,0.10);">
+                            <i class="bi ${m.type === 'link' ? 'bi-box-arrow-up-right' : 'bi-file-earmark-text'}"></i>
+                            <span class="text-truncate">${esc(m.title)}</span>
+                        </a>
+                    `).join('');
+            }
+
+            const listBox = document.getElementById('cm-list-body');
+            if (listBox) {
+                listBox.innerHTML = list.length
+                    ? list.map(m => `
+                        <tr>
+                            <td class="fw-semibold">${esc(m.title)}</td>
+                            <td><span class="badge ${m.type === 'link' ? 'bg-info text-dark' : 'bg-success'}">${m.type === 'link' ? 'Link Eksternal' : 'Halaman Statis'}</span></td>
+                            <td>
+                                ${m.showPublic !== false ? '<span class="badge bg-primary me-1">Utama</span>' : ''}
+                                ${m.showSidebar !== false ? '<span class="badge bg-secondary">Sidebar</span>' : ''}
+                            </td>
+                            <td class="text-end">
+                                <button type="button" class="btn btn-sm btn-outline-success me-1" onclick="editCustomMenuItem('${m.id}')"><i class="bi bi-pencil"></i></button>
+                                <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteCustomMenuItem('${m.id}')"><i class="bi bi-trash"></i></button>
+                            </td>
+                        </tr>
+                    `).join('')
+                    : `<tr><td colspan="4" class="text-center text-muted py-3">Belum ada menu kustom.</td></tr>`;
+            }
+        };
+
+        window.openCustomMenuManager = function () {
+            const titleEl = document.getElementById('admin-page-title');
+            const mainEl = document.getElementById('admin-content');
+            if (titleEl) titleEl.textContent = 'Kelola Menu Kustom';
+            if (!mainEl) return;
+
+            mainEl.innerHTML = `
+                <div class="card border-0 shadow-sm rounded-4 mb-4">
+                    <div class="card-body p-4">
+                        <h6 class="fw-bold mb-3">Buat / Edit Menu</h6>
+                        <form id="cm-form" onsubmit="saveCustomMenuItem(event)" class="row g-3">
+                            <input type="hidden" id="cm-id">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Judul Menu *</label>
+                                <input type="text" id="cm-title" class="form-control" required placeholder="Contoh: Kalender Akademik">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Tipe Menu</label>
+                                <select id="cm-type" class="form-select" onchange="toggleCmType()">
+                                    <option value="page">Halaman Statis (Teks &amp; Gambar)</option>
+                                    <option value="link">Link Eksternal (Google Form / Drive / Web)</option>
+                                </select>
+                            </div>
+
+                            <div id="cm-box-page" class="col-12 row g-3 m-0 p-0">
+                                <div class="col-12">
+                                    <label class="form-label small fw-semibold">Isi Teks</label>
+                                    <textarea id="cm-content" class="form-control" rows="4" placeholder="Tulis konten halaman..."></textarea>
+                                </div>
+                                <div class="col-md-7">
+                                    <label class="form-label small fw-semibold">URL Gambar (Opsional)</label>
+                                    <input type="url" id="cm-img-url" class="form-control" placeholder="https://contoh.com/gambar.jpg">
+                                </div>
+                                <div class="col-md-5">
+                                    <label class="form-label small fw-semibold">Atau Upload Gambar</label>
+                                    <input type="file" id="cm-img-file" class="form-control" accept="image/*" onchange="handleCmFile(event)">
+                                </div>
+                            </div>
+
+                            <div id="cm-box-link" class="col-12 d-none">
+                                <label class="form-label small fw-semibold">URL Link Eksternal *</label>
+                                <input type="url" id="cm-url" class="form-control" placeholder="https://forms.gle/...">
+                            </div>
+
+                            <div class="col-12 d-flex gap-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="cm-pub" checked>
+                                    <label class="form-check-label small" for="cm-pub">Tampil di Halaman Utama</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="cm-side" checked>
+                                    <label class="form-check-label small" for="cm-side">Tampil di Sidebar Kiri</label>
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-success rounded-pill px-4 fw-semibold">
+                                    <i class="bi bi-save me-1"></i> Simpan Menu
+                                </button>
+                                <button type="button" onclick="resetCmForm()" class="btn btn-outline-secondary rounded-pill px-3 ms-2">Reset</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm rounded-4">
+                    <div class="card-body p-4">
+                        <h6 class="fw-bold mb-3">Daftar Menu Kustom</h6>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr><th>Judul Menu</th><th>Tipe</th><th>Posisi</th><th class="text-end">Aksi</th></tr>
+                                </thead>
+                                <tbody id="cm-list-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            `;
+            renderAllCustomMenus();
+        };
+
+        window.toggleCmType = function () {
+            const isLink = document.getElementById('cm-type').value === 'link';
+            document.getElementById('cm-box-page').classList.toggle('d-none', isLink);
+            document.getElementById('cm-box-link').classList.toggle('d-none', !isLink);
+        };
+
+        window.handleCmFile = function (e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            if (typeof compressImageFile === 'function') {
+                compressImageFile(file, 900, 0.72).then(dataUrl => {
+                    tempImgData = dataUrl || '';
+                });
+            } else {
+                const r = new FileReader();
+                r.onload = (ev) => { tempImgData = ev.target.result || ''; };
+                r.readAsDataURL(file);
+            }
+        };
+
+        window.saveCustomMenuItem = function (e) {
+            e.preventDefault();
+            const id = document.getElementById('cm-id').value || ('cm_' + Date.now());
+            const title = document.getElementById('cm-title').value.trim();
+            const type = document.getElementById('cm-type').value;
+            const content = document.getElementById('cm-content').value.trim();
+            const imgUrl = document.getElementById('cm-img-url').value.trim();
+            const url = document.getElementById('cm-url').value.trim();
+            const showPublic = document.getElementById('cm-pub').checked;
+            const showSidebar = document.getElementById('cm-side').checked;
+
+            if (type === 'link' && !url) {
+                if (typeof showToast === 'function') showToast('Isi URL link eksternal terlebih dahulu.', 'danger');
+                return;
+            }
+
+            const item = { id, title, type, content, image: tempImgData || imgUrl || '', url, showPublic, showSidebar };
+            const idx = state.customMenus.findIndex(x => x.id === id);
+            if (idx >= 0) state.customMenus[idx] = item;
+            else state.customMenus.push(item);
+
+            tempImgData = '';
+            saveMenus();
+            renderAllCustomMenus();
+            resetCmForm();
+            if (typeof showToast === 'function') showToast('Menu kustom berhasil disimpan!');
+        };
+
+        window.resetCmForm = function () {
+            const f = document.getElementById('cm-form');
+            if (f) f.reset();
+            const idEl = document.getElementById('cm-id');
+            if (idEl) idEl.value = '';
+            tempImgData = '';
+            if (document.getElementById('cm-type')) toggleCmType();
+        };
+
+        window.editCustomMenuItem = function (id) {
+            const m = (state.customMenus || []).find(x => x.id === id);
+            if (!m) return;
+            document.getElementById('cm-id').value = m.id;
+            document.getElementById('cm-title').value = m.title;
+            document.getElementById('cm-type').value = m.type;
+            document.getElementById('cm-content').value = m.content || '';
+            document.getElementById('cm-img-url').value = (m.image && !m.image.startsWith('data:')) ? m.image : '';
+            document.getElementById('cm-url').value = m.url || '';
+            document.getElementById('cm-pub').checked = m.showPublic !== false;
+            document.getElementById('cm-side').checked = m.showSidebar !== false;
+            tempImgData = (m.image && m.image.startsWith('data:')) ? m.image : '';
+            toggleCmType();
+        };
+
+        window.deleteCustomMenuItem = function (id) {
+            state.customMenus = (state.customMenus || []).filter(x => x.id !== id);
+            saveMenus();
+            renderAllCustomMenus();
+            if (typeof showToast === 'function') showToast('Menu kustom dihapus.', 'warning');
+        };
+
+        window.openCustomMenuPage = function (id) {
+            const m = (state.customMenus || []).find(x => x.id === id);
+            if (!m) return;
+            if (m.type === 'link' && m.url) {
+                window.open(m.url, '_blank', 'noopener,noreferrer');
+                return;
+            }
+            const modalId = 'cmViewModal';
+            let modalEl = document.getElementById(modalId);
+            if (!modalEl) {
+                document.body.insertAdjacentHTML('beforeend', `
+                    <div class="modal fade" id="${modalId}" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+                            <div class="modal-content border-0 shadow-lg rounded-4">
+                                <div class="modal-header bg-success text-white border-0 rounded-top-4">
+                                    <h5 class="modal-title fw-bold" id="cm-modal-title"></h5>
+                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body p-4">
+                                    <img id="cm-modal-img" class="img-fluid rounded-3 mb-3 d-none w-100" style="max-height:380px;object-fit:contain;background:#022c22;">
+                                    <div id="cm-modal-content" style="white-space:pre-line;line-height:1.7;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `);
+                modalEl = document.getElementById(modalId);
+            }
+            document.getElementById('cm-modal-title').textContent = m.title;
+            document.getElementById('cm-modal-content').textContent = m.content || '';
+            const img = document.getElementById('cm-modal-img');
+            if (m.image) {
+                img.src = m.image;
+                img.classList.remove('d-none');
+            } else {
+                img.classList.add('d-none');
+            }
+            if (window.bootstrap && bootstrap.Modal) {
+                bootstrap.Modal.getOrCreateInstance(modalEl).show();
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', function () {
+            setTimeout(renderAllCustomMenus, 120);
+        });
+    })();
+    </script>
+
+</body></html>
             `);
             win.document.close();
         }
@@ -5080,6 +5377,7 @@ ON CONFLICT (id) DO NOTHING;</div>
                 if (payload.nimEntryYear) boundState.nimEntryYear = payload.nimEntryYear;
                 if (typeof payload.nimLastSequence === 'number') boundState.nimLastSequence = payload.nimLastSequence;
                 if (payload.unitNimConfig) boundState.unitNimConfig = { ...boundState.unitNimConfig, ...payload.unitNimConfig };
+                if (Array.isArray(payload.customMenus)) boundState.customMenus = payload.customMenus;
             }
 
             async function saveStateToCloud(payload) {
